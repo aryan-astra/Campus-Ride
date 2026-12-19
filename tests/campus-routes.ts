@@ -119,6 +119,16 @@ function techParkWalk(world:World,index:number){
   }
 }
 
+function vendharWalk(world:World,index:number){
+  // Ascend the far stairs. The exit guide must cross the upper gallery,
+  // descend the stair by the entrance and return to the original door.
+  indoorWalk(world,[[0,-3.55],[-6.6,-3.55]])
+  check(Math.abs(world.camera.position.y-3.665)<.02,'Missing Vendhar half landing')
+  indoorWalk(world,[[-6.6,-5.45],[0,-5.45]])
+  check(Math.abs(world.camera.position.y-5.705)<.02,'Could not reach the upstairs dining area')
+  check(world.exitGuide().door===index,'Wrong Vendhar exit')
+}
+
 function enter(world:World,driver:Driver,door:Door){
   const p=dismount(driver)
   check(p,'Cannot dismount at '+at(driver))
@@ -145,6 +155,9 @@ function enter(world:World,driver:Driver,door:Door){
   try{
     if(door.stop===10)auditoriumWalk(world)
     if(door.stop===8)techParkWalk(world,room)
+    if(door.stop===24)vendharWalk(world,room)
+    // Cross the central aisle to the washbasins and turn back to the exit.
+    if(door.stop===25)indoorWalk(world,[[0,0],[23,0],[0,0]])
     for(let step=0;step<275;step++){
       const {angle,distance}=world.exitGuide()
       if(distance<=1)break
@@ -153,6 +166,10 @@ function enter(world:World,driver:Driver,door:Door){
     }
     check(world.exitGuide().distance<=1.28,'Cannot walk to room exit from '+
       [world.camera.position.x.toFixed(2),world.camera.position.z.toFixed(2)])
+    if(door.stop===24){
+      const pos=world.camera.position
+      check(near(pos,{x:0,z:22})<=1.28&&Math.abs(pos.y-1.625)<.02,'Vendhar guide missed the ground floor exit')
+    }
     if(door.stop===8)check(world.exitGuide().door===5-room,'Wrong exterior door after crossing Tech Park')
   }finally{
     world.setRoom(-1)
@@ -203,8 +220,7 @@ function ride(driver:Driver,door:Door){
 
 export async function checkRoutes(){
   const world=await populate()
-  const targets=entrances.filter(door=>door.stop!==25)
-  check(targets.length===11,'Expected ten rooms and the Java courtyard')
+  check(entrances.length===12&&doors.length===11,'Expected eleven rooms and the Java courtyard')
   const failures:string[]=[]
   function test(label:string,run:()=>void){
     try{run()}catch(e){
@@ -214,7 +230,7 @@ export async function checkRoutes(){
     }
   }
   for(const side of [-1,1])test('Pedestrian arch '+side,()=>passArch(side))
-  for(const mode of ['bike','car'] as const)for(const door of targets){
+  for(const mode of ['bike','car'] as const)for(const door of entrances){
     const label=mode+' / '+door.name
     test(label+' from gate',()=>enter(world,{...start(),mode},door))
     test(label+' via parking',()=>{
@@ -224,6 +240,6 @@ export async function checkRoutes(){
       console.log(label+' rode '+Math.round(driver.trip)+' m, parked at '+at(driver)+' and entered')
     })
   }
-  if(!failures.length)console.log('Passed 22 full walks, 22 rides with parking and dismount, and all ten room exits')
+  if(!failures.length)console.log('Passed 24 full walks, 24 rides with parking and dismount, and all eleven room exits')
   return failures
 }
