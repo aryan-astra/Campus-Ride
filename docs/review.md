@@ -10,8 +10,8 @@ Times refer to the named upload. Left and right refer to the camera looking into
 - **Campus plan.** At 01:13.03–01:16.80 in Student Life the blue-bordered board reads “Kattankulathur Campus Layout”. At 01:15.5 the route from Arch Gate through two traffic circles toward the hospital runs up the image. Comparing that route with the mapped roads puts east toward the top and the lake on the right. Four long parallel residence bars run toward the lake. Fitting the pictured road and residence centres to the map puts the bars near x = 2, 40, 74 and 111 metres. The men's residence row shows errors up to about 33 metres. The board is a diagram with tiny labels. It supports the approximate placement of Malligai east of Manoranjitham but cannot establish a current cadastral boundary.
 - **Java.** [Main Campus](maincampus.md) at 02:24–03:25 names Java. Facing the distant glazed management building, the Amul stall is at left, with blue coolers and hanging adverts. Two bin racks sit among trees on the paved court. The Zinger shutter is ahead, with a narrow gap on its right. A pale bench and metal wash station run alongside the Foodking hall on the right. At 03:25.5 its low mosaic panels, dark mesh, arched entrance awning and adjoining sloped roof are distinct. Narration places dosa counters at the back and mentions indoor seating. At 03:28.4 the video cuts to the academic frontage. The cut cannot give the separation between these buildings.
 - **The covered passage.** [Student Life](student-life.md) at 05:38 reads “Faculty of Liberal Arts and Business Studies – Block II”. At 05:38.9 a cut leads into the stall sequence. Google Food Park precedes the tiled passage. At 06:00–06:33 a curved roof runs along the aisle past a red stripe, a Subway counter, a biryani stall and Queens Court. The view jumps forward at 06:09.03, then emerges among the same stalls seen in the Main Campus tour. This supports a connection with Java. The shots leave the exact order and tenant mix uncertain.
-- **Vendhar Square.** At 09:05–09:52 the Main Campus presenters describe a museum with placement facilities upstairs on one side, a central event area and restaurants with seating upstairs on the opposite side. At 09:28–09:45 the towers frame the far end of the patterned plaza. Student Life at 06:46–08:52 shows the white two-storey shop wing, stairs and dining tables. This second food area has a different plan from Java.
-- **Hospital frontage.** In Student Life at 04:56–05:11 the pan links the glazed SRM Global Hospitals bay to the adjoining cream front with the rooftop “SRM Medical College Hospital and Research Centre” sign. The Main Campus speakers distinguish the services at 07:36–07:47. The two names alone cannot fix two footprints. The [2023 aerial](campus2023.md) at 05:06–05:22 places SRM Hospital across the avenue from Medical College, nearer the water on the college side. The film discusses several campuses at 00:39–00:58. Unlabelled inserts are weak location evidence.
+- **Vendhar Square.** At 09:05–09:52 the Main Campus presenters describe a museum with placement facilities upstairs on one side, a central event area and restaurants with seating upstairs on the opposite side. At 09:28–09:45 the towers frame the far end of the patterned plaza. Student Life cuts away from Java at 06:45.67, then shows the white two-storey shop wing, stairs and dining tables. This second food area has a different plan from Java.
+- **Hospital frontage.** In Student Life at 04:56–05:11 the pan links the glazed SRM Global Hospitals bay to the adjoining cream front with the rooftop “SRM Medical College Hospital and Research Centre” sign. The Main Campus speakers distinguish the services at 07:36–07:47. The two names alone cannot fix two footprints. The [2023 aerial](campus2023.md) at 05:05.72–05:22.60 places SRM Hospital across the avenue from Medical College, nearer the water on the college side. The film discusses several campuses at 00:39–00:58. Unlabelled inserts are weak location evidence.
 - **Residence lane.** [Malligai](firstyear.md) at 04:55–05:18 and 05:43–06:27 looks toward Tech Park and the white towers over a gateway. The approach has a curved canopy on the right. Square white tree boxes stand down the middle of grey pavers with red bands. Scooters line a black-and-white curb. Across the lane, a white block has deep window recesses, ducts and rooftop antenna masts. The narrator identifies D Mess, Sannasi beyond it and the route to Clock Tower. The reverse view between white wings shows water at 06:40–06:49. These sightlines constrain orientation more than exact distances.
 - **N Block.** At 00:21–01:03 the [N Block](nelson.md) tour goes from Clock Tower past a barricade, turns left and reaches a tall residence. Visual changes at 00:30.97, 00:39.65, 00:48.85 and 01:00.65 interrupt the approach. Main Campus at 08:46–09:04 points to parcel collection and the M and N residences. The two upright blocks stand near one another. At 04:27.8 in the N Block recording, a light well has paired peach and white bands. At 07:17.25 large white pipes on a raised ledge frame a lake view over utility buildings. The shots leave the precise lane lengths unresolved.
 
@@ -21,7 +21,7 @@ Times refer to the named upload. Left and right refer to the camera looking into
 | --- | --- |
 | [Adhiyaman](adhiyaman.md) | At 01:12–01:20 the occupants say they pushed the three beds together. It is one arrangement of movable furniture. At 03:15–03:46 they distinguish attached washrooms and air conditioning at Adhiyaman from shared facilities at Oori, Kaari and Paari. At 04:52–05:08 the separate four-person room has more space near the window and two fans. |
 | [Malligai](firstyear.md) | At 00:20–00:55 the presenter identifies the mirror at left, stairs at right, lift and badminton court. The gallery is on the fifth floor. At 04:10–04:56 the presenter counts twelve cubicles, two counters with four basins each and three urinals. At 07:20–07:52 the presenter distinguishes the standard twin furniture from an optional third bed. |
-| [Oori](oori.md) | At 00:57–01:17 two room wings connect. At 01:35–02:07 the presenter uses the second lift for the ninth floor and describes cold water on the right and normal water on the left. At 02:40–02:55 the mirror and three wardrobe shelves are described. At 04:35–05:07 the room with stacked chairs is identified as a study room temporarily used for storage. A connecting door joins washroom wings at 06:54–07:00. |
+| [Oori](oori.md) | At 00:57–01:17 two room wings connect. At 01:35–02:07 the presenter uses the second lift for the ninth floor and describes cold water on the right and normal water on the left. At 02:40–02:55 the mirror and three wardrobe shelves are described. A fast reverse pan at 04:23.58–04:24.55 shows a shallow tiled step and white urinals separated by dark screens with clipped corners. At 04:35–05:07 the room with stacked chairs is identified as a study room temporarily used for storage. A connecting door joins washroom wings at 06:54–07:00. |
 | [N Block](nelson.md) | At 02:20–03:10 the twin room has two fans, a long air grille and window storage. At 03:33–04:01 the triple room has a split air conditioner, a separate toilet and no equivalent bank under the window. At 08:36 the presenter puts dining on the ground and first floors. |
 
 ## Review coverage
@@ -32,24 +32,24 @@ The table records a verified checkpoint. One thumbnail per second covers each re
 
 | Recording | fps | Nominal frames | Audio segments | 1 Hz samples | Full-rate samples | Unique timestamps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Adhiyaman | 30 | 11,476 | 39 | 383 | 7,051 | 7,198 |
-| Malligai | 30 | 14,744 | 50 | 492 | 8,794 | 8,992 |
-| Oori | 25 | 10,961 | 44 | 439 | 7,591 | 7,725 |
-| Student Life | 30 | 16,489 | 55 | 550 | 11,047 | 11,228 |
-| N Block | 60 | 35,327 | 59 | 589 | 11,431 | 11,829 |
-| Campus 2023 | 25 | 12,264 | 50 | 491 | 7,981 | 8,152 |
-| Main Campus | 24 | 16,816 | 71 | 701 | 14,293 | 14,398 |
-| **Total** | | **118,077** | **368** | **3,645** | **68,188** | **69,522** |
+| Adhiyaman | 30 | 11,476 | 39 | 383 | 10,760 | 10,784 |
+| Malligai | 30 | 14,744 | 50 | 492 | 12,057 | 12,147 |
+| Oori | 25 | 10,961 | 44 | 439 | 10,761 | 10,769 |
+| Student Life | 30 | 16,489 | 55 | 550 | 13,633 | 13,728 |
+| N Block | 60 | 35,327 | 59 | 589 | 16,157 | 16,476 |
+| Campus 2023 | 25 | 12,264 | 50 | 491 | 11,110 | 11,156 |
+| Main Campus | 24 | 16,816 | 71 | 701 | 16,667 | 16,673 |
+| **Total** | | **118,077** | **368** | **3,645** | **91,145** | **91,733** |
 
 Full-rate windows in seconds, including the start and excluding the end, rounded to four decimal places
 
-- Adhiyaman · 0–215.0333, 335–355
-- Malligai · 0–184.1333, 291–320, 330–410
-- Oori · 0–276.2, 411–438.44
-- Student Life · 0–262.2333, 285–316, 334–409
-- N Block · 0–116.8667, 303–376.65
-- Campus 2023 · 0–288.24, 295–326
-- Main Campus · 0–379.5417, 426–515, 518–645
+- Adhiyaman · 0–358.6667
+- Malligai · 0–321.9, 330–410
+- Oori · 0–403, 411–438.44
+- Student Life · 0–454.4333
+- N Block · 0–155.9167, 303–416.3667
+- Campus 2023 · 0–444.4
+- Main Campus · 0–694.4583
 
 Video Understanding returns a time grid in pages of twelve frames. The tool supplied a grid of times in place of original frame identifiers. The MP4s were accessible through the tool only. [The scan](../tools/footage/scan.py) processes 128 × 72 overview and 64 × 36 full-rate thumbnails at a common 64 × 36 resolution. It measures brightness and the mean absolute change in red, green and blue between successive images, skipping gaps. Peaks identify candidate edits, fast pans and title cards. I checked all 3,645 overview frames on contact sheets, inspected selected changes in sequence and reopened key details at larger sizes. The [measurement summary](../tools/footage/coverage.csv) counts successive pairs at the source frame rate. The median, 95th percentile and maximum changes are in channel values on a 0–255 scale. These measurements cannot recover camera positions, prove source frame identity or read a sign. No uploaded images or sound are part of the game or committed here.
 
