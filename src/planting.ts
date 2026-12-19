@@ -19,7 +19,18 @@ function lane(id: number) {
   }
 }
 
+// Masonry planters on the Vendhar and hostel frontages. Keep these
+// locations shared with the planter bodies in landscape.ts.
+export const beds = [
+  [168.9,-52], [168.7,-72], [168.5,-101], [168.4,-120], [168.1,-142],
+  [-72.4,121.5], [-71.6,141], [-70.6,163.6], [-70.3,184], [-69.4,206.5],
+  [-69.3,231],
+] as const
+
 const entries = [
+  [99, 155, -148, -15], // landscaped lawn facing the School of Architecture
+  [164, 171, -149, -17], // Vendhar shopfronts
+  [-77, -62, 115, 151], [-76, -65, 155, 236], // keep hostel doors open
   [-322, -282, -24, 13.3], // Arch Gate forecourt
   [124, 161, -176, -163], [177, 217, -176, -159], // Tech Park entrances
   [-149, -135, -68, -38], [-235, -208, -64, -30], // Library and University Building
@@ -114,6 +125,7 @@ export function plantCampus(): Plant[] {
     for (const x of [start, end]) for (const side of [-1, 1]) border(x, median(x) + side * 0.72)
   }
 
+  for (let i=0;i<13;i++) tree(366.8-i*.145,-147+i*10.16,8.4+rand()*1.4,true)
   // Shaded campus lanes. Test the offset against every road so the planting
   // stops at junctions, steps and paths, including on the hostel loop.
   for (const road of campus.roads) {
@@ -157,6 +169,31 @@ export function plantCampus(): Plant[] {
       if (roadClearance(tx, tz) < 4 || blocked(tx, tz, 3.3)) continue
       tree(tx, tz, 7.6 + rand() * 7.7, palm, 7.2)
     }
+  }
+
+  // Open, mown centre, bordered by mature trees. Keep the photo sightline
+  // between the School of Architecture and the Tech Park towers open.
+  const garden = randomSequence(13331)
+  for (let i = 0; i < 13; i++) {
+    const x = 149 + garden() * 2.8, z = -24 - 9.4*i
+    if (!blocked(x,z,2) && roadClearance(x,z) > 2.2) {
+      plants.push({x,z,kind:i%4===0?'palm':'tree',height:9.6+garden()*2.3})
+    }
+    if (i % 4 === 1) plants.push({x:125+garden()*8,z,kind:'tree',height:10.1+garden()*2})
+  }
+  for (const [x,z] of beds) for (let i=-1;i<=1;i++) {
+    plants.push({x,z:z+i*.79,kind:'bush',height:1.03+garden()*.16,width:.8,depth:.91})
+  }
+  // A low ribbon of flowering plants below the palms on the medical side.
+  // This lane is undivided on the map, so use the verge for the flowers.
+  for (let i=0;i<50;i++) {
+    const x=364.7-i*.034,z=-147+i*2.54
+    if (blocked(x,z,.88)||roadClearance(x,z)<1.8)continue
+    plants.push({x,z,kind:'bush',height:.77+garden()*.27})
+    if (i%4===0) for(let j=0;j<3;j++)plants.push({x:x-.85,z:z+j*.43,kind:'grass',height:.41+garden()*.12})
+  }
+  for (const [x,z] of [[109,-35],[112,-42],[113,-87],[114,-107],[114,-127],[137,-130],[148,-47]]) {
+    for (let j=0;j<14;j++) plants.push({x:x+garden()*3,z:z+garden()*3,kind:'grass',height:.3+garden()*.42})
   }
 
   for (const p of plants) {
