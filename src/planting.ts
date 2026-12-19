@@ -30,10 +30,12 @@ export const beds = [
 const entries = [
   [99, 155, -148, -15], // landscaped lawn facing the School of Architecture
   [164, 171, -149, -17], // Vendhar shopfronts
-  [-77, -62, 115, 151], [-76, -65, 155, 236], // keep hostel doors open
+  [-93,-72,21,33], [-78,-68,38,113], // gates and Paari / Kaari canopies
+  [-77,-62,115,151], [-76,-65,155,236], [-80,-68,251,266], // hostel doors
+  [93,104,288,312], [242,256,248,273], [2,12,112,134], // Malligai, N and Sannasi
   [-322, -282, -24, 13.3], // Arch Gate forecourt
   [124, 161, -176, -142], [177, 217, -176, -148], // Tech Park entrances
-  [-149, -135, -68, -38], [-235, -208, -64, -30], // Library and University Building
+  [-149, -130, -68, -38], [-235, -208, -64, -30], // Library and University Building
   [271, 318, -179, -143], // Auditorium steps
   [30, 73, -19, -9], [-120, -90, -21, -6], // Java and temple
 ]
