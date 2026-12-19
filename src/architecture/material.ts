@@ -444,7 +444,9 @@ export class Surfaces {
             vec3 balance=index==0.?vec3(1.13,1.18,1.03):
                          index==12.?vec3(.91,.97,1.07):
                          index==13.||index==14.?vec3(1.32,1.14,1.02):
-                         index==23.?vec3(2.5,2.1,1.85):vec3(1.07,1.05,1.);
+                         index==23.?vec3(2.5,2.1,1.85):
+                         index==31.?vec3(2.04,1.99,1.92):
+                         index==32.?vec3(1.38,1.37,1.28):vec3(1.07,1.05,1.);
             diffuseColor.rgb=texel*balance;
           }else if(style > 0.5) {
             vec2 offset = vec2(mod(style-1.,4.),floor((style-1.)/4.));

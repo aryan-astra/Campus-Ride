@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { libraryGarden } from './libraryGarden.ts'
 import { createKerbs } from './kerbs.ts'
 import { Parts, paint } from './geometry.ts'
 import shapes from './surfaces.json'
@@ -97,6 +98,7 @@ export function createGround(loader:T.TextureLoader) {
   inlayMesh.receiveShadow=true
   const decor=new T.Group()
   decor.add(inlayMesh);root.add(decor)
+  root.add(libraryGarden(loader))
   const paving=groundMat(loader.load(pavement),0xe5e3db)
   surface([
     [[[-139.7,-70.5],[-127.3,-70.5],[-131.9,-29.5],[-136.3,-29.5]]],

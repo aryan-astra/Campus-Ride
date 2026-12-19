@@ -40,6 +40,19 @@ magick 199b.jpg -crop 1350x420+330+1050 +repage -virtual-pixel edge \
   -define distort:viewport=768x768+0+0 \
   -distort Perspective '258,88 0,0 1144,88 768,0 -12,249 0,768 1410,249 768,768' +repage \
   -unsharp 1.3x1+.8+.02 -quality 94 "$output/court.webp"
+# One unoccupied panel from the library terrace. The capture rig and
+# operator in the middle of the downward face are outside this crop.
+if [ ! -f 220d.jpg ]; then
+  python3 - "$OLDPWD" <<'PY'
+import runpy, sys
+from pathlib import Path
+tour = runpy.run_path(str(Path(sys.argv[1]) / 'tools' / 'cache-tour.py'))
+url = tour['tour_index']()[0][219].split('{face}')[0] + 'd/vr2gen/0.jpg'
+Path('220d.jpg').write_bytes(tour['read_public'](url))
+PY
+fi
+magick 220d.jpg -crop 549x571+151+531 +repage -resize 512x512! \
+  -unsharp 1.2x1+1.4+.008 -quality 95 "$output/terrace.webp"
 # Keep the tree and library skyline above head height for car-paint lighting.
 # Fill the lower hemisphere with diffuse pavement light.
 magick "$cubes"/241/{r,l,u,d,f,b}.jpg +append cubemap.jpg

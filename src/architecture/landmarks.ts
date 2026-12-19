@@ -153,23 +153,48 @@ export function university(fs:Face[],near:Batch,h:number) {
   front.sign('SRM INSTITUTE OF SCIENCE AND TECHNOLOGY',m,7.58,6.29,24,1.05,'#f5dfba','#5b4335')
 
   const lib=fs[2],x=lib.width*.5
-  lib.box(x,4.7,.94,17.6,9.4,2.3,0xb2bec2)
+  lib.box(x,4.7,.94,17.6,9.4,2.3,0x8c9dae)
   lib.panel(x,.3,2.12,15.87,8.33,white,F.glass,2,1)
   lib.panel(x,.37,2.19,12.1,3.44,white,F.door,2,1)
   lib.sign('SRM Central Library',x,4.46,2.28,13.55,1.24,'#b9cdd2','#0b3152')
-  lib.stairs(x,2.06,15.22,.4,.94,0xbb8c78,3,0xe2cab5)
+  lib.stairs(x,2.06,15.22,.4,.94,0x343a46,3,0x68697b)
   lib.box(x,.055,5.85,26.8,.11,7.5,0xae7059)
   photograph(lib,P.libraryDoors,x,.403,2.243,12.15,3.41)
   photograph(lib,P.library,x,3.82,2.32,13.68,1.39)
   libraryTerrace(lib,near)
   const ld=lib.in(near)
+  // Scene 220b. A wide box surround frames two sets of glass doors below
+  // a clerestory. The returns are deep enough to shade the glass in profile.
+  lib.box(x,9.04,2.58,17.97,.9,1.27,0xa2b8ca)
+  lib.box(x,5.95,2.16,.98,6.03,.14,0xa6bac6)
+  ld.box(x,5.18,2.37,14.11,.092,.41,0x7c99af)
+  ld.box(x,3.79,2.34,14.09,.062,.36,0x334e6b)
+  for(let j=-6;j<=6;j++)ld.drum(x+j*.959,3.723,2.47,.06,.06,.07,0xfff4d8,8)
+  for(let i=-5;i<=5;i++)ld.box(x+i*1.494,9.03,3.221,.016,.875,.019,0x465866)
   for(const s of [-1,1]){
+    lib.box(x+s*8.21,4.37,2.56,1.52,8.74,1.27,0x91a9bb)
+    ld.box(x+s*7.51,4.37,2.54,.14,8.7,1.32,0x506073)
+    for(let j=1;j<=6;j++)ld.box(x+s*8.21,.44+j*1.264,3.198,1.5,.02,.012,0x50667b)
+    for(let j=1;j<=3;j++)ld.box(x+s*(.52+j*1.72),6.92,2.162,.048,3.25,.065,0x374858)
+    // Slender solid steel pull bars in front of the actual door photograph.
+    for(const j of [-1,1]){
+      const h=x+s*3.07+j*.105
+      ld.drum(h,1.23,2.417,.021,.85,.021,0xe2e7ef,8)
+      for(const y of [1.31,2.00])ld.box(h,y,2.32,.037,.031,.18,0x768494)
+    }
     ld.box(x+s*10.49,.21,3.55,4.25,.54,1.32,0x9b7c61)
     ld.box(x+s*10.49,.47,3.55,4.36,.12,1.46,0xcab6a0)
     for(let j=-2;j<=2;j++)planter(ld,x+s*10.49+j*.78,.53,3.55,.85)
-    ld.box(x+s*5.86,.19,7.15,.44,.21,4.49,0xc3b3a9)
-    for(let j=0;j<4;j++)ld.drum(x+s*5.86,.28,5.23+j*1.26,.09,.51,.09,silver,6)
-    ld.box(x+s*5.86,.78,7.15,.065,.09,3.97,0x878e8c)
+    // A ball-finial guard borders the stone beds, below knee height.
+    for(const rim of [5.86,6.95]){
+      for(let j=0;j<5;j++){
+        const z=4.98+j*1.085
+        ld.drum(x+s*rim,.132,z,.033,.28,.033,silver,8)
+        ld.drum(x+s*rim,.409,z,.046,.058,.028,0xe4e6e2,8)
+      }
+      for(const h of [.21,.348])ld.box(x+s*rim,h,7.15,.041,.04,4.34,0x90999c)
+    }
+    for(const z of [4.98,9.32])for(const h of [.21,.348])ld.box(x+s*6.41,h,z,1.09,.04,.041,0x929ca3)
   }
   for(let j=0;j<3;j++){
     const x=14+j*5
