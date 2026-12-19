@@ -23,6 +23,7 @@ import { environment, lightDirection, shadeGround, sundown, realShadows, horizon
 import { architectureDusk } from './architecture/material.ts'
 import sunsetUrl from './art/evening.jpg'
 import asphaltUrl from './art/asphalt_04.jpg'
+import mapShade from './art/shade.webp'
 import skyUrl from './art/sky.jpg'
 
 export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=false) {
@@ -49,7 +50,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const landscape=createLandscape()
   scene.add(landscape)
   const plants=plantCampus()
-  shadeGround(ground,plants,loader.load(asphaltUrl))
+  shadeGround(ground,loader.load(mapShade),loader.load(asphaltUrl))
   const flora=createVegetation(plants)
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)

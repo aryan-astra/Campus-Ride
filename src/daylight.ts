@@ -1,6 +1,5 @@
 import * as T from 'three'
-import { campus, randomSequence, type Point } from './data.ts'
-import type { Plant } from './vegetation.ts'
+import { randomSequence } from './data.ts'
 
 export const sundown={value:0}
 export const lightDirection={value:new T.Vector3(-56,84,-37).normalize()}
@@ -11,86 +10,8 @@ const worldMirror={value:null as T.Texture|null}
 export const horizon={value:null as T.Texture|null}
 export const realShadows={value:1}
 
-// The same world-space atlas reaches all the paving, paths and grass. R holds
-// baked contact shade, G and B are directional occlusion at two sun elevations.
-function shadowAtlas(plants:Plant[]){
-  const w=3072,h=2048
-  const c=document.createElement('canvas')
-  c.width=w;c.height=h
-  const g=c.getContext('2d',{alpha:false})!
-  g.fillStyle='#fff';g.fillRect(0,0,w,h)
-  g.translate(w/2,h/2);g.scale(2.25,2.25)
-  const rnd=randomSequence(2295)
-  const poly=(p:Point[],dx=0,dz=0)=>{
-    g.beginPath()
-    p.forEach(([x,z],i)=>i?g.lineTo(x+dx,z+dz):g.moveTo(x+dx,z+dz))
-    g.closePath()
-  }
-  g.lineJoin='round'
-  // Use multiply to let the colour channels accumulate independently.
-  g.globalCompositeOperation='multiply'
-  for(const b of campus.buildings){
-    poly(b.points)
-    for(const [line,a] of [[9,.09],[4,.18],[2,.24]]){
-      g.strokeStyle='rgba(0,255,255,'+a+')';g.lineWidth=line;g.stroke()
-    }
-    const height=Math.min(50,b.height??(b.levels??5)*3.35)
-    for(const evening of [false,true]){
-      const u=height*(evening?1.95:.666),v=height*(evening?.62:.44)
-      g.fillStyle=evening?'#ffff32':'#ff36ff'
-      poly(b.points,u,v);g.fill()
-      for(let i=0,j=b.points.length-1;i<b.points.length;j=i++){
-        const a=b.points[i],d=b.points[j]
-        poly([a,d,[d[0]+u,d[1]+v],[a[0]+u,a[1]+v]])
-        g.fill()
-      }
-    }
-  }
-  // Arch Gate is a freestanding structure outside the footprint database.
-  for(const evening of [false,true]){
-    g.fillStyle=evening?'#ffff2c':'#ff31ff'
-    const dx=evening?2.29:.667,dz=evening?.676:.44
-    for(const [z,h,w] of [[-18.69,15.55,4.9],[-5.45,12.5,3.5],[7.79,15.55,4.9]]){
-      poly([[-292,z-w/2],[-292+h*dx,z-w/2+h*dz],[-288.6+h*dx,z+w/2+h*dz],[-288.6,z+w/2]])
-      g.fill()
-    }
-    poly([[-292+11*dx,-19+11*dz],[-288+14*dx,-19+14*dz],[-288+14*dx,8+14*dz],[-292+11*dx,8+11*dz]])
-    g.fill()
-    for(const side of [-1,1]){
-      const z=-5.45+side*17
-      g.fillRect(-309,z,20.1,1.32)
-    }
-  }
-  g.fillStyle='rgba(0,255,255,.41)'
-  for(const z of [-19,-5.45,7.8]){
-    g.beginPath();g.ellipse(-290.3,z,2.4,2.47,0,0,Math.PI*2);g.fill()
-  }
-  for(const p of plants){
-    if(!['tree','palm'].includes(p.kind))continue
-    const palm=p.kind==='palm',height=p.height
-    const r=height*(palm?.18:.375)
-    if(Math.abs(p.x)>670||Math.abs(p.z)>445)continue
-    for(const evening of [false,true]){
-      const ds=height*(evening?1.8:.58),dt=height*(evening?.56:.37)
-      const x=p.x+ds,z=p.z+dt,ink=evening?'255,255,5':'255,5,255'
-      g.strokeStyle='rgba('+ink+',.73)';g.lineWidth=palm?.35:.55
-      g.beginPath();g.moveTo(p.x,p.z);g.lineTo(x,z);g.stroke()
-      g.fillStyle='rgba('+ink+',.33)'
-      for(let j=0;j<(palm?15:36);j++){
-        const angle=j*2.39996,f=Math.sqrt(rnd())*r
-        g.beginPath()
-        g.ellipse(x+Math.cos(angle)*f*(evening?1.4:1),z+Math.sin(angle)*f,r*(palm?.65:.14+rnd()*.38),r*(palm?.116:.14+rnd()*.22),angle,0,Math.PI*2)
-        g.fill()
-      }
-    }
-  }
-  const t=new T.CanvasTexture(c)
-  t.flipY=false;t.minFilter=T.LinearMipMapLinearFilter
-  return t
-}
-
-export function shadeGround(ground:T.Group,plants:Plant[],detail:T.Texture){
-  const shade=shadowAtlas(plants)
+export function shadeGround(ground:T.Group,shade:T.Texture,detail:T.Texture){
+  shade.flipY=false
   detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.colorSpace=T.SRGBColorSpace
   detail.anisotropy=2
   for(const mesh of ground.children){

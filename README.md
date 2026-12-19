@@ -61,6 +61,8 @@ npm run preview
 
 The production directory is `dist`. A fresh checkout supports the 3D world independently of the photo cache. See [the photo cache notes](docs/tour.md) for authorized private viewing and restoration. A build made with a populated cache includes those third-party photographs and audio. Keep those builds private. The clips in chat are references only.
 
+The checked-in daylight and golden-hour shade atlas is precomputed for the current planting and building layout. Run `node tools/atlas.mjs` after changing that layout to refresh `src/art/shade.webp`. This script uses Chromium's canvas renderer and works independently of the photo cache.
+
 For the Chromium tests install or point `CHROME_BIN` at a Chromium executable. The default is `/usr/bin/chromium`. The smoke test expects a populated cache and an up-to-date build. It can take several minutes under software WebGL.
 
 ```sh
