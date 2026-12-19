@@ -1,5 +1,6 @@
 import { campus, destinations, mainRoads, walkOnly, type Place, type Point } from './data.ts'
-import type { Driver } from './motion.ts'
+import type { Pose as Driver } from './foot.ts'
+import { paved } from './motion.ts'
 
 type Context = CanvasRenderingContext2D
 type Rect = {left:number,right:number,top:number,bottom:number}
@@ -126,8 +127,29 @@ function north(c:Context,x:number,y:number) {
   c.fillText('N',x,y+.6)
 }
 
-function compass(c:Context,d:Driver,w:number,h:number) {
-  const r=Math.min(w,h)/2, x=w/2, y=h/2, scale=r/184
+export type Trail={line:Point[],parked?:Driver}
+function trace(c:Context,trail:Trail,scale:number){
+  const {line,parked}=trail
+  if(line.length>1){
+    c.lineCap='round';c.lineJoin='round'
+    c.beginPath();path(c,line);c.strokeStyle='#493613';c.lineWidth=6/scale;c.stroke()
+    c.beginPath();path(c,line);c.strokeStyle=gold;c.lineWidth=3.5/scale;c.stroke()
+    c.beginPath()
+    for(let i=1;i<line.length;i++){
+      if(!paved(...line[i])){c.moveTo(...line[i-1]);c.lineTo(...line[i])}
+    }
+    c.strokeStyle='#b3ffe6';c.stroke()
+    const end=line[line.length-1]
+    dot(c,...end,8/scale,ink);dot(c,...end,6/scale,gold)
+  }
+  if(parked){
+    dot(c,parked.x,parked.z,10/scale,ink);dot(c,parked.x,parked.z,8.5/scale,'#65f3cc')
+    c.save();c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle'
+    c.font='900 '+11/scale+'px '+fonts;c.fillText('P',parked.x,parked.z);c.restore()
+  }
+}
+function compass(c:Context,d:Driver,w:number,h:number,trail:Trail) {
+  const r=Math.min(w,h)/2, x=w/2, y=h/2, scale=r/(trail.parked?56:125)
   c.save()
   c.translate(x,y)
   c.rotate(-d.yaw)
@@ -137,6 +159,7 @@ function compass(c:Context,d:Driver,w:number,h:number) {
   const radius=Math.ceil(Math.hypot(w,h)/2/scale)
   const u=(d.x-radius-campus.bounds[0])*density,v=(d.z-radius-campus.bounds[1])*density
   c.drawImage(image,u,v,2*radius*density,2*radius*density,d.x-radius,d.z-radius,2*radius,2*radius)
+  trace(c,trail,scale)
   c.restore()
   const shade=c.createRadialGradient(x,y,r*.55,x,y,r)
   shade.addColorStop(0,'rgba(8,21,28,0)')
@@ -165,7 +188,7 @@ function labelFor(p:Place,compact:boolean) {
     .replace('SRM Hospital','Hospital').replace(/ Hostel$/,'')
 }
 
-function overview(c:Context,d:Driver,w:number,h:number):Marker[] {
+function overview(c:Context,d:Driver,w:number,h:number,trail:Trail):Marker[] {
   // Frame all stops, including the rider when roaming outside the campus.
   const l=Math.min(-622,d.x-42),r=Math.max(462,d.x+42)
   const t=Math.min(-337,d.z-42),b=Math.max(337,d.z+42)
@@ -176,6 +199,7 @@ function overview(c:Context,d:Driver,w:number,h:number):Marker[] {
   c.translate(ox,oy)
   c.scale(scale,scale)
   cartography(c)
+  trace(c,trail,scale)
   c.restore()
   const compact=w<630||h<362
   const font=compact?(w<420?10:11):Math.min(14,Math.max(11,w*.014))
@@ -245,11 +269,11 @@ function overview(c:Context,d:Driver,w:number,h:number):Marker[] {
   return markers
 }
 
-export function plotMap(canvas:HTMLCanvasElement,driver:Driver,mini:boolean):void {
+export function plotMap(canvas:HTMLCanvasElement,driver:Driver,mini:boolean,trail:Trail={line:[]}):void {
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   const dpr=Math.min(window.devicePixelRatio||1,2)
-  const key=[w,h,dpr,mini,driver.x,driver.z,driver.yaw].join('/')
+  const key=[w,h,dpr,mini,driver.x,driver.z,driver.yaw,trail.line.at(-1),trail.parked?.x].join('/')
   if(plots.get(canvas)?.key===key)return
   if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr)
   if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr)
@@ -257,8 +281,8 @@ export function plotMap(canvas:HTMLCanvasElement,driver:Driver,mini:boolean):voi
   c.setTransform(dpr,0,0,dpr,0,0)
   c.fillStyle=base
   c.fillRect(0,0,w,h)
-  const markers=mini?[]:overview(c,driver,w,h)
-  if(mini)compass(c,driver,w,h)
+  const markers=mini?[]:overview(c,driver,w,h,trail)
+  if(mini)compass(c,driver,w,h,trail)
   plots.set(canvas,{key,width:w,height:h,markers})
 }
 
