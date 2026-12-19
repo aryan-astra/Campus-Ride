@@ -13,7 +13,8 @@ const chrome=0xadb7bd, navy=0x163f65, graphite=0x302e2b, ink=0x4c4944, chair=0xe
  * book stacks, reading desks and carrels are grouped on one accessible level.
  * Visual references: SRMIST panoramas 007, 154–156, 174–175 and 178–182.
  */
-export function createLibrary(){
+export function createLibrary(origin?:readonly [number,number]){
+  const connected=!!origin
   const scene=new T.Scene()
   scene.background=new T.Color(0xd7edfc)
   scene.fog=new T.FogExp2(0xfbf1da,.013)
@@ -106,9 +107,10 @@ export function createLibrary(){
   // Mirror the regular ceiling light grid analytically on the polished tiles.
   const floor=pattern(false)
   floor.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.uniforms.libraryOrigin={value:new T.Vector2(...(origin??[0,0]))}
+    shader.fragmentShader='uniform vec2 libraryOrigin;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec3 viewRay=inverseTransformDirection(-vViewPosition,viewMatrix);
-      vec2 ceilingHit=cameraPosition.xz+viewRay.xz*(cameraPosition.y+3.31)/max(.04,-viewRay.y);
+      vec2 ceilingHit=cameraPosition.xz-libraryOrigin+viewRay.xz*(cameraPosition.y+3.31)/max(.04,-viewRay.y);
       vec2 q=abs(mod(ceilingHit+vec2(1.35,1.5),vec2(2.7,3.))-vec2(1.35,1.5));
       float spot=length(q);
       float visible=1.-smoothstep(10.,12.,max(abs(ceilingHit.x),abs(ceilingHit.y)));
@@ -121,15 +123,26 @@ export function createLibrary(){
   face(pattern(true),0,H,0,22,24,0,half)
   box(stone,0,H/2,12.06,22,H,.12)
   for(const s of [-1,1]){
-    box(stone,s*11.06,H/2,0,.12,H,24)
-    box(trim,s*10.98,.07,0,.055,.14,24)
+    if(connected&&s<0){
+      // 174 looks from the lift pair down the open passage into 007.
+      box(stone,-11.06,H/2,-2.45,.12,H,19.1)
+      box(stone,-11.06,H/2,11.55,.12,H,.9)
+      box(trim,-10.98,.07,-2.45,.055,.14,19.1)
+      box(trim,-10.98,.07,11.55,.055,.14,.9)
+      box(stone,-11.06,3.035,9.1,.12,.69,4)
+      label('EXIT    ↑',-10.977,2.902,9.1,1.11,.25,half,'#176f5a')
+    }else{
+      box(stone,s*11.06,H/2,0,.12,H,24)
+      box(trim,s*10.98,.07,0,.055,.14,24)
+    }
     box(0x3d5c76,s*1.96,.002,0,.128,.003,24)
   }
   for(const z of [7.84,10.82]){
     box(0x3d5c76,0,.002,z,22,.003,.125)
     for(const side of [-1,1])box(0x3d5c76,side*1.96,.005,z,.39,.005,.39,base,Math.PI/4)
   }
-  label('LIBRARY',0,H-.46,11.804,2.86,.57,Math.PI,'#272f36','#fcf7d9')
+  if(!connected)label('LIBRARY',0,H-.46,11.804,2.86,.57,Math.PI,'#272f36','#fcf7d9')
+  else label('EXIT    →',0,H-.46,11.774,1.612,.319,Math.PI,'#176f5a')
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
     const x=i*2.7,z=j*3
     box(chrome,x,H-.03,z,.43,.063,.43)
@@ -397,6 +410,42 @@ export function createLibrary(){
     box(chrome,s*.635,1.192,11.74,.175,.374,.044)
     box(0x8ce59d,s*.635,1.274,11.712,.07,.065,.011,luminous)
     const bx=s*7.08
+    if(connected&&s<0){
+      // Deposit counter return and wood card index at the corner in 174r.
+      block(-7.537,7.121,6.878,.721)
+      box(oak,-7.537,.524,7.121,6.878,1.048,.721,wood)
+      box(trim,-7.537,.055,7.121,6.912,.11,.734)
+      box(trim,-7.537,1.075,7.121,6.975,.051,.781)
+      for(let j=0;j<9;j++){
+        const u=-10.577+j*.763
+        box(honey,u,1.453,6.798,.754,.649,.183,wood)
+        box(0x503c2d,u,1.509,6.901,.704,.528,.042)
+        box(0xefddb8,u,.54,7.482,.748,.917,.031,wood)
+      }
+      label('CENTRAL LIBRARY',-7.628,2.162,6.718,2.576,.341)
+      for(const x of [-3.791,-3.101])for(const z of [6.98,7.539])box(trim,x,.36,z,.051,.72,.051)
+      box(honey,-3.446,.989,7.258,.868,.699,.736,wood)
+      block(-3.446,7.258,.868,.736)
+      for(let ix=-1;ix<=1;ix++)for(let iy=0;iy<4;iy++){
+        const x=-3.446+ix*.259,y=.753+iy*.154
+        box(trim,x,y,7.639,.253,.148,.028,wood)
+        box(0xe4c37d,x,y,7.672,.079,.025,.046)
+      }
+      // Sliding glass leaves stand open, with blue circular marks as in 175.
+      for(const sx of [-1,1]){
+        const x=sx*1.647
+        box(0x81c9d3,x,1.29,7.645,1.149,2.58,.038,glass)
+        block(x,7.645,1.149,.044)
+        box(chrome,x,2.61,7.645,1.179,.07,.083)
+        for(const d of [-1,1])box(chrome,x+d*.573,1.29,7.645,.024,2.58,.047)
+        for(const y of [.38,.424,.468])box(white,x,y,7.682,1.143,.016,.021)
+        put(barrel,base,0xfafae9,x,1.443,7.672,.33,.021,.33,0,half)
+        put(barrel,base,navy,x,1.443,7.69,.299,.021,.299,0,half)
+        label('SRM',x,1.444,7.709,.23,.103)
+      }
+      box(honey,0,2.676,7.645,4.6,.11,.184,wood)
+      continue
+    }
     block(bx,9.734,3.744,.69);shade(bx,9.73,4.74,1.62)
     for(let i=-2;i<=2;i++){
       const x=bx+i*.706
@@ -479,8 +528,10 @@ export function createLibrary(){
   groups.clear()
   function canMove(x:number,z:number){
     const r=.194
+    if(connected&&x< -10.77&&x>= -11&&z>7.39&&z<10.81)return true
     if(Math.abs(x)>10.77||Math.abs(z)>11.65)return false
-    return !obstacles.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r)
+    for(const o of obstacles)if(x>o[0]-r&&x<o[2]+r&&z>o[1]-r&&z<o[3]+r)return false
+    return true
   }
   const clock=new Date()
   let seconds=clock.getUTCHours()*3600+clock.getUTCMinutes()*60+clock.getUTCSeconds()+19800

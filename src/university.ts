@@ -10,7 +10,7 @@ type Canvas=CanvasRenderingContext2D
 /** UB lobby, a compressed admissions and library link, and the UB canteen.
  * Panorama references, dimensions and interpretation in docs/university.md.
  */
-export function createUniversity(){
+export function createUniversity(connected=false){
   const scene=new T.Scene(),p=new Parts(14)
   const box=p.box.bind(p),ball=p.ball.bind(p),cyl=p.cyl.bind(p)
   const ivory='#f7f2e4', marble='#e2dbce',white='#fffef9',ink='#1d2231',silver='#a5b0b9'
@@ -266,7 +266,7 @@ export function createUniversity(){
   }
   for(const s of [-1,1]){
     box(white,s*12.091,3.4,2,.182,6.8,16.25)
-    box(white,s*12.091,1.611,-11,.182,3.222,10)
+    if(!connected||s<0)box(white,s*12.091,1.611,-11,.182,3.222,10)
     box(white,s*6.842,1.371,10.083,10.316,2.747,.166)
     for(const t of [-1,1]){
       const x=s*7.262+t*1.285
@@ -457,9 +457,13 @@ export function createUniversity(){
   solid(marble,7.53,.512,-5.167,2.43,1.024,.691)
   box(red,7.53,.964,-5.167,2.44,.109,.714)
   box(red,7.53,.091,-5.167,2.44,.182,.714)
-  sign('UB CANTEEN   ↑',6.247,2.969,-5.891,1.735,.271)
-  sign('ADMISSIONS   ↑',-6.053,2.969,-5.891,1.735,.271)
-  sign('MAIN EXIT   ↑',5.346,2.969,-6.132,1.735,.271,pi)
+  if(connected){
+    sign('CENTRAL LIBRARY   ←',5.948,2.969,-5.891,2.376,.271)
+    solid(white,5.72,1.343,-5.987,6.051,2.686,.074)
+    picture(5.061,1.445,-5.911,1.795,1.303,0,4)
+  }else sign('UB CANTEEN   ↑',6.247,2.969,-5.891,1.735,.271)
+  sign(connected?'LIBRARY   ·   CANTEEN   ↑':'ADMISSIONS   ↑',-6.053,2.969,-5.891,connected?2.79:1.735,.271)
+  sign('MAIN EXIT   ↑',connected?-6.053:5.346,2.969,-6.132,1.735,.271,pi)
   // A floor-standing display on the lobby’s left and the paired
   // blue-tinted windows opposite it, seen looking sideways in 217.
   solid('#62584c',-11.172,.753,2.519,.147,1.506,2.333)
@@ -479,17 +483,74 @@ export function createUniversity(){
   box('#b3ad9f',11.454,1.174,1.791,.825,.068,1.694)
   for(const s of [-1,1])box(ink,11.048,.843,1.791+s*.411,.025,.162,.231)
   // Library threshold along the atrium wall.
-  solid('#d6b98a',11.394,.518,-11,1.083,1.036,4.379)
-  box('#934714',11.394,1.05,-11,1.091,.082,4.407)
-  box(marble,11.649,3.396,-11,.632,1.093,8.392)
-  sign('CENTRAL LIBRARY',11.318,3.469,-11,3.363,.509,-half)
-  for(let j=0;j<12;j++)for(let k=0;k<3;k++){
-    const z=-13.31+j*.414
-    box('#875936',11.986,1.283+k*.446,z,.17,.431,.402)
-    box('#473025',11.891,1.283+k*.446,z,.029,.378,.353)
+  if(connected){
+    // 007 looks past the left end of the deposit counter into 174.
+    // Preserve a 3.8 m passage between it and the atrium column.
+    solid(white,12.065,1.61,-15.0,.13,3.22,2)
+    solid(white,12.065,1.61,-8.12,.13,3.22,4.24)
+    box(marble,11.624,3.255,-11,.728,1.028,9.97)
+    sign('CENTRAL LIBRARY',11.25,3.026,-11,3.835,.485,-half)
+    solid('#d6b98a',11.436,.527,-8.051,1.08,1.054,3.71)
+    box('#914815',11.436,1.079,-8.051,1.128,.066,3.785)
+    for(let j=0;j<9;j++)for(let k=0;k<3;k++){
+      const z=-9.706+j*.411
+      box('#956f48',11.894,1.307+k*.404,z,.197,.4,.409)
+      box('#473025',11.789,1.307+k*.404,z,.024,.345,.363)
+    }
+    for(const t of [-1,1]){
+      const z=-11.99+1.98*t
+      box('#76472e',11.92,1.394,z,.24,2.788,.134)
+      box(ink,11.894,.087,z,.263,.174,.164)
+      block(11.92,z,.24,.134)
+    }
+    box('#85502a',11.925,2.722,-12,.24,.085,4.105)
+    // The outer glass entrance faces the canteen. A painted view beyond
+    // the doors echoes scene 220's red terrace, railings and greenery.
+    solid(white,1.481,1.361,-6.083,5.166,2.722,.166)
+    solid(white,9.925,1.361,-6.083,4.15,2.722,.166)
+    doorway(5.958,-6.107,3.764)
+    sign('EXIT',5.958,2.91,-6.269,.932,.257,pi,'#18664f')
+    sign('WEST LOBBY   →',2.578,2.5,-6.18,2.308,.321,pi)
+    sign('LIBRARY   ←',8.557,2.486,-6.183,1.309,.277,pi)
+  }else{
+    solid('#d6b98a',11.394,.518,-11,1.083,1.036,4.379)
+    box('#934714',11.394,1.05,-11,1.091,.082,4.407)
+    box(marble,11.649,3.396,-11,.632,1.093,8.392)
+    sign('CENTRAL LIBRARY',11.318,3.469,-11,3.363,.509,-half)
+    for(let j=0;j<12;j++)for(let k=0;k<3;k++){
+      const z=-13.31+j*.414
+      box('#875936',11.986,1.283+k*.446,z,.17,.431,.402)
+      box('#473025',11.891,1.283+k*.446,z,.029,.378,.353)
+    }
   }
-  for(const x of [6.88,8.97])seats(x,-6.763,x<7?red:'#9b9e99')
-  solid(white,.401,1.365,-6.16,7.872,2.73,.12)
+  if(connected){
+    // Turn the west lobby route into the side of the atrium. The visual
+    // east exit is a recessed glass door with a view toward the terrace.
+    for(const x of [2.274,9.24])seats(x,-6.76,x<7?red:'#9b9e99')
+    block(5.958,-6.026,3.84,.05)
+    const terrace=panel(768,384,c=>{
+      const sky=c.createLinearGradient(0,0,0,384)
+      sky.addColorStop(0,'#9accff');sky.addColorStop(.58,'#edf8fd')
+      c.fillStyle=sky;c.fillRect(0,0,768,384)
+      for(let j=0;j<1200;j++){
+        c.fillStyle=['#45733d','#587f38','#7d9c51','#668a45'][j%4]
+        c.beginPath();c.arc(random()*768,128+random()*122,3+random()*23,0,2*pi);c.fill()
+      }
+      c.fillStyle='#bb7765';c.fillRect(0,233,768,151)
+      c.fillStyle='#f4ede5';c.fillRect(0,223,768,17)
+      c.fillStyle='#e2ebea';c.fillRect(0,168,768,5)
+      for(let i=0;i<=10;i++)c.fillRect(i*79,168,4,64)
+      for(let j=0;j<8;j++){
+        c.fillStyle='#e1a18f';c.fillRect(0,233+j*j*3,768,1.3)
+      }
+    },true)
+    face(terrace,5.958,1.327,-6.035,3.854,2.699,pi)
+    box(white,5.958,1.372,-6.018,3.88,2.753,.025)
+    sign('LIBRARY   ·   CANTEEN   →',-4.65,2.487,-8.904,2.428,.286)
+    box('#825831',-4.65,2.484,-8.94,2.496,.351,.059)
+    for(const x of [-5.45,-3.85])rail(x,2.646,-8.94,x,3.227,-8.94,.012)
+  }else for(const x of [6.88,8.97])seats(x,-6.763,x<7?red:'#9b9e99')
+  if(!connected)solid(white,.401,1.365,-6.16,7.872,2.73,.12)
   for(const s of [-1,1]){
     box('#5d3e30',5.5+s*4.23,6.196,-11.071,.968,.515,8.838)
     box('#ba9367',5.5+s*4.23,5.915,-11.071,.844,.067,8.831)
@@ -702,8 +763,10 @@ export function createUniversity(){
   scene.add(p.finish(false))
   function canMove(x:number,z:number){
     const r=.184
+    if(connected&&x>11.78&&x<=12&&z> -13.71&&z< -10.29)return true
     if(z>10-r||z< -35+r||Math.abs(x)>12-r||(x< -1+r&&z< -16+r))return false
-    return !obstacles.some(([x0,z0,x1,z1])=>x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r)
+    for(const o of obstacles)if(x>o[0]-r&&x<o[2]+r&&z>o[1]-r&&z<o[3]+r)return false
+    return true
   }
   const spawn:[number,number]=[0,8.1]
   const exit:[number,number]=[0,9.5]
