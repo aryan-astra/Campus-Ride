@@ -95,7 +95,7 @@ async function run(){
     if(menu===atlas)plotMap(large,position(),false,trail)
     else if(menu===rooms){
       for(const b of document.querySelectorAll<HTMLElement>('[data-room]')){
-        b.style.backgroundImage='linear-gradient(transparent 3%,#09121e50 40%,#09121ef7 95%),url("./tour/cubes/'+interiors[Number(b.dataset.room)][2]+'.jpg")'
+        b.style.backgroundImage='linear-gradient(transparent 3%,#09121e50 40%,#09121ef7 95%),url("'+interiors[Number(b.dataset.room)][2]+'")'
       }
     }else showQuality()
   }

@@ -2,16 +2,16 @@ import { blocked, clamp, type Driver } from './motion.ts'
 import { destinations, type Point } from './data.ts'
 
 export type Pose={x:number,z:number,yaw:number}
-export type Door=Pose & { name:string, description:string, stop:number, pano:string, exit?:Point }
+export type Door=Pose & { name:string, description:string, stop:number, exit?:Point }
 const tech=(u:number)=>({x:144.373+u*Math.cos(-.07798),z:-171.308+u*Math.sin(-.07798),yaw:-.07798})
 export const doors:Door[]=[
-  {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,pano:'266/f',x:-70.58,z:175.629,yaw:1.57193},
-  {name:'Central Library',description:'Reading hall and stacks',stop:3,pano:'154/f',x:-142.143,z:-48.807,yaw:-1.65649,exit:[0,10.95]},
-  {name:'Computing lab',description:'Tech Park · left doors',stop:8,pano:'013/f',...tech(-2.73),exit:[.06,5.5]},
-  {name:'Lecture hall',description:'Tech Park · right doors',stop:8,pano:'039/f',...tech(2.73),exit:[0,10.57]},
-  {name:'Oori',description:'Four-bed room and washrooms',stop:14,pano:'277/f',x:-65.67,z:132.104,yaw:1.57308},
-  {name:'Malligai F Block',description:'Twin room and common bath',stop:22,pano:'279/f',x:102.76,z:300,yaw:Math.PI/2},
-  {name:'N Block',description:'Lobby, dining and residence',stop:23,pano:'060/f',x:254.1,z:260.5,yaw:1.607}
+  {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,x:-70.58,z:175.629,yaw:1.57193},
+  {name:'Central Library',description:'Reading hall and stacks',stop:3,x:-142.143,z:-48.807,yaw:-1.65649,exit:[0,10.95]},
+  {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73),exit:[.06,5.5]},
+  {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73),exit:[0,10.57]},
+  {name:'Oori',description:'Four-bed room and washrooms',stop:14,x:-65.67,z:132.104,yaw:1.57308},
+  {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
+  {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607}
 ]
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){

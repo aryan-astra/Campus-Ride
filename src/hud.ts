@@ -29,7 +29,8 @@ function speedometer(){
     <div id="gear"></div><strong id="speed">00</strong><small>KM/H</small>
     <div class="trip"><span id="trip">0.00</span> km</div></div>`
 }
-export const interiors=doors.map(d=>[d.name,d.description,d.pano])
+const roomImages=import.meta.glob<string>('./art/rooms/*.jpg',{eager:true,import:'default'})
+export const interiors=doors.map((d,i)=>[d.name,d.description,roomImages['./art/rooms/'+i+'.jpg']])
 export function setupHud(){
   byId('hud').innerHTML=`
     <div class="shade"></div>
