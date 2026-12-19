@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { roomLight } from './roomLight.ts'
+import { createPromenade } from './promenade.ts'
+import { createResidences } from './residences.ts'
 import { createJava, javaPlants } from './java.ts'
 import { createStreet } from './street.ts'
 import { createGate } from './gate.ts'
@@ -28,12 +30,18 @@ import asphaltUrl from './art/asphalt_04.jpg'
 import mapShade from './art/shade.webp'
 import skyUrl from './art/sky.jpg'
 
+declare const __CAMPUS_SKY__:string
 export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=false) {
   const camera=new T.PerspectiveCamera(57,1,.075,830)
   const scene=new T.Scene(),loader=new T.TextureLoader()
   scene.fog=new T.FogExp2(0xc8e1ec,.00355)
   scene.background=new T.Color('#93c4ee')
   const assets=new Promise<void>(resolve=>{T.DefaultLoadingManager.onLoad=()=>resolve()})
+  const probe=typeof __CAMPUS_SKY__==='string'&&__CAMPUS_SKY__?loader.load(__CAMPUS_SKY__):null
+  if(probe){
+    probe.mapping=T.EquirectangularReflectionMapping
+    probe.colorSpace=T.SRGBColorSpace
+  }
   const sky=loader.loadAsync(skyUrl),lateSky=loader.loadAsync(sunsetUrl)
   const sun=new T.DirectionalLight(0xffefd7,2.19)
   const hemi=new T.HemisphereLight(0xe1f1ff,0xd2bfac,1.77)
@@ -50,7 +58,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const circles=createCircles(),street=createStreet(),avenue=createAvenue(),ground=createGround(loader)
   scene.add(ground,gate.root,architecture.root,circles,avenue,street)
   const landscape=createLandscape(),java=createJava()
-  scene.add(landscape,java)
+  const residences=createResidences(),promenade=createPromenade()
+  scene.add(landscape,java,residences,promenade)
   const plants=[...plantCampus(),...javaPlants()]
   shadeGround(ground,loader.load(mapShade),loader.load(asphaltUrl))
   const flora=createVegetation(plants)
@@ -60,7 +69,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
   const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson]
   const rooms:Interior[]=[]
-  const renderRoom=roomLight(renderer)
+  const renderLit=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
   const local={x:0,z:0,yaw:0}
   let phase=0,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
@@ -73,6 +82,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   }
   indexTiles(street,154)
   indexTiles(java,195)
+  indexTiles(residences,163)
+  indexTiles(promenade,182)
   indexTiles(landscape,118)
   indexTiles(avenue,149)
   for(const g of ground.children)if(g instanceof T.Group)indexTiles(g,159)
@@ -88,7 +99,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     })
   }
   scene.add(skydome)
-  const skies=[tex,dusk],env=skies.map((t,i)=>environment(t,!!i))
+  const skies=[tex,dusk],env=[probe??environment(tex,false),environment(dusk,true)]
   // Keep a conventional sampler for the low-cost reflection fallback.
   const panorama=env.map(t=>{const s=t.clone();s.mapping=T.UVMapping;s.wrapS=T.RepeatWrapping;return s})
   const mirror=roadMirror()
@@ -107,7 +118,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     skydome.material.map=skies[evening]
     skydome.material.color.setRGB(on?1.78:1.07,on?1.07:1.33,on?.81:1.68)
     skydome.rotation.y=on?3.65:1.55
-    scene.environment=detail>0?env[evening]:null
+    scene.environment=detail>0||d.mode==='car'?env[evening]:null
     scene.environmentIntensity=on?.63:.82
     scene.environmentRotation.y=skydome.rotation.y
     scene.fog!.color.set(on?0xf6bd94:0xc8deec)
@@ -159,7 +170,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     if(detail===level)return
     detail=level
     shadowX=Infinity
-    scene.environment=detail>0?env[evening]:null
+    scene.environment=detail>0||d.mode==='car'?env[evening]:null
     realShadows.value=detail>0?1:0
     const size=[512,1024,2048,3072][detail]
     sun.shadow.mapSize.set(size,size)
@@ -175,9 +186,10 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       const {x,z,yaw}=local
       room.update(dt,x,z)
       aim(x,(room.eyeHeight?.(x,z)??1.625)+.016*Math.sin(phase),z,yaw,lookY,73+narrow*21)
-      renderRoom(room.scene,camera,detail);return
+      renderLit(room.scene,camera,detail);return
     }
     const v=vehicles[d.mode],car=d.mode==='car'
+    scene.environment=detail>0||car?env[evening]:null
     vehicles.bike.root.visible=!car;vehicles.car.root.visible=car
     v.root.position.set(d.x,.013,d.z)
     v.root.rotation.y=-d.yaw
@@ -190,7 +202,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       lookX=damp(lookX,0,3.9,dt)
       lookY=damp(lookY,0,3.9,dt)
     }
-    const heading=(cam===1?d.yaw:follow)+lookX,tx=Math.sin(heading),tz=-Math.cos(heading)
+    // Frame the high lintel and both arches while parked on the west apron.
+    const opening=cam===0&&!walker&&!dragging?clamp((-d.x-300)/16,0,1)*clamp(1-Math.abs(d.z+11.6)/9,0,1)*Math.max(0,Math.sin(follow+lookX))**8:0
+    const heading=(cam===1?d.yaw:follow)+lookX+.106*opening,tx=Math.sin(heading),tz=-Math.cos(heading)
     if(walker){
       phase+=step*4.28
       aim(walker.x,1.642+elevation(walker)+.026*Math.sin(phase),walker.z,walker.yaw,lookY-.061,72+narrow*24)
@@ -200,7 +214,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     }else{
       const overhead=cam===2,angle=overhead?.82:car?.207:.175
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?6.15:5.45)*(1+(car?.04:-.18)*narrow)
+      let dist=(overhead?20:car?6.02:5.45)*(1+(car?.04:-.18)*narrow)
       const near=car?2.51:1.47
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
@@ -213,7 +227,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       dist=boom
       const back=dist*Math.cos(pitch)
       const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.113:.137),overhead?57:(car?65:66)+lensSpeed*.4+narrow*27)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.113:.137)+opening*(car?.118:.114),overhead?57:(car?64:65)-opening*5+lensSpeed*.4+narrow*27)
       if(!overhead)camera.rotateZ(bank)
     }
     const view=walker??d
@@ -236,7 +250,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     flora.update(view.x,view.z,detail,camera)
     skydome.position.copy(camera.position)
     mirror(renderer,scene,camera,ground,skydome,t,detail)
-    renderer.render(scene,camera)
+    if(detail>=2)renderLit(scene,camera,detail,true)
+    else renderer.render(scene,camera)
   }
   return {camera,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
