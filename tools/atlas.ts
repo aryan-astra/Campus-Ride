@@ -3,6 +3,10 @@ import type { Plant } from '../src/vegetation.ts'
 import { createGate } from '../src/gate.ts'
 import { createStreet } from '../src/street.ts'
 import { createAvenue } from '../src/avenue.ts'
+import { javaPlants } from '../src/java.ts'
+import { javaSolids } from '../src/javaLayout.ts'
+import { createResidences } from '../src/residences.ts'
+import { createArchitecture } from '../src/architecture.ts'
 import { plantCampus } from '../src/planting.ts'
 
 // The same world-space atlas reaches all the paving, paths and grass. R holds
@@ -24,6 +28,7 @@ function shadowAtlas(plants:Plant[]){
   // Use multiply to let the colour channels accumulate independently.
   g.globalCompositeOperation='multiply'
   for(const b of campus.buildings){
+    if(b.id===188582617)continue // Java is an open court with separate canopies
     poly(b.points)
     for(const [line,a] of [[9,.09],[4,.18],[2,.24]]){
       g.strokeStyle='rgba(0,255,255,'+a+')';g.lineWidth=line;g.stroke()
@@ -59,6 +64,17 @@ function shadowAtlas(plants:Plant[]){
   for(const z of [-19,-5.45,7.8]){
     g.beginPath();g.ellipse(-290.3,z,2.4,2.47,0,0,Math.PI*2);g.fill()
   }
+  for(const [x,z,r] of [[-301.8,-6.1,1.75],[-301.8,-6.1,1.2]]){
+    g.beginPath();g.ellipse(x,z,r,r,0,0,Math.PI*2);g.fill()
+  }
+  for(const [x,z,w,d] of javaSolids){
+    g.fillStyle='rgba(0,255,255,.27)'
+    g.fillRect(x-w*.5-.22,z-d*.5-.22,w+.44,d+.44)
+  }
+  for(const [x,z,w,d] of [[48,-50,14,20],[32,-60,40,5],[32,-55,5,28],[67,-55,5,33]]){
+    g.fillStyle='rgba(255,25,255,.64)';g.fillRect(x+1.76,z+1.22,w,d)
+    g.fillStyle='rgba(255,255,24,.78)';g.fillRect(x+5.07,z+1.61,w,d)
+  }
   for(const p of plants){
     if(!['tree','palm'].includes(p.kind))continue
     const palm=p.kind==='palm',height=p.height
@@ -83,7 +99,9 @@ function shadowAtlas(plants:Plant[]){
 
 export function bake(){
   createGate()
+  createArchitecture(campus.buildings)
   createStreet()
   createAvenue()
-  return shadowAtlas(plantCampus())
+  createResidences()
+  return shadowAtlas([...plantCampus(),...javaPlants()])
 }
