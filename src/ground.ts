@@ -8,6 +8,7 @@ import pavement from './art/asphalt_04.jpg'
 import soil from './art/rocky_terrain_02.jpg'
 import walk from './art/grass_path_2.jpg'
 
+declare const __LIBRARY_PAVERS__:string
 declare const __WEST_COURT__:string
 declare const __FORECOURT_PHOTOS__:string
 function cobbles(){
@@ -77,6 +78,15 @@ export function createGround(loader:T.TextureLoader) {
   const stone=tile?loader.load(tile):cobbles()
   if(tile)stone.rotation=-Math.PI/2
   surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,tile?2.94:7,groundMat(stone))
+  // Main Campus 09:28. Scalloped paving follows the avenue between
+  // the Vendhar museum exterior and its restaurant access lane.
+  surface([[[[155.3,-148.5],[168.8,-148.5],[169.9,-18.7],[156.5,-18.7]]]],.009,tile?2.94:7,groundMat(stone,0xceced1))
+  // The brick-paved hostel lane connects the two ramp ends to the
+  // service paths. Its width tapers alongside Sannasi C Block.
+  const blocks=typeof __LIBRARY_PAVERS__==='string'&&__LIBRARY_PAVERS__
+  const walkMat=groundMat(blocks?loader.load(blocks):loader.load(pavement),blocks?0xc3c1b6:0xfff6e3)
+  surface([[[[29.64,145.04],[37.27,145.04],[35.6,232.95],[26.94,232.95],
+    [27.46,187.08],[10.26,186.67],[10.31,165.17],[29.64,165.25]]]],.01,blocks?2.62:5,walkMat)
   // The ornamental paving continues north from the entrance road to
   // the University's west court. The library meets the eastern footpath.
   const court=groundMat(stone,0xf7eee0)
