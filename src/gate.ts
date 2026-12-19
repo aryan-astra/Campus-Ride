@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Parts, paint } from './geometry.ts'
 import { sundown } from './daylight.ts'
-import { solid } from './motion.ts'
+import { archGate as gate, solid } from './motion.ts'
 
 const ivory='#f8f0dc', rose='#efcec0', ochre='#ac7963', peach='#e4b8a5', shade='#966555', brass='#cfa040'
 const pi=Math.PI
@@ -52,18 +52,19 @@ function balustrade(p:Parts,x:number,y:number,z:number,length:number,side=false)
   }
 }
 // The arch and the two narrower foot passages have open soffits on both sides.
-function arch(p:Parts,x:number,r:number,spring:number,top:number,d:number) {
+function arch(p:Parts,offset:number,r:number,spring:number,top:number,d:number) {
   const s=new T.Shape()
   s.moveTo(-r,spring)
   s.absarc(0,spring,r,pi,0,true);s.lineTo(r,top);s.lineTo(-r,top);s.closePath()
-  p.add(new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16}),rose,x,0,-d/2)
+  const body=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:16})
+  for(const side of [-1,1])p.add(body,rose,side*offset,0,-d/2)
   const scale=r/4.6
-  for(const dir of [-1,1]){
-    for(const [dr,thick,depth,tone] of [[0,.17,.36,ivory],[.17,.12,.23,peach],[.29,.17,.28,rose],[.46,.07,.38,ivory],[.53,.12,.28,ochre]] as const){
-      const rad=r+dr*scale
-      const trim=new T.RingGeometry(rad,rad+thick*scale,52,1,0,pi)
-      p.add(trim,tone,x,spring,dir*(d/2+depth*scale),1,1,1,dir<0?pi:0)
-    }
+  for(const [dr,thick,depth,tone] of [[0,.17,.36,ivory],[.17,.12,.23,peach],[.29,.17,.28,rose],[.46,.07,.38,ivory],[.53,.12,.28,ochre]] as const){
+    const rad=r+dr*scale
+    const trim=new T.RingGeometry(rad,rad+thick*scale,52,1,0,pi)
+    for(const dir of [-1,1])for(const side of [-1,1])p.add(trim,tone,side*offset,spring,dir*(d/2+depth*scale),1,1,1,dir<0?pi:0)
+  }
+  for(const dir of [-1,1])for(const x of [-offset,offset]){
     for(let i=0;i<32;i++){
       const theta=(i+.5)*pi/32
       p.box(rose,x+Math.cos(theta)*r*1.061,spring+Math.sin(theta)*r*1.061,dir*(d/2+.057*scale),r*.12,r*.104,.27*scale,0,theta)
@@ -98,7 +99,7 @@ function guardian(p:Parts,x:number,z:number,side:number){
   p.ball(ivory,x-side*.413,1.588,z-.465,.153,.143,.41)
 }
 function gandhi(p:Parts){
-  const z=11.5,x=-.24,metal='#eeb339',light='#ffcf56',dark='#b57020'
+  const {statueZ:z,statueX:x}=gate,metal='#eeb339',light='#ffcf56',dark='#b57020'
   for(const [y,r,h,c] of [[.1,1.52,.2,peach],[.37,1.25,.36,rose],[.58,1.38,.08,ivory],[.72,1.13,.2,'#75452d'],[.85,.78,.09,metal]] as const)p.cyl(c,x,y,z,r,h,1,40)
   p.box('#37292a',x,.4,z+1.24,.61,.17,.06)
   p.ball(metal,x,3.7,z,.217,.257,.216)
@@ -144,52 +145,59 @@ function gandhi(p:Parts){
 }
 export function createGate(){
   const p=new Parts()
+  const {road,radius,spring,tower,halfWidth,depth,footRadius}=gate
+  const jamb=(halfWidth+footRadius)/2, pier=road-radius, outside=road+radius
+  const infill=tower-halfWidth-outside
+  // The gate face sits behind the two projecting towers. Their open pedestrian
+  // passages and the road openings all run through to the opposite elevation.
+  arch(p,road,radius,spring,12.55,2.48)
+  arch(p,tower,footRadius,2.02,16.79,depth)
   for(const dir of [-1,1]){
-    arch(p,6.28*dir,4.58,6.46,11.88,2.48)
-    const x=dir*13.24
-    arch(p,x,.93,2.02,15.15,3.53)
+    const x=dir*tower
+    p.box(rose,dir*(outside+infill/2),6.275,0,infill,12.55,2.48)
     for(const i of [-1,1]){
-      p.box(rose,x+i*1.655,7.575,0,1.45,15.15,3.53)
-      p.box(peach,x+i*1.887,7.56,0,.38,15.12,3.91)
-      p.box(ivory,x+i*1.887,7.76,0,.146,14.67,3.97)
-      p.box(rose,x+i*1.762,.62,0,.99,1.22,4.05)
-      p.box(ivory,x+i*1.762,1.22,0,1.15,.135,4.23)
-      p.box(ochre,x+i*1.762,13.75,0,.73,.125,4.17)
+      p.box(rose,x+i*jamb,8.395,0,halfWidth-footRadius,16.79,depth)
+      p.box(peach,x+i*2.06,8.39,0,.38,16.78,depth+.38)
+      p.box(ivory,x+i*2.06,8.57,0,.146,16.24,depth+.44)
+      p.box(rose,x+i*1.93,.62,0,.99,1.22,depth+.52)
+      p.box(ivory,x+i*1.93,1.22,0,1.15,.135,depth+.7)
+      p.box(ochre,x+i*1.93,15.1,0,.73,.125,depth+.64)
       for(const z of [-1,1]){
-        p.box(ochre,x+i*1.48,8.45,z*1.78,.073,8.91,.08)
-        for(let k=0;k<10;k++)p.box(peach,x+i*1.23,4.95+k*.87,z*1.79,.41,.049,.079)
+        p.box(ochre,x+i*1.62,9.37,z*2.195,.073,9.94,.08)
+        for(let k=0;k<11;k++)p.box(peach,x+i*1.34,5.39+k*.87,z*2.205,.41,.049,.079)
       }
-      for(const col of [dir*2.01,dir*10.55]) {
-        p.cyl(ivory,col,3.43,i*1.18,.32,5.8,.87,18)
-        for(const [y,h,w,c] of [[.36,.72,.88,peach],[.77,.12,1,ivory],[.96,.22,.74,rose],[5.99,.14,.72,peach],[6.17,.205,.89,rose],[6.34,.15,1.07,ivory]] as const){
+      for(const col of [dir*pier,dir*outside]) {
+        p.cyl(ivory,col,3.66,i*1.18,.32,6.26,.87,18)
+        for(const [y,h,w,c] of [[.36,.72,.88,peach],[.77,.12,1,ivory],[.96,.22,.74,rose],[6.41,.14,.72,peach],[6.59,.205,.89,rose],[6.79,.19,1.07,ivory]] as const){
           p.box(c,col,y,i*1.18,w,h,w)
         }
       }
-      p.box('#9b6a44',x,7.94,i*1.779,1.56,6.69,.048)
-      p.ball('#9b6a44',x,11.28,i*1.778,.78,.923,.04)
-      for(let j=0;j<15;j++)p.box('#b7804b',x,4.83+.421*j,i*1.81,1.51,.027,.013)
+      p.box('#9b6a44',x,8.56,i*2.194,1.62,7.04,.048)
+      p.ball('#9b6a44',x,12.08,i*2.193,.81,.923,.04)
+      for(let j=0;j<15;j++)p.box('#b7804b',x,5.31+.46*j,i*2.226,1.56,.027,.013)
       for(const sign of [-1,1]){
-        p.box(ivory,x+sign*.855,8.08,i*1.84,.131,6.9,.22)
-        p.box(rose,x+sign*.927,11.27,i*1.87,.26,.22,.24)
+        p.box(ivory,x+sign*.888,8.56,i*2.255,.131,7.11,.22)
+        p.box(rose,x+sign*.927,12.08,i*2.285,.26,.22,.24)
       }
-      p.ball(brass,x,12.37,i*1.86,.21,.31,.12)
-      balustrade(p,x,3.66,i*2.01,2.52)
+      p.ball(brass,x,13.24,i*2.31,.21,.31,.12)
+      balustrade(p,x,4.03,i*2.425,2.52)
       const wedge=new T.Shape()
-      wedge.moveTo(-2.408,0);wedge.lineTo(0,1.24);wedge.lineTo(2.408,0);wedge.closePath()
-      p.add(new T.ExtrudeGeometry(wedge,{depth:.32,bevelEnabled:false}),rose,x,15.25,i*1.79-.16)
-      p.ball(ochre,x,15.69,i*1.97,.239,.181,.08)
+      wedge.moveTo(-2.62,0);wedge.lineTo(0,1.29);wedge.lineTo(2.62,0);wedge.closePath()
+      p.add(new T.ExtrudeGeometry(wedge,{depth:.32,bevelEnabled:false}),rose,x,16.83,i*2.205-.16)
+      p.ball(ochre,x,17.31,i*2.385,.239,.181,.08)
       for(const a of [-1,1]){
-        p.box(ivory,x+a*1.165,15.9,i*1.946,2.75,.23,.55,0,-a*.48)
-        p.box(ochre,x+a*.866,15.78,i*1.95,1.971,.069,.206,0,-a*.475)
+        p.box(ivory,x+a*1.28,17.47,i*2.36,2.92,.23,.55,0,-a*.458)
+        p.box(ochre,x+a*.942,17.36,i*2.37,2.14,.069,.206,0,-a*.458)
       }
     }
-    for(const [y,h,w,d,col] of [[13.42,.12,4.92,4,peach],[13.69,.27,5.08,4.15,ivory],[14.9,.093,4.98,4.05,ochre],[15.05,.23,5.11,4.19,rose],[15.24,.135,5.29,4.3,ivory]] as const)p.box(col,x,y,0,w,h,d)
+    for(const [y,h,w,d,col] of [[14.79,.12,5.3,4.83,peach],[15.04,.27,5.49,4.98,ivory],[16.47,.093,5.4,4.88,ochre],[16.62,.23,5.56,5.02,rose],[16.81,.135,5.72,5.13,ivory]] as const)p.box(col,x,y,0,w,h,d)
   }
-  p.box(rose,0,5.94,0,3.4,11.88,2.48)
-  p.box(rose,0,12.866,0,21.94,2.02,2.48)
-  for(const [y,h,w,c] of [[.5,1,3.69,peach],[1.11,.15,3.57,ivory],[6.21,.22,3.97,rose],[6.404,.15,4.03,peach]] as const)p.box(c,0,y,0,w,h,2.95)
-  for(const [y,h,d,c] of [[11.85,.15,2.98,peach],[12.21,.15,3.08,ivory],[12.36,.13,2.99,ochre],[13.85,.1,2.79,ochre],[14.02,.206,3.19,rose],[14.185,.122,3.35,ivory]] as const)p.box(c,0,y,0,22,h,d)
-  balustrade(p,0,14.24,0,22)
+  const span=2*(tower-halfWidth)
+  p.box(rose,0,6.275,0,2*pier,12.55,2.48)
+  p.box(rose,0,13.875,0,span,2.65,2.48)
+  for(const [y,h,w,c] of [[.5,1,.24,peach],[1.11,.15,.23,ivory],[6.63,.22,.48,rose],[6.804,.15,.57,peach]] as const)p.box(c,0,y,0,2*pier+w,h,2.95)
+  for(const [y,h,d,c] of [[12.59,.15,2.98,peach],[13.08,.15,3.08,ivory],[13.23,.13,2.99,ochre],[14.99,.1,2.79,ochre],[15.16,.206,3.19,rose],[15.33,.122,3.35,ivory]] as const)p.box(c,0,y,0,span,h,d)
+  balustrade(p,0,15.4,0,span)
   const seal=crest(),text=nameplate()
   // Both faces of the crest sit on their own proud stone discs. Isolate
   // the emblem so the cut-out behind the statue stays an open arch.
@@ -242,23 +250,25 @@ export function createGate(){
     }
   })
   for(const dir of [-1,1]){
-    for(let j=0;j<39;j++)p.box(rose,-10.57+j*.556,12.031,dir*1.409,.252,.266,.23)
-    for(let j=0;j<(archMap?0:11);j++){
-      const y=6.75+j*.48,w=4.58
-      const dx=Math.sqrt(Math.max(0,w*w-(y-6.46)**2))
-      for(const s of [-1,1]){
-        p.box(peach,s*(6.28+dx/2+w/2),y,dir*1.255,w-dx,.055,.048)
-        p.box(peach,s*(6.28-dx)/2,y,dir*1.255,6.28-dx,.055,.048)
+    for(let j=0;j<39;j++)p.box(rose,-10.754+j*.566,12.864,dir*1.409,.252,.31,.23)
+    if(!archMap){
+      for(let j=0;j<12;j++){
+        const y=spring+.29+j*.48
+        const dx=Math.sqrt(Math.max(0,radius*radius-(y-spring)**2))
+        for(const s of [-1,1]){
+          p.box(peach,s*(road+dx/2+radius/2),y,dir*1.255,radius-dx,.055,.048)
+          p.box(peach,s*(road-dx)/2,y,dir*1.255,road-dx,.055,.048)
+        }
       }
+      p.panel(text,0,14.1,dir*1.281,17.2,1.47,dir<0?pi:0,true)
     }
-    for(const s of [-1,1])for(let j=0;j<4;j++)p.box('#c1947e',s*(6.43+1.17*j),13.1,dir*1.276,.38,.38,.142,0,pi/4)
-    if(!archMap)p.panel(text,0,13.084,dir*1.281,17.2,1.244,dir<0?pi:0,true)
-    p.panel(tamil,0,15.79,dir*.31,17.24,1.23,dir<0?pi:0,true)
-    p.box('#5c4036',0,3.54,dir*1.286,2.35,4.56,.088)
-    p.box('#b49055',0,3.54,dir*1.337,2.14,4.36,.026)
-    p.panel(bronze,0,3.54,dir*1.358,2.115,4.34,dir<0?pi:0)
-    p.ball(ivory,0,8.888,dir*1.286,1.8,1.8,.21)
-    p.panel(seal,0,8.888,dir*1.513,3.42,3.42,dir<0?pi:0,true)
+    for(const s of [-1,1])for(let j=0;j<4;j++)p.box('#c1947e',s*(6.43+1.17*j),14.1,dir*1.276,.38,.38,.142,0,pi/4)
+    p.panel(tamil,0,16.93,dir*.31,17.24,1.23,dir<0?pi:0,true)
+    p.box('#5c4036',0,3.77,dir*1.286,3.31,4.63,.088)
+    p.box('#b49055',0,3.77,dir*1.337,3.15,4.43,.026)
+    p.panel(bronze,0,3.77,dir*1.358,3.125,4.41,dir<0?pi:0)
+    p.ball(ivory,0,9.86,dir*1.286,1.8,1.8,.21)
+    p.panel(seal,0,9.86,dir*1.513,3.42,3.42,dir<0?pi:0,true)
     balustrade(p,dir*17.08,.19,10.06,20.26,true)
     for(let j=0;j<=5;j++){
       const z=j*4.03
@@ -266,18 +276,18 @@ export function createGate(){
       p.ball(ivory,dir*17.08,1.877,z,.237,.282,.237)
     }
     for(let j=0;j<2;j++){
-      const z=1.39+j*1.04,x=dir*16.07
+      const z=2.78+j*1.04,x=dir*16.69
       p.cyl('#9c462a',x,.23,z,.161,.42,1.45);p.cyl('#cf633a',x,.445,z,.251,.077)
       p.ball('#335725',x,.73,z,.302,.406,.321)
       for(let k=0;k<6;k++)p.ball(k%2?'#588036':'#70942f',x+.204*Math.cos(k),.89,z+.197*Math.sin(k),.127,.259,.137,.62*Math.sin(k))
     }
     guardian(p,dir*17.08,13.57,dir)
-    for(let i=0;i<14;i++)solid(-290.3-i*1.52,-5.45+dir*17.08,.61)
-    for(const z of [1.39,2.43])solid(-290.3-z,-5.45+dir*16.07,.25)
+    for(let i=0;i<14;i++)solid(gate.x-i*1.52,gate.z+dir*17.08,.61)
+    for(const z of [2.78,3.82])solid(gate.x-z,gate.z+dir*16.69,.25)
   }
   gandhi(p)
-  p.cyl('#b9b09d',-.97,10.52,10.93,.056,19.88,.69,16)
-  p.ball(brass,-.97,20.47,10.93,.098)
+  p.cyl('#b9b09d',-.97,8.82,11.1,.056,16.58,.69,16)
+  p.ball(brass,-.97,17.11,11.1,.098)
   const flagTex=paint(384,256,c=>{
     for(const [j,color] of ['#ff8a2c','#ffffff','#138342'].entries()){
       c.fillStyle=color;c.fillRect(0,j*85,384,86)
@@ -288,7 +298,7 @@ export function createGate(){
   const flagGeo=new T.PlaneGeometry(2.56,1.71,24,4)
   flagGeo.translate(1.28,0,0)
   const flag=new T.Mesh(flagGeo,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSide}))
-  flag.position.set(-.97,19.5,10.93);p.root.add(flag)
+  flag.position.set(-.97,16.14,11.1);p.root.add(flag)
   const root=p.finish()
   // Local masonry grain, splash marks and darkening under the projecting trim.
   const limestone=new T.MeshLambertMaterial()
@@ -322,9 +332,9 @@ export function createGate(){
       float grain=texture2D(uPatina,q*vec2(.39,.23)).g;
       float wear=texture2D(uPatina,q*.092).g;
       float footing=1.-smoothstep(.05,2.65,vGate.y);
-      float trim=1.-smoothstep(0.,.6,abs(vGate.y-6.04));
-      float shade=1.-smoothstep(.0,.9,abs(vGate.y-11.57));
-      float contact=1.-smoothstep(.01,.7,abs(abs(vGate.x)-2.32));
+      float trim=1.-smoothstep(0.,.6,abs(vGate.y-6.46));
+      float shade=1.-smoothstep(.0,.9,abs(vGate.y-12.38));
+      float contact=1.-smoothstep(.01,.7,abs(abs(vGate.x)-2.55));
       float inner=1.-smoothstep(.75,1.35,abs(vGate.z));
       outgoingLight*=clamp(.13+grain*.58+wear*.39,.58,1.14);
       outgoingLight*=1.-.36*footing-.16*trim-.11*shade-.12*contact-.31*inner;
@@ -333,23 +343,30 @@ export function createGate(){
         // Each tower, curved bay, pier and lintel has an independent datum.
         float depth=abs(vGate.z), x=sign(vGate.z)*vGate.x, y=vGate.y;
         float ax=abs(x);
-        if(depth>1.205 && depth<2.18 && ax<15.65){
+        // Pixels below refer to the 1480 x 890 crop (+282,+292). Map each
+        // elevation independently, including the slight left-to-right roll.
+        if(depth>1.205 && depth<2.58 && ax<16.28){
           vec2 samplePx;
           float weight=0.;
-          if(ax>10.88 && depth>1.73 && y<15.25) {
-            samplePx=vec2((x<0.?181.:1265.)+(x-sign(x)*13.24)*43.2,789.-y*43.14);
-            weight=(y>3.65 || abs(ax-13.24)>1.1)?.91:0.;
-          }else if(ax<=10.88 && y>11.77 && y<13.91){
-            samplePx=vec2(723.+x*39.8,316.-(y-11.77)*45.6);
-            weight=y>12.36&&y<13.85?.99:.78;
-          }else if(ax<=10.88 && y>6.45 && y<=11.77){
-            float bay=sign(x)*(246.+(ax-6.28)*33.3);
-            samplePx=vec2(724.+mix(x*42.,bay,smoothstep(1.5,2.68,ax)),523.-(y-6.46)*36.);
-            weight=length(vec2(ax,y-8.93))<1.66?.07:.95;
+          if(ax>11.12 && depth>2.14 && y<16.8) {
+            float center=x<0.?178.:1266.;
+            float datum=x<0.?791.:793.;
+            samplePx=vec2(center+(x-sign(x)*13.7)*39.5,datum-y*(x<0.?39.9:39.5));
+            weight=(y>3.53 || abs(ax-13.7)>1.17)?.91:0.;
+          }else if(ax<=11.12 && y>12.55 && y<15.4){
+            samplePx=vec2(723.+x*39.1,313.-(y-12.55)*39.2+x*.33);
+            weight=y>13.25&&y<15.0?.99:.8;
+          }else if(ax<=11.12 && y>6.88 && y<=12.55){
+            float bay=sign(x)*(246.+(ax-6.44)*36.2);
+            float row=y<11.03?523.-(y-6.88)*35.3:376.5-(y-11.03)*41.8;
+            samplePx=vec2(724.+mix(x*38.6,bay,smoothstep(1.5,2.5,ax)),row+x*.28);
+            // Exclude trees visible through the live arch and the seal decal.
+            float edge=length(vec2(ax-6.44,y-6.88));
+            weight=length(vec2(ax,y-9.86))<1.69?.07:.95*smoothstep(4.2,4.38,edge);
           }
           if(weight>0.){
-            // Remove a narrow strip where the foreground pole crosses the masonry.
-            if(samplePx.x>728.&&samplePx.x<741.)samplePx.x=1451.-samplePx.x;
+            // Skip the foreground pole, which falls between the I and V.
+            if(samplePx.x>730.&&samplePx.x<739.)samplePx.x=samplePx.x<734.5?730.:739.;
             vec3 albedo=texture2D(uGatePhoto,vec2(samplePx.x/1480.,1.-samplePx.y/890.)).rgb;
             vec3 lit=vec3(.52,.49,.49)+.82*outgoingLight;
             outgoingLight=mix(outgoingLight,albedo*lit*mix(vec3(1.),vec3(1.02,.71,.48),uDusk),weight);
@@ -361,7 +378,7 @@ export function createGate(){
     `)
   }
   for(const mesh of root.children)if(mesh instanceof T.InstancedMesh)mesh.material=limestone
-  root.position.set(-290.3,0,-5.45);root.rotation.y=-pi/2
+  root.position.set(gate.x,0,gate.z);root.rotation.y=-pi/2
   function wave(time:number){
     const v=flagGeo.attributes.position
     for(let i=0;i<v.count;i++)v.setZ(i,v.getX(i)*.097*Math.sin(v.getX(i)*4.8-time*3.89))

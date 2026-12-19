@@ -82,17 +82,26 @@ export function blocked(x:number,z:number,r:number) {
 }
 solid(-133.4,3.54,9.55)
 solid(89.3,6.36,8.9)
-// Match the plinth, column bases and 1.86 m wide pedestrian arches in createGate.
-// The gate's local +x runs south, and local +z runs west.
-const gateX=-290.3,gateZ=-5.45
-solid(gateX-11.5,gateZ-.24,1.52)
-solidBox(gateX,gateZ,2.95,3.69)
+// Shared by the geometry and all vehicle and pedestrian collision checks.
+// Keep the OSM road alignment. Local +x runs south and +z runs west.
+// See docs/ub-geometry.md for measured spans and the uncertainty in the pose.
+export const archGate={
+  x:-290.3,z:-5.45,road:6.44,radius:4.15,spring:6.88,
+  tower:13.7,halfWidth:2.58,depth:4.36,footRadius:.93,
+  statueX:-.24,statueZ:11.5
+} as const
+const {x:gateX,z:gateZ,road,radius,tower,halfWidth,depth,footRadius}=archGate
+const jamb=(halfWidth+footRadius)/2
+solid(gateX-archGate.statueZ,gateZ+archGate.statueX,1.52)
+solidBox(gateX,gateZ,2.95,2*(road-radius)+.24)
 for(const side of [-1,1]){
-  const towerZ=gateZ+side*13.24
+  const towerZ=gateZ+side*tower
+  const margin=tower-halfWidth-road-radius
+  solidBox(gateX,gateZ+side*(road+radius+margin/2),2.48,margin)
   for(const sign of [-1,1]){
-    solidBox(gateX,towerZ+sign*1.655,3.53,1.45)
-    solidBox(gateX,towerZ+sign*1.762,4.23,1.15)
-    for(const base of [2.01,10.55])solidBox(gateX+sign*1.18,gateZ+side*base,1,1)
+    solidBox(gateX,towerZ+sign*jamb,depth,halfWidth-footRadius)
+    solidBox(gateX,towerZ+sign*1.93,depth+.7,1.15)
+    for(const base of [road-radius,road+radius])solidBox(gateX+sign*1.18,gateZ+side*base,1,1)
   }
 }
 
@@ -265,7 +274,7 @@ export function surfaceAt(x:number,z:number):Surface {
 }
 
 function vehicleObstacle(x:number,z:number,r:number){
-  if(Math.abs(x-gateX)<1.77+r&&Math.abs(z-gateZ)>10.86-r&&Math.abs(z-gateZ)<15.62+r)return true
+  if(Math.abs(x-gateX)<depth/2+r&&Math.abs(Math.abs(z-gateZ)-tower)<halfWidth+r)return true
   if(blockedForPlanting(x,z,r))return true
   // The Tech Park flight and sign project past the mapped building footprint.
   if(x>126&&x<162&&z< -161&&z> -176){
