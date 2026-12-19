@@ -209,7 +209,12 @@ function overview(c:Context,d:Driver,w:number,h:number,trail:Trail):Marker[] {
   const compact=w<630||h<362
   const font=compact?(w<420?10:11):Math.min(14,Math.max(11,w*.014))
   const rad=compact?4.1:5.3
-  const markers=destinations.map((place):Marker=>({place,x:ox+place.x*scale,y:oy+place.z*scale}))
+  const markers=destinations.map((place):Marker=>{
+    // Route to the physical entrance, which can face a different street
+    // than the nearest vehicle stop (notably the west lobby of UB).
+    const point=entrances[doorFor(place)]??place
+    return {place,x:ox+point.x*scale,y:oy+point.z*scale}
+  })
   const separation=compact?12:15
   // Keep close pairs (Java and the Clock Tower) individually selectable on phones.
   for(let i=0;i<7;i++)for(const a of markers)for(const b of markers){

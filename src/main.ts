@@ -132,7 +132,7 @@ async function run(){
       walker?door===java?'Walk through the gate':'Follow the mint arrows to the door':
       parkNow?'Stop here and walk to the entrance':'Follow gold to the walking route':
       goal?'Follow the route':'Return to your vehicle'
-    if(goal&&(!door?near(p,goal)<6:walker&&(door===java?near(p,goal)<2.5:nearbyDoor(walker)===entry))){
+    if(goal&&(!door?near(p,goal)<6:walker&&(door===java?near(p,goal)<2.5:doors[nearbyDoor(walker)]===door))){
       if(!door||door===java)hud.toast('Reached '+goal.name)
       goal=undefined;entry=-1;trail.line=[];dirty=true
       byId('guide').hidden=true

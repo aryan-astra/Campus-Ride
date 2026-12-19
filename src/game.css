@@ -191,7 +191,6 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 .foot #park{color:var(--gold)}
 #interiors{max-height:91dvh}
 #roomOptions button{min-height:clamp(78px,14vh,144px)}
-#roomOptions button:last-child{grid-column:span 2}
 #roomOptions strong{font-size:16px}
 #roomOptions span{line-height:1.25}
 #toast{max-width:94vw;white-space:normal;text-align:center}
@@ -246,7 +245,12 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 #interiors .notes{margin-top:4px}
 .room-distance{border-radius:5px;font-size:10px;font-weight:900;margin-bottom:auto;color:#fff;background:#09121ecf;padding:3px 6px}
 #roomOptions button{padding:11px}
-#roomOptions button:last-child{grid-column:auto}
+@media(min-width:675px){
+  #interiors{width:min(788px,94vw)}
+  #roomOptions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #roomOptions button{min-height:clamp(95px,20vh,168px)}
+}
+@media(max-width:674px){#roomOptions button:last-child:nth-child(odd){grid-column:span 2}}
 #stops button .admit{display:grid;place-items:center;color:var(--gold);flex:none}
 #stops .admit svg{width:16px;height:16px}
 #hostel{color:var(--gold);background:#ffca3614}

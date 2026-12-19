@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,approach,dismount,doors,near,nearbyDoor,onFoot,elevation,walkThrough,entranceTarget,java,entrances} from '../src/foot.ts'
+import {advance,approach,dismount,doors,near,nearbyDoor,onFoot,elevation,walkThrough,entranceTarget,java,entrances,doorFor} from '../src/foot.ts'
 import {start} from '../src/motion.ts'
+import {destinations} from '../src/data.ts'
 import {route,guidance} from '../src/route.ts'
 
 for(const mode of ['bike','car'] as const)test(mode+' must stop before parking, and remains a solid object',()=>{
@@ -50,13 +51,27 @@ test('forward movement enters each doorway without reopening it on exit',()=>{
     assert.equal(walkThrough(p,1),-1)
   }
 })
+test('University Building routes through the west entrance and Java stays outdoors',()=>{
+  assert.equal(entrances.length,9)
+  assert.equal(doors.length,8)
+  assert.equal(entrances[7],java)
+  assert.equal(doorFor(destinations[6]),7)
+  assert.equal(doorFor(destinations[1]),8)
+  assert.equal(doors[7],entrances[8])
+  const door=doors[7]
+  const p=approach(door,13)
+  advance(p,5,1,0,0,3,onFoot)
+  assert.equal(elevation(p),1.6)
+  assert.equal(walkThrough(p,1),7)
+})
+
 test('Java is a continuous walk from the road through the gate',()=>{
   const p=approach(java,7)
   advance(p,4,1,0,0,4,onFoot)
   assert.ok(near(p,entranceTarget(java))<.01)
   assert.equal(nearbyDoor(p),-1)
 })
-test('entrance guidance points around the parked vehicle and switches from ride to walk',()=>{
+test('all nine routes lead from the gate around the parked vehicle to the entrance',()=>{
   for(const mode of ['bike','car'] as const){
     const driver=start()
     driver.mode=mode
@@ -68,6 +83,13 @@ test('entrance guidance points around the parked vehicle and switches from ride 
       const [x,z]=g.points[1],distance=Math.hypot(x-q.x,z-q.z)
       advance(q,distance,1,0,0,1,(x,z)=>onFoot(x,z,driver))
       assert.ok(near(q,{x,z})<.01,mode+' / '+door.name)
+      for(const [x,z] of g.points.slice(2)){
+        q.yaw=Math.atan2(x-q.x,q.z-z)
+        advance(q,near(q,{x,z}),1,0,0,1,(x,z)=>onFoot(x,z,driver))
+        assert.ok(near(q,{x,z})<.01,mode+' / '+door.name+' at '+[x,z])
+      }
+      assert.ok(near(q,target)<.01)
+      if(door!==java)assert.equal(doors[nearbyDoor(q)],door)
       const drive=guidance(driver,target,[])
       assert.ok(drive.roadEnd<=drive.metres)
     }

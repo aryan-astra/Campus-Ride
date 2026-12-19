@@ -4,18 +4,23 @@ import { destinations, type Point } from './data.ts'
 export type Pose={x:number,z:number,yaw:number}
 export type Door=Pose & { name:string, description:string, stop:number, exit?:Point }
 const tech=(u:number)=>({x:144.373+u*Math.cos(-.07798),z:-171.308+u*Math.sin(-.07798),yaw:-.07798})
-export const doors:Door[]=[
+// Java is part of the outdoor world. Walk through the gate into the courtyard.
+export const java:Door={name:'Java Food Court',description:'Open courtyard and food stalls',stop:6,x:53,z:-13,yaw:0}
+export const entrances:Door[]=[
   {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,x:-70.58,z:175.629,yaw:1.57193},
   {name:'Central Library',description:'Reading hall and stacks',stop:3,x:-142.143,z:-48.807,yaw:-1.65649,exit:[0,10.95]},
   {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73),exit:[.06,5.5]},
   {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73),exit:[0,10.57]},
   {name:'Oori',description:'Four-bed room and washrooms',stop:14,x:-65.67,z:132.104,yaw:1.57308},
   {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
-  {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607}
+  {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607},
+  java,
+  {name:'University Building',description:'West lobby and canteen',stop:1,x:-212.597,z:-44.953,yaw:1.724876}
 ]
-// Java is part of the outdoor world. Walk through the gate into the courtyard.
-export const java:Door={name:'Java Food Court',description:'Open courtyard and food stalls',stop:6,x:53,z:-13,yaw:0}
-export const entrances=[...doors,java]
+// Only enclosed destinations have room slots in the world.
+export const doors=entrances.filter(d=>d!==java)
+// Academic buildings use their full stair and terrace profiles in motion.ts.
+const hostelDoors=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8)
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){
   return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}
@@ -46,8 +51,7 @@ export function walkThrough(p:Pose,forward:number){
 export function elevation(p:Pose){
   const y=terraceHeight(p.x,p.z)
   if(y>0)return y
-  for(const d of doors){
-    if(d.stop===8||d.stop===3)continue
+  for(const d of hostelDoors){
     const {front,side}=doorway(p,d)
     if(front>=-.6&&front<.84&&Math.abs(side)<3)return .32*clamp((.84-front)/.84,0,1)
   }
@@ -63,8 +67,7 @@ export function onFoot(x:number,z:number,d?:Driver,radius=.24){
   if(blocked(x,z,radius)||terraceBarrier(x,z,radius)||(d&&!clearOfVehicle(x,z,d)))return false
   // Façade geometry projects in front of the simplified map footprint.
   // Hold the walker at the threshold until they use the door.
-  for(const d of doors){
-    if(d.stop===8||d.stop===3)continue
+  for(const d of hostelDoors){
     const a=x-d.x,b=z-d.z
     if(Math.abs(a)>16||Math.abs(b)>16)continue
     const out=b*Math.cos(d.yaw)-a*Math.sin(d.yaw)
