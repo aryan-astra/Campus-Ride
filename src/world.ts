@@ -8,7 +8,12 @@ import { createAvenue } from './avenue.ts'
 import { plantCampus } from './planting.ts'
 import { createVegetation } from './vegetation.ts'
 import { createVehicle } from './vehicles.ts'
-import { createHostel } from './hostel.ts'
+import { createAdhiyaman } from './adhiyaman.ts'
+import { createOori } from './oori.ts'
+import { createFirstYear } from './firstyear.ts'
+import { createNelson } from './nelson.ts'
+import { createLandscape } from './landscape.ts'
+import { doors, advance, elevation, type Pose } from './foot.ts'
 import { createComputing } from './computing.ts'
 import { createLibrary } from './library.ts'
 import { createTheatre } from './theatre.ts'
@@ -37,14 +42,18 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const gate=createGate(),architecture=createArchitecture(campus.buildings)
   const circles=createCircles(),street=createStreet(),avenue=createAvenue(),ground=createGround(loader)
   scene.add(ground,gate.root,architecture.root,circles,avenue,street)
+  const landscape=createLandscape()
+  scene.add(landscape)
   const flora=createVegetation(plantCampus())
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
-  type Interior=ReturnType<typeof createHostel>&{eyeHeight?:(x:number,z:number)=>number}
-  const buildRoom:(()=>Interior)[]=[createHostel,createLibrary,createComputing,createTheatre]
+  type Interior={scene:T.Scene,spawn:number[],yaw:number,exit?:number[],
+    canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
+  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson]
   const rooms:Interior[]=[]
-  let room:Interior|undefined
-  let rx=0,rz=0,indoor=false,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
+  let room:Interior|undefined, exit:number[]=[]
+  const local={x:0,z:0,yaw:0}
+  let phase=0,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
   const tiles:{mesh:T.Mesh,box:T.Box3,range:number}[]=[]
   function indexTiles(group:T.Group,range:number){
     for(const item of group.children)if(item instanceof T.Mesh){
@@ -53,6 +62,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     }
   }
   indexTiles(street,94)
+  indexTiles(landscape,118)
   indexTiles(avenue,149)
   for(const g of ground.children)if(g instanceof T.Group)indexTiles(g,159)
   const tex=await sky
@@ -83,8 +93,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     lookX=0;lookY=0;follow=d.yaw
   }
   function setRoom(index:number){
-    indoor=index>=0;reset()
-    if(indoor){
+    reset();room=undefined
+    if(index>=0){
       if(!rooms[index]){
         rooms[index]=buildRoom[index]()
         if(software)rooms[index].scene.traverse(obj=>{
@@ -92,19 +102,26 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
         })
       }
       room=rooms[index]
-      ;[rx,rz]=room.spawn
-      lookX=room.yaw;lookY=-.1
+      ;[local.x,local.z]=room.spawn
+      exit=room.exit??doors[index].exit!
+      local.yaw=room.yaw;lookY=-.086
     }
+  }
+  function exitGuide(){
+    const dx=exit[0]-local.x,dz=exit[1]-local.z
+    return {distance:Math.hypot(dx,dz),angle:Math.atan2(dx,-dz)-local.yaw}
   }
   function resize(width:number,height:number,pixelRatio:number){
     camera.aspect=width/height;camera.updateProjectionMatrix()
     renderer.setPixelRatio(pixelRatio)
     renderer.setSize(width,height,false)
   }
-  function rotate(dx:number,dy:number){
+  function rotate(dx:number,dy:number,walker?:Pose){
     const rate=2.65/Math.max(470,innerWidth)
-    lookX-=dx*rate
-    lookY=clamp(lookY+dy*rate,indoor?-1.44:cam===1?-1.17:-.92,indoor?1.42:cam===1?1.16:.35)
+    if(room)local.yaw-=dx*rate
+    else if(walker)walker.yaw-=dx*rate
+    else lookX-=dx*rate
+    lookY=clamp(lookY+dy*rate,room||walker?-1.44:cam===1?-1.17:-.92,room||walker?1.42:cam===1?1.16:.35)
   }
   function setQuality(level:number){
     if(detail===level)return
@@ -118,30 +135,30 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     renderer.shadowMap.enabled=detail>0
   }
   const eye=new T.Vector3()
-  function render(dt:number,t:number,brake:boolean,dragging:boolean,move:number,turn:number){
+  function render(dt:number,t:number,brake:boolean,dragging:boolean,move:number,turn:number,strafe:number,walker?:Pose,step=0){
     const narrow=Math.max(0,1-camera.aspect)
-    if(indoor&&room){
-      const step=dt*2.4*move
-      lookX+=turn*dt*1.81
-      const x=rx+Math.sin(lookX)*step,z=rz-Math.cos(lookX)*step
-      if(room.canMove(x,rz))rx=x
-      if(room.canMove(rx,z))rz=z
-      room.update(dt,rx,rz)
-      aim(rx,room.eyeHeight?.(rx,rz)??1.625,rz,lookX,lookY,73+narrow*21)
+    if(room){
+      phase+=advance(local,dt,move,turn,strafe,2.36,room.canMove)*4.7
+      const {x,z,yaw}=local
+      room.update(dt,x,z)
+      aim(x,(room.eyeHeight?.(x,z)??1.625)+.016*Math.sin(phase),z,yaw,lookY,73+narrow*21)
       renderer.render(room.scene,camera);return
     }
     const v=vehicles[d.mode],car=d.mode==='car'
     vehicles.bike.root.visible=!car;vehicles.car.root.visible=car
     v.root.position.set(d.x,.013,d.z)
     v.root.rotation.y=-d.yaw
-    v.update(dt,d.speed,d.steer,brake,cam===1)
+    v.update(dt,d.speed,d.steer,brake,cam===1,!!walker)
     follow=damp(follow,d.yaw,cam===1?22:8,dt)
     if(!dragging&&Math.abs(d.speed)>.08){
       lookX=damp(lookX,0,3.9,dt)
       lookY=damp(lookY,0,3.9,dt)
     }
     const heading=(cam===1?d.yaw:follow)+lookX,tx=Math.sin(heading),tz=-Math.cos(heading)
-    if(cam===1){
+    if(walker){
+      phase+=step*4.28
+      aim(walker.x,1.642+elevation(walker)+.026*Math.sin(phase),walker.z,walker.yaw,lookY-.061,72+narrow*24)
+    }else if(cam===1){
       v.root.getObjectByName('cockpit')!.getWorldPosition(eye)
       aim(eye.x,eye.y,eye.z,heading,lookY-.122,73+narrow*24)
     }else{
@@ -158,26 +175,27 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
       aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.144:.128),overhead?57:(car?65:66)+Math.abs(d.speed)*.37+narrow*27)
     }
-    const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4
-    if(shadowRide!==d.mode||Math.abs(d.x-shadowX)+Math.abs(d.z-shadowZ)>.012||x!==sun.target.position.x||z!==sun.target.position.z){
+    const view=walker??d
+    const x=Math.round(view.x/4)*4,z=Math.round(view.z/4)*4
+    if(shadowRide!==d.mode||Math.abs(view.x-shadowX)+Math.abs(view.z-shadowZ)>.012||x!==sun.target.position.x||z!==sun.target.position.z){
       renderer.shadowMap.needsUpdate=true
-      shadowX=d.x;shadowZ=d.z;shadowRide=d.mode
+      shadowX=view.x;shadowZ=view.z;shadowRide=d.mode
     }
     sun.position.set(x-56,84,z-37)
     sun.target.position.set(x,0,z)
     for(const {mesh,box,range} of tiles){
-      const dx=Math.max(0,box.min.x-d.x,d.x-box.max.x)
-      const dz=Math.max(0,box.min.z-d.z,d.z-box.max.z)
+      const dx=Math.max(0,box.min.x-view.x,view.x-box.max.x)
+      const dz=Math.max(0,box.min.z-view.z,view.z-box.max.z)
       mesh.visible=dx*dx+dz*dz<(range*(.85+detail*.36))**2
     }
-    gate.root.visible=Math.hypot(d.x+290,d.z+5)<(detail===0?156:270)
+    gate.root.visible=Math.hypot(view.x+290,view.z+5)<(detail===0?156:270)
     if(gate.root.visible)gate.wave(t)
-    for(const child of circles.children)child.visible=Math.hypot(child.position.x-d.x,child.position.z-d.z)<(detail===0?120:221)
-    architecture.update(d.x,d.z,detail)
-    flora.update(d.x,d.z,detail,camera)
+    for(const child of circles.children)child.visible=Math.hypot(child.position.x-view.x,child.position.z-view.z)<(detail===0?120:221)
+    architecture.update(view.x,view.z,detail)
+    flora.update(view.x,view.z,detail,camera)
     skydome.position.copy(camera.position)
     renderer.render(scene,camera)
   }
-  return {resize,rotate,render,reset,setRoom,setQuality,
+  return {resize,rotate,exitGuide,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }

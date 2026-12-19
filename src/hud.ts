@@ -1,8 +1,9 @@
 import {
   createElement, Bike, CarFront, Pause, Map as MapIcon, MapPin, Camera, Volume2, VolumeX, RotateCcw, DoorOpen,
   ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CirclePause, X, Footprints, LocateFixed, Play,
-  CornerUpLeft, Rotate3D, Settings2, Maximize, CircleHelp, type IconNode
+  Navigation2, Rotate3D, Settings2, Maximize, CircleHelp, type IconNode
 } from 'lucide'
+import { doors } from './foot.ts'
 import {destinations} from './data.ts'
 
 export const byId=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id)! as T
@@ -28,12 +29,7 @@ function speedometer(){
     <div id="gear"></div><strong id="speed">00</strong><small>KM/H</small>
     <div class="trip"><span id="trip">0.00</span> km</div></div>`
 }
-export const interiors=[
-  ['Hostel room','Twin room and lobby','118/b'],
-  ['Central Library','Reading hall and stacks','154/f'],
-  ['Computing lab','Tech Park workstations','013/f'],
-  ['Lecture hall','Tiered seating and stage','039/f']
-]
+export const interiors=doors.map(d=>[d.name,d.description,d.pano])
 export function setupHud(){
   byId('hud').innerHTML=`
     <div class="shade"></div>
@@ -53,14 +49,18 @@ export function setupHud(){
       </div>
       ${speedometer()}
       <div class="driving">
-        <div id="switch">${action('bike',Bike,'Ride bicycle (V)','Bicycle')}${action('car',CarFront,'Drive car (V)','Car')}</div>
+        <div id="switch">${action('bike',Bike,'Ride bicycle (V)','Bicycle')}${action('car',CarFront,'Drive car (V)','Car')}${action('park',Footprints,'Park and walk (E)','Walk')}</div>
         <div id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Ride</span><span><kbd>Space</kbd> Brake</span><span><kbd>M</kbd> Map</span></div>
+        <div class="footkeys"><span><kbd>W</kbd><kbd>S</kbd> Walk</span><span><kbd>A</kbd><kbd>D</kbd> Turn</span><span><kbd>Shift</kbd> Run</span></div>
       </div>
-      ${action('enter',DoorOpen,'Walk inside hostel (E)','Enter hostel')}
+      <div id="guide" hidden><span id="pointer">${icon(Navigation2)}</span><strong id="goal"></strong><span id="metres"></span>${action('cancelGuide',X,'Clear directions')}</div>
+      ${action('enter',DoorOpen,'Enter building (E)','Enter')}
     </div>
     <div id="walk" hidden>
-      ${action('leave',CornerUpLeft,'Back to ride (Esc)','Back to ride')}
-      <div class="walklabel"><strong id="roomName">Hostel room</strong><span id="roomType">Illustrative interior</span></div>
+      ${action('insidePause',Pause,'Pause and settings')}
+      <div id="exitLabel"><span id="exitArrow">${icon(Navigation2)}</span><span id="exitDist">Exit</span></div>
+      ${action('leave',DoorOpen,'Step outside (E)','Step outside')}
+      <div class="walklabel"><strong id="roomName">Residence</strong><span id="roomType"></span></div>
       <div class="walkhint">W S to walk · A D to turn · Drag to look around</div>
     </div>
     <div id="pedals">
@@ -74,36 +74,37 @@ export function setupHud(){
       <div id="levels" role="group" aria-labelledby="quality">${['Auto','Low','Medium','High','Ultra'].map((label,i)=>`<button data-level="${i-1}">${label}</button>`).join('')}</div>
       <div id="performance"></div>
       <div class="options">
-        ${action('reset',RotateCcw,'Reset at nearest stop (R)','Reset position')}
+        ${action('reset',RotateCcw,'Recenter camera (R)','Recenter camera')}
         ${action('fullscreen',Maximize,'Toggle full screen','Full screen')}
         ${action('browse',MapIcon,'Map and destinations','Campus map')}
-        ${action('showRoom',Footprints,'Explore interiors','Walk inside')}
+        ${action('showRoom',Footprints,'Get directions to an entrance','Find interiors')}
       </div>
       <h2>${icon(CircleHelp)} Controls</h2>
       <div class="bindings">
         <span>Ride or reverse <b>W S / ↑ ↓</b></span><span>Steer <b>A D / ← →</b></span>
+        <span>Walk or board <b>E</b></span><span>Enter or exit <b>E at door</b></span>
         <span>Brake <b>Space</b></span><span>Change vehicle <b>V</b></span>
         <span>Camera <b>C</b></span><span>Look around <b>Drag</b></span>
         <span>Bell or horn <b>H</b></span><span>Sound <b>F</b></span>
         <span>Campus map <b>M</b></span><span>360° photos <b>P</b></span>
       </div>
-      <p class="notes">This model uses approximate dimensions. Explore the university's photos in the 360° viewer.</p>
+      <p class="notes">Stop to switch vehicles. Park at the roadside and walk to a door. Distances and interiors are estimated. The separate 360° viewer shows original photos, which may include people.</p>
       ${action('resume',Play,'Resume ride','Resume ride')}
     </dialog>
     <dialog id="atlas">
       <header><h1>${icon(MapIcon)} Campus map</h1>${action('closemap',X,'Close map')}</header>
       <div class="mapbody"><div class="mapleft">
         <canvas id="large" aria-label="Select a destination on the campus map"></canvas>
-        <div class="mapextras">${action('hostel',Footprints,'Explore interiors','Walk inside')}${action('gallery',Rotate3D,'View campus photos','360° photos')}</div>
+        <div class="mapextras">${action('hostel',Footprints,'Get directions to an entrance','Find interiors')}${action('gallery',Rotate3D,'View campus photos','360° photos')}</div>
       </div>
-      <section class="places"><h2>${icon(LocateFixed)} Travel to</h2>
+      <section class="places"><h2>${icon(LocateFixed)} Set destination</h2>
         <div id="stops">${destinations.map((p,i)=>`<div><button data-go="${i}">${p.name}</button><button data-scene="${i}" aria-label="${p.name} panorama" title="${p.name} panorama">360°</button></div>`).join('')}</div>
       </section></div>
     </dialog>
     <dialog id="interiors">
-      <header><h1>${icon(Footprints)} Walk inside</h1>${action('closeRooms',X,'Close interiors')}</header>
+      <header><h1>${icon(Footprints)} Find an entrance</h1>${action('closeRooms',X,'Close interiors')}</header>
       <div id="roomOptions">${interiors.map(([name,detail],i)=>`<button data-room="${i}"><strong>${name}</strong><span>${detail}</span></button>`).join('')}</div>
-      <p class="notes">Explore four furnished 3D interiors. The photos show the university’s original tour. The modeled rooms use estimated layouts, including an illustrative twin bedroom.</p>
+      <p class="notes">Choose an entrance for directions. Follow gold along the road, then walk the mint section. Press E or tap Enter at the door.</p>
       ${action('goMap',MapIcon,'Return to the map','Campus map')}
     </dialog>
     <a id="attribution"  target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>`

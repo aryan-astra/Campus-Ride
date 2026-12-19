@@ -175,3 +175,49 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
   #roomOptions span{font-size:10px}
 }
 #walk,#outdoor{position:absolute;inset:0}
+#guide,#exitLabel,#insidePause{position:absolute;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);border:1px solid var(--rim);backdrop-filter:var(--blur);background:var(--glass);padding:9px 14px;border-radius:16px;top:var(--pad);font-size:14px}
+#guide{left:50%;translate:-50%;white-space:nowrap}
+#pointer,#exitArrow{color:var(--gold);display:grid;place-items:center;flex:none}
+#pointer svg,#exitArrow svg{width:20px;height:20px;fill:currentColor}
+#metres,#exitDist{font-weight:900;color:var(--gold);white-space:nowrap}
+#cancelGuide{width:30px;height:30px;margin-right:-5px}
+#cancelGuide svg{width:17px}
+#insidePause{left:var(--pad);padding:12px}
+#exitLabel,#leave{left:calc(var(--pad) + 56px);height:47px}
+#leave{color:var(--gold)}
+#switch button{min-width:98px}
+.footkeys,.foot #keys,.foot .instrument,.foot #camera,.foot #bike,.foot #car,.foot [data-key=Space],.inside #browse,.inside #showRoom{display:none}
+.foot .footkeys{display:flex;gap:14px;font-size:12px;font-weight:900;text-shadow:0 1px 5px #111b}
+.foot #park{color:var(--gold)}
+#interiors{max-height:91dvh}
+#roomOptions button{min-height:clamp(78px,14vh,144px)}
+#roomOptions button:last-child{grid-column:span 2}
+#roomOptions strong{font-size:16px}
+#roomOptions span{line-height:1.25}
+#toast{max-width:94vw;white-space:normal;text-align:center}
+@media(max-width:1110px){
+  #guide{top:calc(var(--pad) + 64px);font-size:13px;padding:5px 11px}
+  #enter{top:calc(var(--pad) + 115px)}
+}
+@media(pointer:coarse),(max-width:940px),(max-height:520px){
+  #switch button{min-width:78px;padding:0 10px}
+  .foot .footkeys{display:none}
+}
+@media(max-width:720px),(max-height:520px){
+  #switch button{min-width:45px}
+  .foot #park{font-size:13px;gap:6px}
+  #guide{top:calc(var(--pad) + 46px);font-size:12px;gap:7px}
+  #enter{top:calc(var(--pad) + 94px)}
+  #insidePause{padding:8px}
+  #exitLabel,#leave{left:calc(var(--pad) + 45px);font-size:12px;height:39px;gap:4px}
+  #exitLabel{padding:7px}
+  .walklabel span{display:none}
+  .walklabel{height:39px;align-items:center;max-width:45vw}
+  #roomOptions strong{font-size:14px}
+  #toast{top:34%;bottom:auto}
+}
+@media(max-width:650px) and (min-height:521px){#switch button{min-width:82px}}
+@media(max-height:520px) and (min-width:711px){
+  #guide{top:var(--pad)}
+  #enter{top:calc(var(--pad) + 50px)}
+}

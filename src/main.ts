@@ -2,9 +2,11 @@ import './game.css'
 import * as T from 'three'
 import { createWorld } from './world.ts'
 import { createTour } from './tour.ts'
-import { canDrive, clamp, integrate, start, travel, type Mode } from './motion.ts'
+import { canDrive, clamp, integrate, start, type Mode } from './motion.ts'
 import { closestPlace, destinations, type Place } from './data.ts'
-import { plotMap, hitTest } from './navigation.ts'
+import { doors, approach, near, advance, nearbyDoor, dismount, onFoot, doorFor, type Pose } from './foot.ts'
+import { guidance } from './route.ts'
+import { plotMap, hitTest, type Trail } from './navigation.ts'
 import { setupHud, byId, interiors } from './hud.ts'
 import { makeSound } from './sound.ts'
 
@@ -26,7 +28,12 @@ async function run(){
   const rooms=byId<HTMLDialogElement>('interiors')
   const tour=createTour(byId('tour'),renderer,leavePhotos)
   const names=['Low','Medium','High','Ultra']
-  let mode:'ride'|'walk'|'tour'='ride',nearRoom=-1
+  let mode:'out'|'inside'|'tour'='out',roomIndex=-1
+  let walker:Pose|undefined,goal:(Pose&{name:string})|undefined
+  const position=()=>walker??driver
+  const trail:Trail={line:[]}
+  const canBoard=()=>!!walker&&near(walker,driver)<(driver.mode==='bike'?2.5:3.25)
+  const walkable=(x:number,z:number)=>onFoot(x,z,driver)
   let lastStop=destinations[0],drag:number|null=null,lastX=0,lastY=0
   let quality=-1,adaptive=software?0:matchMedia('(pointer: coarse)').matches?1:2
   let elapsed=0,frames=0,fps=0,ignore=5,dirty=true
@@ -40,8 +47,8 @@ async function run(){
     const pixels=quality===-1&&software?930000:[750000,1320000,2280000,4670000][q]
     const ratio=Math.min(devicePixelRatio,[1,1.25,1.75,2][q],Math.sqrt(pixels/(w*h)))
     world.setQuality(q);world.resize(w,h,ratio*(quality===-1?resolution:1))
-    if(atlas.open)plotMap(large,driver,false)
-    if(mode==='ride')plotMap(mini,driver,true)
+    if(atlas.open)plotMap(large,position(),false,trail)
+    if(mode==='out')plotMap(mini,position(),true,trail)
     ignore=5;dirty=true
   }
   function meter(dt:number){
@@ -78,16 +85,34 @@ async function run(){
   }
   function openMenu(menu:HTMLDialogElement){
     closeMenus();menu.showModal()
-    if(menu===atlas)plotMap(large,driver,false)
+    if(menu===atlas)plotMap(large,position(),false,trail)
     else if(menu===rooms){
       for(const b of document.querySelectorAll<HTMLElement>('[data-room]')){
         b.style.backgroundImage='linear-gradient(transparent 3%,#09121e50 40%,#09121ef7 95%),url("./tour/cubes/'+interiors[Number(b.dataset.room)][2]+'.jpg")'
       }
     }else showQuality()
   }
-  function jump(place:Place){
-    closeMenus();travel(driver,place);world.reset()
-    hud.toast(place.name)
+  function navigate(place?:Place,index=place?doorFor(place):-1){
+    closeMenus()
+    const door=doors[index]
+    goal=door?{...approach(door),name:door.name}:place
+    trail.line=[];dirty=true
+  }
+  function directions(){
+    const p=position()
+    const to=goal??(walker&&!canBoard()?{...driver,name:'Parked '+(driver.mode==='bike'?'bicycle':'car')}:undefined)
+    trail.parked=walker?driver:undefined
+    byId('guide').hidden=!to
+    if(!to){trail.line=[];return}
+    const g=guidance(p,to,trail.line)
+    trail.line=g.points
+    byId('pointer').style.transform='rotate('+(g.bearing-p.yaw-Math.PI/4)+'rad)'
+    byId('goal').textContent=to.name
+    byId('metres').textContent=Math.ceil(g.metres)+' m'
+    byId('cancelGuide').hidden=!goal
+    if(goal&&near(p,goal)<(doors.some(d=>d.name===goal?.name)?1.8:6)){
+      hud.toast('Reached '+goal.name);goal=undefined;trail.line=[];dirty=true
+    }
   }
   function photo(n=lastStop.pano){
     closeMenus();mode='tour'
@@ -96,22 +121,53 @@ async function run(){
   }
   function leavePhotos(){
     tour.close();byId('tour').hidden=true;byId('hud').hidden=false
-    mode='ride';clear();resize()
+    mode='out';clear();resize()
   }
   function room(index:number){
-    const on=index>=0
-    closeMenus();mode=on?'walk':'ride'
-    if(on){
-      byId('roomName').textContent=interiors[index][0]
-      byId('roomType').textContent=index?'Modeled interior':'Illustrative interior'
+    if(!walker)return
+    const inside=index>=0
+    if(inside){
+      if(nearbyDoor(walker)!==index)return
+      byId('roomName').textContent=doors[index].name
+      byId('roomType').textContent=doors[index].description
+      byId('leave').hidden=true
+      if(near(walker,goal??driver)<4)navigate()
+    }else{
+      if(roomIndex<0||world.exitGuide().distance>1.28)return
+      walker.yaw=doors[roomIndex].yaw+Math.PI
     }
-    byId('hud').classList.toggle('inside',on)
-    byId('walk').hidden=!on;byId('outdoor').hidden=on;byId('toast').hidden=true
+    closeMenus();mode=inside?'inside':'out';roomIndex=index
+    byId('hud').classList.toggle('inside',inside)
+    byId('walk').hidden=!inside;byId('outdoor').hidden=inside;byId('toast').hidden=true
     world.setRoom(index);resize()
   }
+  function board(){
+    if(walker){
+      if(!canBoard()){navigate();hud.toast('Walk back to your vehicle');return}
+      walker=undefined
+    }else{
+      walker=dismount(driver)
+      if(!walker){hud.toast(Math.abs(driver.speed)>.65?'Brake to a stop first':'Move to a wider spot');return}
+      driver.speed=driver.steer=0
+    }
+    byId('hud').classList.toggle('foot',!!walker)
+    trail.line=[];world.reset();clear()
+  }
+  function interact(){
+    if(mode==='inside'){
+      if(world.exitGuide().distance<=1.28)room(-1)
+      else hud.toast('Follow the arrow to the exit')
+      return
+    }
+    const i=walker?nearbyDoor(walker):-1
+    if(i>=0)room(i)
+    else board()
+  }
   function choose(vehicle:Mode){
+    if(walker)return
+    if(Math.abs(driver.speed)>.65){hud.toast('Stop before changing vehicles');return}
     if(!canDrive(driver.x,driver.z,driver.yaw,vehicle)){
-      travel(driver,lastStop);hud.toast('Moved to '+lastStop.name+' for clearance')
+      hud.toast('Find a wider spot on the road');return
     }
     if(driver.mode!==vehicle){driver.mode=vehicle;driver.speed=driver.steer=0;world.reset()}
     for(const b of ['bike','car'])byId(b).setAttribute('aria-pressed',String(b===vehicle))
@@ -121,16 +177,19 @@ async function run(){
   click('bike',()=>choose('bike'));click('car',()=>choose('car'))
   click('camera',()=>{hud.toast(world.cycle());dirty=true})
   click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})
-  click('reset',()=>jump(lastStop))
+  function recenter(){world.reset();dirty=true}
+  click('reset',()=>{closeMenus();recenter()})
+  click('insidePause',()=>openMenu(settings))
+  click('park',board)
+  click('cancelGuide',()=>navigate())
   click('pause',()=>openMenu(settings))
   for(const name of ['map','location','browse','goMap'])click(name,()=>openMenu(atlas))
   for(const name of ['dismiss','resume','closemap','closeRooms'])click(name,closeMenus)
   for(const name of ['photos','gallery'])click(name,()=>photo())
   for(const name of ['hostel','showRoom'])click(name,()=>openMenu(rooms))
-  for(const b of document.querySelectorAll<HTMLElement>('[data-room]'))b.onclick=()=>room(Number(b.dataset.room))
-  function enter(){if(nearRoom===2)openMenu(rooms);else if(nearRoom!==-1)room(nearRoom)}
-  click('enter',enter)
-  click('leave',()=>room(-1))
+  for(const b of document.querySelectorAll<HTMLElement>('[data-room]'))b.onclick=()=>navigate(undefined,Number(b.dataset.room))
+  click('enter',interact)
+  click('leave',interact)
   click('fullscreen',()=>{
     const req=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
     void req.catch(()=>{byId('fullscreen').textContent='Unavailable'})
@@ -152,17 +211,17 @@ async function run(){
   byId('stops').onclick=e=>{
     const b=(e.target as Element).closest('button')
     if(!b)return
-    if(b.dataset.go!==undefined)jump(destinations[+b.dataset.go])
+    if(b.dataset.go!==undefined)navigate(destinations[+b.dataset.go])
     else if(b.dataset.scene!==undefined)photo(destinations[+b.dataset.scene].pano)
   }
   large.onclick=e=>{
     const dest=hitTest(large,e.clientX,e.clientY)
-    if(dest)jump(dest)
+    if(dest)navigate(dest)
   }
   const hotkeys:Record<string,()=>void>={
     KeyV:()=>choose(driver.mode==='bike'?'car':'bike'),KeyM:()=>openMenu(atlas),KeyP:()=>photo(),
-    KeyC:()=>byId('camera').click(),KeyR:()=>jump(lastStop),KeyF:()=>byId('sound').click(),
-    KeyE:()=>{if(!byId('enter').hidden)enter()},
+    KeyC:()=>byId('camera').click(),KeyR:recenter,KeyF:()=>byId('sound').click(),
+    KeyE:interact,
     KeyH:()=>{audio.signal(driver.mode==='car');hud.mute(!audio.enabled());dirty=true}
   }
   window.addEventListener('keydown',e=>{
@@ -174,15 +233,16 @@ async function run(){
     if(e.code==='Escape'&&!e.repeat){
       e.preventDefault()
       if(mode==='tour')leavePhotos()
-      else if(mode==='walk')room(-1)
       else openMenu(settings)
       return
     }
     if(mode==='tour'||(e.code==='Space'&&e.target instanceof HTMLButtonElement))return
-    if(mode==='ride'&&Object.hasOwn(hotkeys,e.code)){
+    if(mode==='inside'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact();return}
+    if(mode==='out'&&Object.hasOwn(hotkeys,e.code)){
+      if(walker&&['KeyV','KeyH','KeyC'].includes(e.code))return
       e.preventDefault();if(!e.repeat)hotkeys[e.code]();return
     }
-    if(/^(Key[WASD]|Arrow(Up|Down|Right|Left)|Space)$/.test(e.code)){
+    if(/^(ShiftLeft|ShiftRight|Key[WASDQX]|Arrow(Up|Down|Right|Left)|Space)$/.test(e.code)){
       e.preventDefault();keys.add(e.code)
     }
   })
@@ -196,11 +256,11 @@ async function run(){
   }
   canvas.onpointermove=e=>{
     if(e.pointerId!==drag)return
-    world.rotate(e.clientX-lastX,e.clientY-lastY)
+    world.rotate(e.clientX-lastX,e.clientY-lastY,walker)
     lastX=e.clientX;lastY=e.clientY;dirty=true
   }
   canvas.onlostpointercapture=e=>{if(drag===e.pointerId)drag=null}
-  canvas.ondblclick=()=>{if(mode==='ride'){world.reset();dirty=true}}
+  canvas.ondblclick=()=>{if(mode==='out'){world.reset();dirty=true}}
   for(const b of document.querySelectorAll<HTMLElement>('[data-key]')){
     b.onpointerdown=e=>{
       e.preventDefault()
@@ -223,33 +283,53 @@ async function run(){
     if(settings.open||atlas.open||rooms.open)return
     const pedal=pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')
     const turn=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),brake=active('Space')
-    const moving=!!(pedal||turn||brake||driver.speed||Math.abs(driver.steer)>.005||drag!==null)
+    const strafe=walker?+active('KeyX')-+active('KeyQ'):0
+    const moving=!!(pedal||turn||strafe||brake||driver.speed||Math.abs(driver.steer)>.005||drag!==null)
     if(moving)settle=now+670
     if(!dirty&&!moving&&now>settle){
       if(software)return
-      if(mode==='ride'&&(Math.abs(driver.x+290)>90||now-previousRender<80))return
-      if(mode==='walk'&&now-previousRender<32)return
+      if(mode==='out'&&(Math.abs(driver.x+290)>90||now-previousRender<80))return
+      if(mode==='inside'&&now-previousRender<32)return
     }
     if(moving&&raw>0)meter(raw)
     previousRender=now;dirty=false
-    if(mode==='ride'){
-      const n=Math.ceil(dt*90)
-      for(let i=0;i<n;i++)if(!integrate(driver,dt/n,pedal,turn,brake))break
-      const {best,dist}=closestPlace(driver.x,driver.z)
-      if(lastStop!==best){
-        lastStop=best;byId('place').textContent=best.name
+    let step=0
+    if(mode==='out'){
+      if(walker){
+        const pace=active('ShiftLeft')||active('ShiftRight')?5.85:matchMedia('(pointer: coarse)').matches?3.85:2.68
+        step=advance(walker,dt,pedal,turn,strafe,pace,walkable)
+      }else{
+        const n=Math.ceil(dt*90)
+        for(let i=0;i<n;i++)if(!integrate(driver,dt/n,pedal,turn,brake))break
       }
-      const available=dist<37&&Math.abs(driver.speed)<1
-      const index=!available?-1:/Hostel/.test(best.name)?0:best.name==='Central Library'?1:best.name==='Tech Park'?2:-1
-      if(nearRoom!==index){
-        nearRoom=index;byId('enter').hidden=index<0
-        if(index>=0)byId('enter').lastChild!.textContent=['Enter hostel','Enter library','Walk inside'][index]
+      const p=position(),{best}=closestPlace(p.x,p.z)
+      if(lastStop!==best){lastStop=best;byId('place').textContent=best.name}
+      const index=walker?nearbyDoor(walker):-1
+      const park=byId('park'),enter=byId('enter')
+      const label=walker?(canBoard()?'Board':'Find vehicle'):'Walk'
+      if(park.lastChild!.textContent!==label){
+        park.lastChild!.textContent=label
+        park.title=label+' (E)';park.setAttribute('aria-label',park.title)
+      }
+      const prompt=index>=0?'Enter '+doors[index].name:!walker&&Math.abs(driver.speed)<.65&&doors.some(d=>near(d,driver)<17)?'Park and walk':''
+      enter.hidden=!prompt
+      if(prompt){
+        enter.lastChild!.textContent=prompt+'  ·  E'
+        enter.title=prompt+' (E)';enter.setAttribute('aria-label',enter.title)
       }
       hud.speed(driver.speed,driver.trip,driver.mode==='car')
-      plotMap(mini,driver,true)
+      directions()
+      plotMap(mini,p,true,trail)
     }
-    audio.update(driver.mode==='car',driver.speed,mode!=='ride')
-    world.render(dt,now*.001,brake,drag!==null,pedal,turn)
+    audio.update(driver.mode==='car',driver.speed,!!walker)
+    world.render(dt,now*.001,brake,drag!==null,pedal,turn,strafe,walker,step)
+    if(mode==='inside'){
+      const {distance,angle}=world.exitGuide()
+      byId('exitLabel').hidden=distance<=1.28
+      byId('leave').hidden=distance>1.28
+      byId('exitArrow').style.transform='rotate('+(angle-Math.PI/4)+'rad)'
+      byId('exitDist').textContent='Exit · '+Math.ceil(distance)+' m'
+    }
     if(!byId('loading').hidden)byId('loading').hidden=true
   }
   requestAnimationFrame(loop)
