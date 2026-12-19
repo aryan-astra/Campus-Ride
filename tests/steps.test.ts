@@ -37,7 +37,7 @@ for(const [name,wall,side,top,run,rise,count] of [
 test('stair edges, columns, handrails and the globe cannot be walked through',()=>{
   for(const [wall,d,u] of [
     [ub,9,13],[ub,5.33,-6],[ub,3,18.34],[library,7.15,5.86],
-    [library,3.55,-10.49],[tech,6,-12.97],[tp2,3,10.43],[tp2,1,-11.68],
+    [library,3.55,-10.49],[library,5.41,-8.09],[library,4.09,-6.992],[tech,6,-12.97],[tp2,3,10.43],[tp2,1,-11.68],
     [hall,9,15.13],[hall,5.62,0],[hall,5.62,3.48],[hall,7,-19.75]
   ] as const){
     const p=approach(wall,d,u)

@@ -187,6 +187,9 @@ export function terraceBarrier(x:number,z:number,r:number){
     }else if(f===library){
       if(w<8.97+r&&d<2.24+r)return true
       if(w>7.44-r&&w<8.97+r&&d<3.2+r)return true
+      // Metal information stand and bin frame, just left of the double doors.
+      if(Math.abs(u+8.09)<.51+r&&Math.abs(d-5.41)<.284+r)return true
+      if(Math.abs(u+6.992)<.856+r&&Math.abs(d-4.09)<.225+r)return true
       if(Math.abs(w-10.49)<2.18+r&&Math.abs(d-3.55)<.73+r)return true
       if(Math.abs(w-6.4)<.62+r&&Math.abs(d-7.15)<2.245+r)return true
       if(Math.abs(w-6.13)<.032+r&&Math.abs(d-9.81)<.70+r)return true

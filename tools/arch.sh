@@ -72,6 +72,23 @@ magick 253r.jpg -crop 720x248+650+1040 +repage -virtual-pixel edge \
   -define distort:viewport=512x512+0+0 \
   -distort Perspective '182,97 0,0 550,97 512,0 626,242 512,512 113,242 0,512' +repage \
   -unsharp 1.5x1+1+.02 -quality 95 "$output/paving.webp"
+# Free-standing information board to the left of the entrance in 220b.
+if [ ! -f 220b.jpg ]; then
+  if [ -s "$output/../hd/220/b.jpg" ]; then
+    cp "$output/../hd/220/b.jpg" 220b.jpg
+  else
+    python3 - "$OLDPWD" <<'PY'
+import runpy, sys
+from pathlib import Path
+tour = runpy.run_path(str(Path(sys.argv[1]) / 'tools' / 'cache-tour.py'))
+url = tour['tour_index']()[0][219].split('{face}')[0] + 'b/vr2gen/0.jpg'
+Path('220b.jpg').write_bytes(tour['read_public'](url))
+PY
+  fi
+fi
+magick 220b.jpg -virtual-pixel edge -define distort:viewport=192x400+0+0 \
+  -distort Perspective '59,926 0,0 173,940 192,0 184,1284 192,400 64,1321 0,400' \
+  +repage -unsharp 1.2x1+1.2+.02 -quality 95 "$output/library-board.webp"
 # Keep the tree and library skyline above head height for car-paint lighting.
 # Fill the lower hemisphere with diffuse pavement light.
 magick "$cubes"/241/{r,l,u,d,f,b}.jpg +append cubemap.jpg

@@ -279,6 +279,14 @@ export function plantCampus(): Plant[] {
   }
 
   westPlanting(plants)
+  // Two rows of palms run behind the low red terrace planter in views
+  // 220f, 220l and 220r. Keep the break at the library entrance.
+  for (const [u,h] of [[-13.95,9.95],[-9.48,10.56],[8.71,10.03],[12.98,11.2],[17.19,10.28],[21.55,11.08]]) {
+    const d=9.59
+    const x=-144.325-.08559*u+.99633*d,z=-48.62-.99633*u-.08559*d
+    plants.push({x,z,kind:'palm',height:h})
+    for(const s of [-1,1])plants.push({x:x-.14-s*.061,z:z-s*.711,kind:'bush',height:.77+.22*garden()})
+  }
 
   for (const p of plants) {
     if (p.kind === 'tree' || p.kind === 'palm') {

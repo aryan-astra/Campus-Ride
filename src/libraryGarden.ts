@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { randomSequence } from './data.ts'
-import { paint } from './geometry.ts'
+import { Parts, paint } from './geometry.ts'
 
 declare const __LIBRARY_TILE__:string
+declare const __LIBRARY_BOARD__:string
 declare const __LIBRARY_PAVERS__:string
 
 // Terrace coordinates follow the University Building's east face. +z marks
@@ -105,5 +106,68 @@ export function libraryGarden(loader:T.TextureLoader){
     mesh.name='Library plaza';mesh.receiveShadow=true
     group.add(mesh)
   }
+  const detail=terraceDetails(loader)
+  detail.rotation.y=angle
+  detail.position.set(-144.325,0,-48.62)
+  group.add(detail)
   return group
+}
+
+// Scene 220b. The freestanding display and waste bins are to the left
+// of the doors. The white carved memorial stands inside the right rail.
+function terraceDetails(loader:T.TextureLoader){
+  const p=new Parts(),steel='#626e72',edge='#bfc7c7',black='#28333e'
+  const board=typeof __LIBRARY_BOARD__==='string'&&__LIBRARY_BOARD__
+  const x=-8.09,z=5.41
+  p.box(steel,x,1.13,z,1.02,1.93,.086)
+  p.box('#ecedef',x,1.13,z+.045,.988,1.88,.013)
+  for(const s of [-1,1]){
+    p.box(edge,x+.496*s,1.12,z+.043,.026,1.937,.028)
+    p.box(steel,x+.425*s,.173,z,.083,.09,.57)
+    p.box(edge,x+.425*s,.146,z+.26,.11,.04,.093)
+  }
+  if(board)p.panel(loader.load(board),x,1.13,z+.055,.969,1.87)
+  else{
+    p.box('#345585',x,1.981,z+.059,.959,.165,.018)
+    for(let i=0;i<6;i++){
+      p.box(i%2?'#6593ae':'#385774',x-.301,1.7-i*.254,z+.059,.274,.207,.012)
+      for(let l=0;l<4;l++)p.box('#6a8193',x+.14,1.76-i*.254-l*.036,z+.06,.49,.014,.014)
+    }
+  }
+  // Three blue lids over a common steel cradle. Each opening faces out.
+  for(let i=0;i<3;i++){
+    const u=-7.52+i*.53
+    p.cyl(black,u,.666,4.09,.19,.705,1.15)
+    p.cyl(steel,u,1.019,4.09,.229,.044)
+    p.ball(['#259ccb','#2365a1','#238e9f'][i],u,1.047,4.09,.227,.202,.227)
+    p.box(black,u,1.106,4.29,.239,.087,.034)
+    p.box(['#49c4a2','#dae1ee','#b9d1ef'][i],u,.765,4.305,.284,.208,.016)
+    p.box(steel,u-.26,.583,4.09,.026,.89,.033)
+  }
+  p.box(steel,-6.992,.312,4.09,1.692,.072,.433)
+  p.box(steel,-6.19,.583,4.09,.026,.89,.033)
+  // A fixed stone sculpture cut in the round, with a low circular plinth.
+  const chalk='#eeeada',ivory='#fffdf1',recess='#d9d5c6'
+  const u=6.39,v=7.39
+  p.cyl(recess,u,.184,v,.494,.082,1,24)
+  p.cyl(chalk,u,.301,v,.452,.205,1,24)
+  p.box('#b9bdb6',u,.311,v+.439,.252,.077,.019)
+  for(const s of [-1,1]){
+    const dx=.097*s,dz=-.039*s
+    p.ball(chalk,u+dx,.463,v+dz+.048,.077,.059,.155)
+    p.cyl(chalk,u+dx,.892,v+dz,.082,.882,1.17)
+    p.ball(recess,u+dx,.908,v+dz+.037,.07,.119,.054)
+    p.ball(chalk,u+.229*s,1.621,v,.09,.234,.117,.13*s)
+    p.ball(chalk,u+.257*s,1.321,v+.049,.069,.194,.088,-.054*s)
+    p.ball(ivory,u+.245*s,1.137,v+.098,.056,.097,.053)
+    p.box(ivory,u+.063*s,1.692,v+.154,.064,.313,.028,0,-s*.23)
+  }
+  p.ball(chalk,u,1.48,v,.238,.421,.168)
+  p.box(chalk,u,1.368,v,.441,.414,.286)
+  p.ball(chalk,u,1.771,v,.254,.131,.153)
+  p.cyl(recess,u,1.905,v,.083,.15)
+  p.ball(chalk,u,2.033,v+.007,.122,.155,.127)
+  p.ball(ivory,u,2.103,v-.018,.132,.104,.136)
+  p.ball(chalk,u,2.022,v+.126,.021,.036,.031)
+  return p.finish()
 }

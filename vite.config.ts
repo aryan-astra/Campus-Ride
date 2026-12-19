@@ -31,6 +31,7 @@ export default defineConfig({
     __JAVA_PHOTOS__:localMap('java/details.jpg'),
     __GATE_PHOTOS__:localMap('arch/arch.webp'),
     __FORECOURT_PHOTOS__:localMap('arch/stone.webp'),
+    __LIBRARY_BOARD__:localMap('arch/library-board.webp'),
     __LIBRARY_TILE__:localMap('arch/terrace.webp'),
     __LIBRARY_PAVERS__:localMap('arch/paving.webp'),
     __WEST_COURT__:localMap('arch/court.webp'),

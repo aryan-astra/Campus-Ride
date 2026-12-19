@@ -98,7 +98,10 @@ export function createGround(loader:T.TextureLoader) {
   inlayMesh.receiveShadow=true
   const decor=new T.Group()
   decor.add(inlayMesh);root.add(decor)
-  root.add(libraryGarden(loader))
+  // Terrace surfaces are already in world coordinates, so include
+  // them in the ground lighting pass. Keep the 3D decoration separate.
+  const garden=libraryGarden(loader)
+  root.add(...garden.children)
   const paving=groundMat(loader.load(pavement),0xe5e3db)
   surface([
     [[[-280.2,-44],[-268.9,-44],[-263,-32.95],[-242,-32.7],[-242,-15.5],[-280,-17.1]]]
