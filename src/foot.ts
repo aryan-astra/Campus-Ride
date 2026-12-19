@@ -1,5 +1,5 @@
 import { blocked, clamp, terraceHeight, terraceBarrier, type Driver } from './motion.ts'
-import { destinations, techPosition, type Point } from './data.ts'
+import { destinations, malligai, techPosition, type Point } from './data.ts'
 
 export type Pose={x:number,z:number,yaw:number}
 export type Door=Pose & { name:string, description:string, stop:number, exit?:Point }
@@ -12,7 +12,7 @@ export const entrances:Door[]=[
   {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73)},
   {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73)},
   {name:'Oori',description:'Four-bed room and washrooms',stop:14,x:-65.67,z:132.104,yaw:1.57308},
-  {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
+  {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:malligai.x,z:malligai.z-1.24,yaw:Math.PI},
   {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607},
   java,
   {name:'University Building',description:'West lobby and canteen',stop:1,x:-212.597,z:-44.953,yaw:1.724876},

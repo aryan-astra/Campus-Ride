@@ -23,7 +23,9 @@ function diagonal(f:Face,x:number,y:number,dx:number,dy:number,z:number,width:nu
   const a=f.pt(x+u,y+v,z), b=f.pt(x+dx+u,y+dy+v,z)
   const c=f.pt(x+dx-u,y+dy-v,z),d=f.pt(x-u,y-v,z)
   f.geo.quad(a,b,c,d,f.outward,color)
-  f.geo.quad(d,c,f.pt(x+dx-u,y+dy-v+.012,z-.018),f.pt(x-u,y-v+.012,z-.018),[0,1,0],0xe0a362)
+  const topC=f.pt(x+dx-u,y+dy-v+.012,z-.018),topD=f.pt(x-u,y-v+.012,z-.018)
+  if(dx<0)f.geo.quad(c,d,topD,topC,[0,1,0],0xe0a362)
+  else f.geo.quad(d,c,topC,topD,[0,1,0],0xe0a362)
 }
 
 // Deep stiles, the two diagonal crossings in each leaf and the slide bolt
@@ -183,11 +185,11 @@ function banana(f:Face,u:number,z:number,scale:number,phase:number){
 // are separated by broad, flush wall piers with no ochre ribs or canopy.
 function malligai(f:Face,d:Face,h:number,levels:number){
   const w=f.width,m=w*.5,floor=h/levels
-  const count=11,pitch=w/count,span=pitch*.748
+  const count=5,pitch=w/count,span=pitch*.748
   // The base mesh has compressor details. Set the reveal behind the new
   // fascia and ahead of the old details to maintain clean layered surfaces.
   f.box(m,h*.5,.32,w,h,.73,bone)
-  f.panel(m,0,.699,w,h,0xe9e7d6,F.stone,11,levels)
+  f.panel(m,0,.699,w,h,0xe9e7d6,F.stone,count,levels)
   for(let j=0;j<=count;j++){
     const edge=j===0||j===count
     const x=pitch*j+(j===0?1:j===count?-1:0)*(pitch-span)*.25
@@ -197,7 +199,7 @@ function malligai(f:Face,d:Face,h:number,levels:number){
     if(j===count)continue
     const u=(j+.5)*pitch
     for(let i=0;i<levels;i++){
-      if(i===0&&j===5)continue
+      if(i===0&&j===2)continue
       const y=floor*i
       // Each photo is aligned to one inset panel. Twin slab projections
       // cast the strong horizontal shadows visible over the white windows.
@@ -212,7 +214,7 @@ function malligai(f:Face,d:Face,h:number,levels:number){
       d.box(u,y+2.147,.79,ww,.049,.077,0x584938)
       for(const t of [-2,-1,0,1,2])
         d.box(u+t*ww/5.06,y+1.527,.801,.031,1.19,.06,0x4f4136)
-      if(i<2&&j!==5)barred(d,u,y+.948,.874,ww,1.19)
+      if(i<2&&j!==2)barred(d,u,y+.948,.874,ww,1.19)
     }
   }
   f.box(m,h+.163,.893,w+.42,.525,1.16,white)

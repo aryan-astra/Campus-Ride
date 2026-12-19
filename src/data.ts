@@ -39,11 +39,24 @@ path.points=[path.points[0],...[26.4,6,2.48].map(d=>{
   const {x,z}=techPosition(-2.73,d)
   return [x,z] as Point
 })]
-// Estimated local footprint from the Malligai walkthrough and panoramic reference 279.
-// The rear steps back at the south end to clear Vanga Laundry. Leave an
-// alley between the long east wall and the mapped Kalpana Chawla block.
-campus.buildings.push({id:-279,name:'Malligai Hostel',kind:'hostel',levels:8,
-  points:[[104,268],[104,332],[114.1,332],[114.1,312],[117.6,312],[117.6,268]]})
+// Tour 268 → 283 → 271 → 270 → 273 → 279 follows the avenue of
+// tree wells along the northern ends of four residential wings. Keep
+// Manoranjitham's mapped frontage and the Vanga Laundry clearance.
+const dining=campus.buildings.find(b=>b.id===241765446)!
+Object.assign(dining,{name:'Avvaiyar Block and D Mess',levels:4,height:19})
+campus.buildings.push(
+  {id:-283,name:'Mullai Hostel',kind:'hostel',levels:7,
+    points:[[18,255],[18,326],[44,326],[44,255]]},
+  {id:-273,name:'Thamarai Hostel',kind:'hostel',levels:7,
+    points:[[52,255],[52,326],[78,326],[78,255]]},
+  {id:-279,name:'Malligai Hostel',kind:'hostel',levels:7,
+    points:[[91,255],[91,330],[114.1,330],[114.1,312],[117.6,312],[117.6,255]]},
+  {id:-3279,name:'Hostel gym',kind:'sports_centre',levels:1,height:3.2,
+    points:[[96,234],[105,234],[105,216],[96,216]]}
+)
+export const malligai={x:104.3,z:255} as const
+export const hostelWells=[5,13,21,26,36,45,53,61,69,77,85,93,99,111] as const
+export const hostelLaneZ=244.8
 // The west wing of Vendhar Square appears opposite the mapped food gallery
 // in Main Campus 09:28. Fit its estimated outline to the edge of the garden,
 // leaving the crosswalks to Tech Park and the main avenue open at both ends.
@@ -77,7 +90,7 @@ export const destinations = [
   ['C. V. Raman Block',39,-239,-east,5],
   ['Main Block',-536,256,Math.PI,231],
   ['SRM Hotel',-312,-83,0,234],
-  ['Malligai F Block',101,300,east,279],
+  ['Malligai F Block',malligai.x,malligai.z-3.2,Math.PI,279],
   ['N Block',252,260.5,1.607,0],
   ['Vendhar Square',159.65,-127.60,0,0],
   ['Nalan Block',88.85,175,-east,196],

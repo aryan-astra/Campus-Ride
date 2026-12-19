@@ -15,7 +15,8 @@ try{
   const page=await browser.newPage()
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  page.on('console',m=>{if(m.type()==='log')console.log(m.text())})
+  page.on('console',m=>{if(m.type()==='log'||m.type()==='error')console.log(m.text())})
+  page.on('response',r=>{if(!r.ok())console.error(r.status(),r.url())})
   await page.route('**/routes.html',r=>r.fulfill({
     contentType:'text/html',body:'<!doctype html><title>Campus route tests</title>'
   }))

@@ -232,5 +232,8 @@ export function createStreet():T.Group {
   place(rack,-10.44,124,pi/2-.043)
   place(rack,36,-10.07,.006)
   place(rack,128.5,-153.237,-.063)
+  // The first bay beside the covered hostel gate is visible in 268f.
+  place(rack,-10.07,251.63,.042)
+  place(rack,73.95,253.42,.047)
   return root
 }

@@ -2,10 +2,10 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {campus,distanceSq,within,type Point} from '../src/data.ts'
 
-test('the reconstructed Malligai block clears the neighbouring mapped buildings',()=>{
-  const {points:p}=campus.buildings.find(b=>b.id===-279)!
+for(const id of [-283,-273,-279,-3279])test('hostel lane footprint '+id+' clears its neighbours by 2 m',()=>{
+  const {points:p}=campus.buildings.find(b=>b.id===id)!
   for(const b of campus.buildings){
-    if(b.id===-279)continue
+    if(b.id===id)continue
     for(const [a,c] of [[b.points,p],[p,b.points]]){
       for(const [x,z] of a){
         assert.equal(within(x,z,c),false,b.name)

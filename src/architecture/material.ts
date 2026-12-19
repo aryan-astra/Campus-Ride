@@ -580,7 +580,8 @@ export class Surfaces {
     const found=this.labels.get(key)
     if(found!==undefined)return found
     const j=this.labels.size
-    if(j>=96)return 0
+    // Match the 4 × 32 cells sampled by uSigns, including the bottom eight rows.
+    if(j>=4*32)return 0
     const g=this.signs
     g.save();g.translate(j%4*512,Math.floor(j/4)*64)
     g.fillStyle=bg;g.fillRect(0,0,512,64)

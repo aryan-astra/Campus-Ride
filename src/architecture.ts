@@ -3,6 +3,8 @@ import type {Building,Point} from './data'
 import { Photo as P, photograph } from './architecture/photographs'
 import { Batch, Face, walls } from './architecture/geometry'
 import { Finish as F, Surfaces } from './architecture/material'
+import { lakeHostel, dMess } from './architecture/lakeHostels'
+import { gym } from './architecture/gym'
 import { nalan } from './architecture/nalan'
 import { museum, vendhar } from './architecture/vendhar'
 import { auditorium, hostel, medical, portico, prayerHalls, school, shrine, techPark, university, extension, newHostel } from './architecture/landmarks'
@@ -18,7 +20,7 @@ const fixedFloors:Record<number,number>={
   [BEL]:6,[ARCH]:6,[MBA]:6,[BIO]:8,[RAMAN]:10,[JAVA]:1,[VENDHAR]:2,
   64399867:11,64399882:5,64399874:6,64400116:8,676318048:9,
   1544044762:1,1447068326:1,188582608:4,188582621:7,
-  1447068325:4,1428764542:7,[N_BLOCK]:20,[MALLIGAI]:8,1428764544:9,1428764545:5,718914044:5,
+  1447068325:4,1428764542:7,[N_BLOCK]:20,[MALLIGAI]:7,1428764544:9,1428764545:5,718914044:10,
 }
 const whiteStone=[0xf5eee0,0xf4f1e6,0xf8f7ed,0xe6e8e5,0xece2d2,0xeee7d8]
 const pinkStone=[0xf4dbcf,0xf1d4c5,0xe8ccc0]
@@ -130,6 +132,11 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return score(f)>score(best)?f:best
   })
   far.roof(b,h,hangar?0x8baec9:0xbcbab4)
+  if(b.id===-3279){gym(fs,near,h);return}
+  if(b.id===-283||b.id===-273||b.id===718914044){
+    lakeHostel(fs,near,b,h,b.id===718914044?4:3)
+    return
+  }
   if(b.id===-1447){museum(fs,near);return}
   if(b.id===VENDHAR){vendhar(fs,near);return}
   if(b.id===NALAN){nalan(fs,near,h);return}
@@ -139,6 +146,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   for(let i=0;i<fs.length;i++){
     const f=fs[i]
     f.box(f.width/2,.055,0,f.width+.16,.31,.28,0x857e72)
+    if(b.id===241765446&&i===2){dMess(f,near,h);continue}
     if(b.id===TP2&&i===2)continue
     if(b.id===TP&&[2,4,7,8].includes(i))continue
     if(hangar){
@@ -157,6 +165,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   }
 
   if(!temple&&!hangar&&b.kind!=='food_court')rooftop(longest,h,near)
+  if(b.id===241765446)return
   if(b.id===TP2){extension(fs[2],near,h);return}
   if(b.id===TP){techPark(fs,near,h);return}
   if(b.id===AUDITORIUM){auditorium(fs,near,h);return}
@@ -172,7 +181,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return
   }
   if(guest){
-    const west=b.id===MALLIGAI||b.points[0][0]<100
+    const west=b.id!==MALLIGAI&&b.points[0][0]<100
     const split=b.id===1443234347
     const f=split?new Face(far,[-69.32,158],b.points[7]):west?toward(-1,0):toward(0,-1)
     if(split)wallStyle(f,b,h,floors,color,false)

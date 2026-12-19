@@ -60,6 +60,9 @@ for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]
     return false
   }})
 }
+// The south-facing steps project from the short end of the gym into
+// the hostel lane. The public approach remains open past the lowest tread.
+solidBox(100.5,234.56,3.7,1.12)
 // The Java building outline encloses an open courtyard with individual stalls.
 for (const [x,z,w,d] of javaSolids) solidBox(x,z,w,d)
 function solidBox(x:number,z:number,w:number,d:number){
@@ -287,10 +290,12 @@ export function surfaceAt(x:number,z:number):Surface {
       if(d<(r.width/2)**2)path=true
     }else if(d<=(r.width/2)**2){
       const surface=(r as Road & {surface?:string}).surface
+      if(r.id===696139674&&z>=230.14)return 'pavers'
       if(surface==='ground')return 'gravel'
       return surface==='paving_stones'?'pavers':'asphalt'
     }else if(d<(r.width/2+.86)**2)edge=true
   }
+  if(x>=-14&&x<=120.83&&z>=230.14&&z<=255)return 'pavers'
   if(apron(x,z,0))return 'pavers'
   if(path)return 'footpath'
   if(edge||apron(x,z,.65))return 'shoulder'

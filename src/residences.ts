@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { campus, randomSequence, type Point } from './data.ts'
+import { campus, hostelWells, hostelLaneZ, randomSequence, type Point } from './data.ts'
 import { Parts, paint } from './geometry.ts'
 import { solid } from './motion.ts'
 
@@ -58,16 +58,16 @@ function plate(title:string,bg='#15597c',sub='') {
 }
 
 // Interlocking blocks and bands of red brick in tour scenes 269, 277 and 279.
-function pavers(){
+function pavers(bands=false){
   const rand=randomSequence(94323)
   const map=paint(1024,1024,c=>{
     c.fillStyle='#70695c';c.fillRect(0,0,1024,1024)
     for(let j=-1;j<32;j++)for(let i=-1;i<16;i++){
-      const red=(j>=1&&j<4)||i===4
+      const red=bands?(j>=1&&j<4):(j>=1&&j<4)||i===4
       c.save();c.translate(64*i,32*j)
       c.beginPath()
       for(const [x,y] of [[1,1],[15,1],[15,7],[49,7],[49,1],[63,1],[63,31],[49,31],[49,37],[15,37],[15,31],[1,31]])c.lineTo(x,y)
-      c.closePath();c.fillStyle=red?'#b67659':'#c5b899';c.fill()
+      c.closePath();c.fillStyle=red?'#b67659':bands?'#c5c5bc':'#c5b899';c.fill()
       c.globalAlpha=rand()*.15;c.fillStyle=rand()<.5?'#271710':'#ffffff';c.fill()
       c.globalAlpha=.42;c.strokeStyle='#e7dac1';c.lineWidth=1.5;c.stroke()
       c.restore()
@@ -298,11 +298,11 @@ function hostel(p:Parts,m:T.Material,id:number,depth:number) {
   const b=campus.buildings.find(b=>b.id===id)!
   // Match the segment used by the architecture mesh, including the shallow
   // diagonal of Adhiyaman's two connected west walls.
-  const a:Point=id===1443234347?[-69.32,158]:b.points[0]
-  const c=id===1443234347?b.points[7]:id===-279||id===1428764543?b.points[1]:b.points.at(-1)!
+  const a:Point=id===-279?b.points.at(-1)!:id===1443234347?[-69.32,158]:b.points[0]
+  const c=id===1443234347?b.points[7]:id===-279?b.points[0]:id===1428764543?b.points[1]:b.points.at(-1)!
   const width=Math.hypot(c[0]-a[0],c[1]-a[1])
   const f=new Front(p,(a[0]+c[0])*.5,(a[1]+c[1])*.5,-Math.atan2(c[1]-a[1],c[0]-a[0]))
-  pave(f,m,id===1428764543?24:width,depth)
+  if(id!==-279)pave(f,m,id===1428764543?24:width,depth)
   if(id===1447068325){sannasi(f);return}
   if(id===1428764543) {
     for(const s of [-1,1]){
@@ -323,15 +323,8 @@ function hostel(p:Parts,m:T.Material,id:number,depth:number) {
       f.box('#f1ede0',s*3.29,.154,4.72,.21,.309,5.66)
       rails(f,s*3.29,2.116,.31,.31,5.25)
       rails(f,s*2.97,1.39,.32,.091,.75)
-      for(let j=0;j<2;j++){
-        const u=s*(8+9*j)
-        for(const t of [-1,1]) {
-          f.box(trim,u,.202,7.08+t*1.12,2.56,.41,.26)
-          f.box(trim,u+t*1.15,.202,7.08,.26,.41,1.99)
-        }
-        f.box('#726949',u,.308,7.08,2.09,.12,1.99)
-        f.obstacle(u,7.08,1.24)
-      }
+      // Red apron meets the shared paving without an exposed soil strip.
+      f.box('#b66f51',s*3.184,.061,4.75,.198,.091,5.45)
     }
     return
   }
@@ -403,12 +396,54 @@ function westVerge(p:Parts) {
   }
 }
 
+// The same strip of interlocking pavers runs past all four entrances
+// in scenes 268, 283, 271, 270, 273 and 279. It continues between the
+// buildings. Only the mapped service road takes vehicles.
+function hostelLane(p:Parts) {
+  const m=pavers(true)
+  const run=(lo:number,hi:number,north:number,south:number)=>{
+    const f=new Front(p,(lo+hi)*.5,north)
+    pave(f,m,hi-lo,south-north)
+  }
+  run(-14,120.83,230.14,255)
+  for(const [from,to] of [[11,18],[44,52],[78,91]])run(from,to,255,326)
+  const rand=randomSequence(270)
+  for(const x of hostelWells){
+    const z=hostelLaneZ
+    p.box('#594938',x,.143,z,1.612,.284,1.612)
+    for(const s of [-1,1]){
+      for(const [y,h,w,c] of [[.183,.352,.168,'#d6d4ca'],[.371,.052,.199,'#f0efe6']] as const){
+        p.box(c,x+s*.868,y,z,w,h,1.744+w)
+        p.box(c,x,y,z+s*.868,1.736-w,h,w)
+      }
+      p.box('#b4b6b2',x+s*.952,.089,z,.012,.162,1.86)
+    }
+    // Dry leaves caught in the sheltered edges of the planters.
+    for(let j=0;j<15;j++){
+      const a=rand()*Math.PI*2,r=1.04+rand()*.9
+      p.box(j%3?'#9f8852':'#674f30',x+Math.cos(a)*r,.014,z+Math.sin(a)*r,.095,.006,.041,a)
+    }
+    solid(x,z,1.09)
+  }
+  // Gate wall at the eastern end shown behind the bins in the back
+  // face of 279. Leave the approach behind the gym clear.
+  const end=new Front(p,120.52,249,-Math.PI/2)
+  end.box('#c0bdb0',0,1.08,0,12.04,2.16,.21)
+  end.box('#e6e5de',0,2.174,0,12.15,.107,.34)
+  for(let i=-6;i<=6;i+=3){
+    end.box('#d7d7d1',i,1.107,.071,.38,2.217,.355)
+    end.box('#e6e5de',i,2.242,.071,.468,.115,.438)
+  }
+  for(let i=0;i<=30;i++)end.obstacle(-6+i*.4,0,.19)
+}
+
 export function createResidences():T.Group{
   const p=new Parts(84),m=pavers()
   p.root.name='Residence gates and approaches'
   entrance(p,m)
   sideGate(p,m)
   westVerge(p)
+  hostelLane(p)
   for(const [id,depth] of [
     [1216059333,4.4],[241765449,2.09],[1443234346,11.95],
     [1443234347,6.75],[1443234348,8.53],[1443234349,7.1],

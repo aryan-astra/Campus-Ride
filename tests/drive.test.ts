@@ -9,7 +9,7 @@ test('roads and paved entrances support riding, open lawns are for pedestrians',
   assert.ok(!canDrive(50,-80,0,'bike'))
 })
 test('courtyard, street and collision geometry',()=>{
-  assert.equal(campus.buildings.length,89)
+  assert.equal(campus.buildings.length,92)
   assert.ok(blocked(-133,3,.5))
   assert.ok(blocked(-177,-52,.5))
   assert.ok(!blocked(-290,-12,.6))
