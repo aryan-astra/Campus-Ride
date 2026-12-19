@@ -13,6 +13,11 @@ export const Finish = {
 
 type Context = CanvasRenderingContext2D
 const size = 512
+// One texture holds labels above a dedicated strip of four room elevations.
+// Derive both shader coordinates from the same layout as the canvas painter.
+const signColumns=4, signRows=32, signHeight=64
+const interiorTop=signRows*signHeight
+const atlasHeight=interiorTop+size
 function surface(w: number, h: number) {
   const canvas = document.createElement('canvas')
   canvas.width = w
@@ -290,11 +295,11 @@ function addGrain(ctx:Context){
   ctx.restore()
 }
 
-// The unused bottom of the lettering atlas stores four interior elevations.
+// The reserved bottom strip of the lettering atlas stores four interior elevations.
 // Their depth is reconstructed in the fragment shader close to a window.
 function interiors(g:Context){
   g.save()
-  g.translate(0,1536)
+  g.translate(0,interiorTop)
   const fill=(c:string,x:number,y:number,w:number,h:number)=>{
     g.fillStyle=c;g.fillRect(x,y,w,h)
   }
@@ -378,7 +383,7 @@ function weatherMap(){
 export class Surfaces {
   readonly photos=hasFacades
   readonly material: THREE.MeshLambertMaterial
-  private signs=surface(2048,2048)
+  private signs=surface(signColumns*size,atlasHeight)
   private labels=new Map<string,number>()
   private signTexture=texture(this.signs)
   constructor() {
@@ -485,8 +490,10 @@ export class Surfaces {
           }
           if(style < -.5) {
             float slot = -style-1.0;
-            vec2 offset = vec2(mod(slot,4.0),floor(slot/4.0));
-            texel=texture2D(uSigns,(offset + vec2(vFinish.x,1.-vFinish.y))/vec2(4.,32.)).rgb;
+            vec2 offset = vec2(mod(slot,${signColumns}.0),floor(slot/${signColumns}.0));
+            vec2 cell = vec2(${size}.0,${signHeight}.0);
+            vec2 label = (offset+vec2(vFinish.x,1.-vFinish.y))*cell;
+            texel=texture2D(uSigns,label/vec2(textureSize(uSigns,0))).rgb;
             diffuseColor.rgb *= texel;
           }
           bool glassPane=mirrorPane || style==4. || (style==5. && texel.b>texel.r*1.6) || smallWindow;
@@ -552,7 +559,8 @@ export class Surfaces {
               float variant=style==15.?2.:0.;
               if(fract(dot(floor(vFinish.xy),vec2(.382,.27)))>.43)uv.x=1.-uv.x;
               float tile=d==hit.x?1.+variant:variant;
-              vec3 inner=textureLod(uSigns,(vec2(tile,3.)+clamp(uv,.01,.99))*.25,1.).rgb;
+              vec2 roomUV=vec2(tile*${size}.0,${interiorTop}.0)+clamp(uv,.01,.99)*${size}.0;
+              vec3 inner=textureLod(uSigns,roomUV/vec2(textureSize(uSigns,0)),1.).rgb;
               if(d==hit.y)inner=p.y>.5?vec3(.52,.49,.42):vec3(.22,.18,.14);
               float show=1.-smoothstep(22.,41.,length(vViewPosition));
               outgoingLight+=inner*show*(style==15.?.145:.086)*(1.-fresnel);
@@ -580,11 +588,10 @@ export class Surfaces {
     const found=this.labels.get(key)
     if(found!==undefined)return found
     const j=this.labels.size
-    // Match the 4 × 32 cells sampled by uSigns, including the bottom eight rows.
-    if(j>=4*32)return 0
+    if(j>=signColumns*signRows)return 0
     const g=this.signs
-    g.save();g.translate(j%4*512,Math.floor(j/4)*64)
-    g.fillStyle=bg;g.fillRect(0,0,512,64)
+    g.save();g.translate(j%signColumns*size,Math.floor(j/signColumns)*signHeight)
+    g.fillStyle=bg;g.fillRect(0,0,size,signHeight)
     g.textAlign='center';g.textBaseline='middle'
     g.font=(name==='Tech Park'||name==='A Place of Joyousness'?'italic ':'')+'bold 42px "Liberation Sans",Arial,sans-serif'
     g.translate(256,34)
