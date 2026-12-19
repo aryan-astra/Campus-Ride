@@ -1,0 +1,52 @@
+# What the seven Kattankulathur recordings establish
+
+**Java is a courtyard with a covered side hall.** The strongest link between uploads is the same yellow Amul fascia, red drinks counter and pale gable at 02:57.5 in the Main Campus tour and 06:38 in Student Life. The second recording shows the route through the hall. The first explains where to find the stalls. The 2023 aerial places Java Green on the academic side of the main avenue, opposite the men's residences.
+
+## Routes and sightlines
+
+Times refer to the named upload. Left and right refer to the camera looking into the scene. A cut can change both the location and the direction of view.
+
+- **Arch Gate and the first avenue.** [Main Campus](maincampus.md) at 00:39–00:47 shows the bank and copy-shop block on the left as the presenters head in. White masonry bands surround a black arched window above a recessed passage. There are signs for Indian Bank, Axis Bank and City Union Bank. At 00:48–01:07 the camera goes upstairs to shutters, copy and laptop-service counters. [Student Life](student-life.md) at 00:24.8 shows an ATM sign and cones at the left verge, a dashed lane divider and a hedge with vine-covered palm trunks on the right. The cut at about 00:11.67 rules out treating the first intervening tree-lined road as a measured continuation through the gate.
+- **Java.** [Main Campus](maincampus.md) at 02:24–03:25 names Java. Facing the distant glazed management building, the Amul stall is at left, with blue coolers and hanging adverts. Two bin racks sit among trees on the paved court. The Zinger shutter is ahead, with a narrow gap on its right. A pale bench and metal wash station run alongside the Foodking hall on the right. At 03:25.5 its low mosaic panels, dark mesh, arched entrance awning and adjoining sloped roof are distinct. Narration places dosa counters at the back and mentions indoor seating. At 03:28.4 the video cuts to the academic frontage. The cut cannot give the separation between these buildings.
+- **The covered passage.** [Student Life](student-life.md) at 05:38 reads “Faculty of Liberal Arts and Business Studies – Block II”. At 05:38.9 a cut leads into the stall sequence. Google Food Park precedes the tiled passage. At 06:00–06:33 a curved roof runs along the aisle past a red stripe, a Subway counter, a biryani stall and Queens Court. The recording emerges among the same stalls seen in the Main Campus tour. This supports a connection with Java. The shots leave the exact order and tenant mix uncertain.
+- **Vendhar Square.** At 09:05–09:52 the Main Campus presenters describe a museum with placement facilities upstairs on one side, a central event area and restaurants with seating upstairs on the opposite side. At 09:28–09:45 the towers frame the far end of the patterned plaza. Student Life at 06:46–08:52 shows the white two-storey shop wing, stairs and dining tables. This second food area has a different plan from Java.
+- **Hospital frontage.** In Student Life at 04:56–05:11 the pan links the glazed SRM Global Hospitals bay to the adjoining cream front with the rooftop “SRM Medical College Hospital and Research Centre” sign. The Main Campus speakers distinguish the services at 07:36–07:47. The two names alone cannot fix two footprints. The [2023 aerial](campus2023.md) at 05:06–05:22 places SRM Hospital across the avenue from Medical College, nearer the water on the college side. The film discusses several campuses at 00:39–00:58. Unlabelled inserts are weak location evidence.
+- **Residence lane.** [Malligai](firstyear.md) at 04:55–05:18 and 05:43–06:27 looks toward Tech Park and the white towers over a gateway. The approach has a curved canopy on the right. Square white tree boxes stand down the middle of grey pavers with red bands. Scooters line a black-and-white curb. Across the lane, a white block has deep window recesses, ducts and rooftop antenna masts. The narrator identifies D Mess, Sannasi beyond it and the route to Clock Tower. The reverse view between white wings shows water at 06:40–06:49. These sightlines constrain orientation more than exact distances.
+- **N Block.** At 00:21–01:03 the [N Block](nelson.md) tour goes from Clock Tower past a barricade, turns left and reaches a tall residence. Visual changes at 00:30.97, 00:39.65, 00:48.85 and 01:00.65 interrupt the approach. Main Campus at 08:46–09:04 points to parcel collection and the M and N residences. The two upright blocks stand near one another. The shots leave the precise lane lengths unresolved.
+
+## What the audio adds inside the hostels
+
+| Recording | Evidence beyond a single still |
+| --- | --- |
+| [Adhiyaman](adhiyaman.md) | At 01:12–01:20 the occupants say they pushed the three beds together. It is one arrangement of movable furniture. At 03:15–03:46 they distinguish attached washrooms and air conditioning at Adhiyaman from shared facilities at Oori, Kaari and Paari. At 04:52–05:08 the separate four-person room has more space near the window and two fans. |
+| [Malligai](firstyear.md) | At 00:20–00:55 the presenter identifies the mirror at left, stairs at right, lift and badminton court. The gallery is on the fifth floor. At 04:10–04:56 the presenter counts twelve cubicles, two counters with four basins each and three urinals. At 07:20–07:52 the presenter distinguishes the standard twin furniture from an optional third bed. |
+| [Oori](oori.md) | At 00:57–01:17 two room wings connect. At 01:35–02:07 the presenter uses the second lift for the ninth floor and describes cold water on the right and normal water on the left. At 02:40–02:55 the mirror and three wardrobe shelves are described. At 04:35–05:07 the room with stacked chairs is identified as a study room temporarily used for storage. A connecting door joins washroom wings at 06:54–07:00. |
+| [N Block](nelson.md) | At 02:20–03:10 the twin room has two fans, a long air grille and window storage. At 03:33–04:01 the triple room has a split air conditioner, a separate toilet and no equivalent bank under the window. At 08:36 the presenter puts dining on the ground and first floors. |
+
+## Review coverage
+
+The source was the seven uploaded MP4s, all 1920 × 1080. I listened to all 368 returned audio segments. Their timestamp labels cover 3,642.390 seconds without internal gaps. The first audio segment starts at 0.006 seconds in N Block and 0.012 seconds in each other recording. The last reaches the reported end of each upload within rounding. This includes music, ambient sound and quiet passages.
+
+The table records a verified checkpoint. One thumbnail per second covers each recording from zero through the last whole second. Additional windows were sampled at the listed frame rate. The last column merges overlap by timestamp. Nominal totals are the video duration times its reported frame rate, rounded to the nearest frame.
+
+| Recording | fps | Nominal frames | Audio segments | 1 Hz samples | Full-rate samples | Unique timestamps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Adhiyaman | 30 | 11,476 | 39 | 383 | 600 | 963 |
+| Malligai | 30 | 14,744 | 50 | 492 | 3,270 | 3,653 |
+| Oori | 25 | 10,961 | 44 | 439 | 1,761 | 2,129 |
+| Student Life | 30 | 16,489 | 55 | 550 | 3,090 | 3,537 |
+| N Block | 60 | 35,327 | 59 | 589 | 2,520 | 3,067 |
+| Campus 2023 | 25 | 12,264 | 50 | 491 | 2,000 | 2,411 |
+| Main Campus | 24 | 16,816 | 71 | 701 | 6,408 | 6,842 |
+| **Total** | | **118,077** | **368** | **3,645** | **19,649** | **22,602** |
+
+Full-rate windows in seconds, including the start and excluding the end, are Adhiyaman 335–355, Malligai 291–320 and 330–410, Oori 0–43 and 411–438.44, Student Life 0–103, N Block 21–63, Campus 2023 0–49 and 295–326, Main Campus 18–50, 68–107, 144–209, 426–515 and 518–560.
+
+Video Understanding returns a time grid in pages of twelve frames. Original encoded frame IDs and the MP4 files were unavailable in the workspace. [The scan](../tools/footage/scan.py) processes 128 × 72 overview and 64 × 36 full-rate thumbnails at a common 64 × 36 resolution. It measures brightness and the mean absolute change in red, green and blue between successive images, skipping gaps. Peaks identify candidate edits, fast pans and title cards. I reviewed selected scenes visually and reopened key details at larger sizes. These measurements cannot recover camera positions, prove source frame identity or read a sign. No uploaded images or sound are part of the game or committed here.
+
+For a local source, Python with Pillow, FFmpeg and ffprobe can independently measure every decoded video frame. For timestamped PNGs, supply the sampling rate so that the scanner skips comparisons across gaps. A local decode can differ from a sampled grid.
+
+```sh
+python tools/footage/scan.py /path/to/local.mp4 > /tmp/movie.csv
+python tools/footage/scan.py /path/to/seconds-named-pngs --fps 30 > /tmp/samples.csv
+```
