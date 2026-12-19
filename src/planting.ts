@@ -67,6 +67,56 @@ function reserved(x: number, z: number) {
 
 let layout: Plant[] | undefined
 
+// Pano 079 looks through both arches into overlapping crowns. Spread
+// them across MG Road from the verges, clear of the two pedestrian arches,
+// the driving apron and the central row of vine palms.
+function westPlanting(plants: Plant[]) {
+  const rand=randomSequence(790199)
+  const canopy=(x:number,z:number,height:number,width:number,depth:number)=>{
+    if(blocked(x,z,.86)||roadClearance(x,z)<1.6)return
+    plants.push({kind:'tree',x,z,height,width,depth,rotation:(rand()-.5)*.31})
+  }
+  for(const [x,z,h,w,d] of [
+    [-280,-19.86,15.6,13.4,21],[-279.86,10.88,16.9,13.4,20.2],
+    [-272.9,-17.99,9.74,9.68,14.2],[-272.1,9.17,10.8,11.9,15.4],
+    [-260.6,-18.29,13.8,15.5,20.1],[-260.8,10.31,14.1,13.8,20.2],
+    [-240.6,-16.67,11.23,11.6,17.5],[-239.3,11.57,11.8,13.7,17.9],
+    [-218.1,-16.38,14.7,14.2,19.7],[-218.9,12.64,13.9,14.7,19.4],
+  ])canopy(x,z,h,w,d)
+
+  // Shorter, irregular growth behind the south balustrade, below the MBA
+  // windows. The hard edge of the cobbled apron is at z = 13.3.
+  canopy(-298.95,14.19,6.1,7.51,5.42)
+  canopy(-305.37,14.66,5.25,6.67,5.72)
+  for(let i=0;i<19;i++){
+    const x=-310+i*1.07, narrow=x> -299
+    const z=(narrow?13.97:14.65)+.13*rand()
+    plants.push({kind:'bush',x,z,height:2.3+rand()*1.52,width:2.36,depth:narrow ? .99 : 1.87,rotation:0})
+  }
+
+  // The lower canopy in 199/b extends down to the level of the pots.
+  // Follow the hotel garden outside the north parapet of the UB walk.
+  canopy(-273.18,-53.35,7.78,9.4,6.6)
+  canopy(-268.44,-55.13,10.3,11.8,8.38)
+  canopy(-260.13,-54.56,6.37,8.7,6.75)
+  canopy(-254.11,-55.95,8.86,10.5,6.9)
+  for(let i=0;i<28;i++){
+    const x=-278.44+1.12*i,z=-51.95-i*.148-rand()*.43
+    plants.push({kind:'bush',x,z,height:2.15+rand()*1.62,width:2.6,depth:1.91,rotation:0})
+  }
+  for(const [id,side] of [[188574985,-1],[188574997,1]]){
+    const center=lane(id)
+    for(const [a,b] of [[-280,-274],[-271,-264],[-263,-257],[-244,-238],[-237,-230]]){
+      for(let x=a;x<b;x+=1.22){
+        // Keep the guided dismount and the turn into the west walk open.
+        if(side<0 && (Math.abs(x+272)<2 || Math.abs(x+264)<2))continue
+        const z=center(x)+side*(6.87+rand()*.65)
+        if(!blocked(x,z,.92))plants.push({kind:'bush',x,z,height:1.12+rand()*.91,width:1.73,depth:1.54})
+      }
+    }
+  }
+}
+
 /** Generate the campus planting once and register solid trunks and dividers
  * with the same collision map as the buildings. Shrubs and grass are soft. */
 export function plantCampus(): Plant[] {
@@ -215,7 +265,7 @@ export function plantCampus(): Plant[] {
   }
 
   // Short ground cover under the silver palms and between the limestone.
-  // Keep these last so the existing trees retain their seeded variants.
+  // Append new beds so existing trees retain their seeded variants.
   for (const [x,z,h] of fanPalms) {
     for (let i=0;i<15;i++) {
       const a=i*2.4, r=(.68+garden()*.94)*h
@@ -227,6 +277,8 @@ export function plantCampus(): Plant[] {
     for (let i=0;i<7;i++) plants.push({x:x+garden()*2.2,z:z+garden()*2.4,
       kind:i%3===1?'bush':'grass',height:.28+garden()*.26})
   }
+
+  westPlanting(plants)
 
   for (const p of plants) {
     if (p.kind === 'tree' || p.kind === 'palm') {
