@@ -211,7 +211,7 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
   #exitLabel,#leave{left:calc(var(--pad) + 45px);font-size:12px;height:39px;gap:4px}
   #exitLabel{padding:7px}
   .walklabel span{display:none}
-  .walklabel{height:39px;align-items:center;max-width:45vw}
+  .walklabel{min-height:39px;align-items:center;max-width:min(45vw,calc(100vw - 220px))}
   #roomOptions strong{font-size:14px}
   #toast{top:34%;bottom:auto}
 }
@@ -245,10 +245,16 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 #interiors .notes{margin-top:4px}
 .room-distance{border-radius:5px;font-size:10px;font-weight:900;margin-bottom:auto;color:#fff;background:#09121ecf;padding:3px 6px}
 #roomOptions button{padding:11px}
-@media(min-width:675px){
+@media(min-width:675px) and (max-width:1079px){
   #interiors{width:min(788px,94vw)}
   #roomOptions{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #roomOptions button{min-height:clamp(95px,20vh,168px)}
+  #roomOptions button{min-height:clamp(95px,15vh,152px)}
+  #roomOptions button:last-child:nth-child(3n+1){grid-column:1 / -1}
+}
+@media(min-width:1080px){
+  #interiors{width:min(1180px,94vw)}
+  #roomOptions{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #roomOptions button{min-height:clamp(132px,23vh,212px)}
 }
 @media(max-width:674px){#roomOptions button:last-child:nth-child(odd){grid-column:span 2}}
 #stops button .admit{display:grid;place-items:center;color:var(--gold);flex:none}

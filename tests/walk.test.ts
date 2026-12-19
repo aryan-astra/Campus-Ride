@@ -52,8 +52,8 @@ test('forward movement enters each doorway without reopening it on exit',()=>{
   }
 })
 test('University Building routes through the west entrance and Java stays outdoors',()=>{
-  assert.equal(entrances.length,9)
-  assert.equal(doors.length,8)
+  assert.equal(entrances.length,10)
+  assert.equal(doors.length,9)
   assert.equal(entrances[7],java)
   assert.equal(doorFor(destinations[6]),7)
   assert.equal(doorFor(destinations[1]),8)
@@ -65,13 +65,37 @@ test('University Building routes through the west entrance and Java stays outdoo
   assert.equal(walkThrough(p,1),7)
 })
 
+test('the library entrance aligns with the south double doors',()=>{
+  const door=doors[doorFor(destinations[3])]
+  const glass=approach({x:-144.325,z:-48.62,yaw:-1.656489038},2.19,-2.96)
+  assert.ok(near(door,glass)<.01)
+})
+
+test('the auditorium entrance lines up with a door to the right of the globe',()=>{
+  assert.equal(doorFor(destinations[10]),9)
+  const door=doors[8]
+  assert.equal(entrances[9],door)
+  const wall={x:302.82,z:-177.86,yaw:-.000948316}
+  // 11 equal bays on the 42.18 m facade. A column would be half a bay off.
+  assert.ok(near(door,approach(wall,.415,42.18*3/11))<.01)
+  const p=approach(door,14)
+  assert.equal(elevation(p),0)
+  advance(p,5,1,0,0,3,onFoot)
+  assert.equal(elevation(p),1.16)
+  assert.equal(walkThrough(p,1),8)
+  p.yaw+=Math.PI
+  advance(p,5,1,0,0,3,onFoot)
+  assert.equal(elevation(p),0)
+  assert.equal(nearbyDoor(p),-1)
+})
+
 test('Java is a continuous walk from the road through the gate',()=>{
   const p=approach(java,7)
   advance(p,4,1,0,0,4,onFoot)
   assert.ok(near(p,entranceTarget(java))<.01)
   assert.equal(nearbyDoor(p),-1)
 })
-test('all nine routes lead from the gate around the parked vehicle to the entrance',()=>{
+test('all ten routes lead from the gate around the parked vehicle to the entrance',()=>{
   for(const mode of ['bike','car'] as const){
     const driver=start()
     driver.mode=mode

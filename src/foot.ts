@@ -8,19 +8,21 @@ const tech=(u:number)=>({x:144.373+u*Math.cos(-.07798),z:-171.308+u*Math.sin(-.0
 export const java:Door={name:'Java Food Court',description:'Open courtyard and food stalls',stop:6,x:53,z:-13,yaw:0}
 export const entrances:Door[]=[
   {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,x:-70.58,z:175.629,yaw:1.57193},
-  {name:'Central Library',description:'Reading hall and stacks',stop:3,x:-142.143,z:-48.807,yaw:-1.65649,exit:[0,10.95]},
+  {name:'Central Library',description:'Reading hall and stacks',stop:3,x:-141.889,z:-45.858,yaw:-1.65649,exit:[0,10.95]},
   {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73),exit:[.06,5.5]},
   {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73),exit:[0,10.57]},
   {name:'Oori',description:'Four-bed room and washrooms',stop:14,x:-65.67,z:132.104,yaw:1.57308},
   {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
   {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607},
   java,
-  {name:'University Building',description:'West lobby and canteen',stop:1,x:-212.597,z:-44.953,yaw:1.724876}
+  {name:'University Building',description:'West lobby and canteen',stop:1,x:-212.597,z:-44.953,yaw:1.724876},
+  // Third door to the right of the globe on the 11-bay south facade.
+  {name:'T. P. Ganesan Auditorium',description:'Right of the globe · main hall',stop:10,x:314.324,z:-177.455,yaw:-.000948}
 ]
 // Only enclosed destinations have room slots in the world.
 export const doors=entrances.filter(d=>d!==java)
 // Academic buildings use their full stair and terrace profiles in motion.ts.
-const hostelDoors=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8)
+const hostelDoors=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8&&d.stop!==10)
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){
   return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}

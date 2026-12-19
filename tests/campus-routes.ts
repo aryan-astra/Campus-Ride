@@ -75,6 +75,33 @@ function passArch(side:number){
   console.log('Passed pedestrian arch at z = '+z.toFixed(2))
 }
 
+// Turn and walk through the real indoor collision map. The first step
+// updates the camera from the normal spawn, with no special room fixtures.
+function indoorWalk(world:World,waypoints:Point[]){
+  world.render(0,0,false,false,0,0,0)
+  const camera=world.camera
+  for(const [x,z] of waypoints){
+    const dx=x-camera.position.x,dz=z-camera.position.z
+    const turn=Math.atan2(dx,-dz)+camera.rotation.y
+    world.rotate(-turn*innerWidth/2.65,0)
+    let seconds=Math.hypot(dx,dz)/2.36
+    while(seconds>0){
+      const dt=Math.min(.05,seconds)
+      world.render(dt,0,false,false,1,0,0)
+      seconds-=dt
+    }
+    check(near(camera.position,{x,z})<.02,'Indoor path blocked toward '+[x,z])
+  }
+}
+
+function auditoriumWalk(world:World){
+  const aisle:Point[]=[[8.46,19.6],[8.46,-13.25],[10.61,-13.25],[10.61,-18]]
+  indoorWalk(world,aisle)
+  check(Math.abs(world.camera.position.y-3.005)<.02,'Stage missing its 1.38 m rise')
+  indoorWalk(world,[...aisle.slice(0,-1).reverse(),[0,19.6]])
+  check(Math.abs(world.camera.position.y-5.691)<.02,'Rear platform elevation mismatch')
+}
+
 function enter(world:World,driver:Driver,door:Door){
   const p=dismount(driver)
   check(p,'Cannot dismount at '+at(driver))
@@ -99,6 +126,7 @@ function enter(world:World,driver:Driver,door:Door){
   // indoor spawn and let the interior movement and collision checks run.
   world.setRoom(room)
   try{
+    if(door.stop===10)auditoriumWalk(world)
     for(let step=0;step<50;step++){
       const {angle,distance}=world.exitGuide()
       if(distance<=1)break
@@ -155,7 +183,7 @@ function ride(driver:Driver,door:Door){
 
 export async function checkRoutes(){
   const world=await populate()
-  check(entrances.length===9&&doors.length===8,'Expected eight rooms and the Java courtyard')
+  check(entrances.length===10&&doors.length===9,'Expected nine rooms and the Java courtyard')
   const failures:string[]=[]
   function test(label:string,run:()=>void){
     try{run()}catch(e){
@@ -175,6 +203,6 @@ export async function checkRoutes(){
       console.log(label+' rode '+Math.round(driver.trip)+' m, parked at '+at(driver)+' and entered')
     })
   }
-  if(!failures.length)console.log('Passed 18 full walks, 18 rides with parking and dismount, and all eight room exits')
+  if(!failures.length)console.log('Passed 20 full walks, 20 rides with parking and dismount, and all nine room exits')
   return failures
 }

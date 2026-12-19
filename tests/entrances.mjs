@@ -45,7 +45,7 @@ try{
   })
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#loading',{state:'hidden'})
-  for(let i=0;i<8;i++){
+  for(let i=0;i<9;i++){
     const name=await page.evaluate(i=>window.fixture(i),i)
     await page.waitForSelector('#enter:visible')
     if(i===0)await page.keyboard.press('e')
