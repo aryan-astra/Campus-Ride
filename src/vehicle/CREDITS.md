@@ -1,0 +1,5 @@
+# Campus Ride sports car
+
+`carmine.glb` adapts [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), model and textures by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH. The asset is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The original [binary glTF](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CarConcept/glTF-Binary/CarConcept.glb) builds on [Free Concept Car 004](https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e) by Unity Fan, released under CC0.
+
+The Campus Ride adaptation changes the proportions and orientation to fit the driving simulation. It simplifies and batches geometry, strips the sample logos and alternate finishes, reworks the steering, wheel and brake pivots, and compresses the geometry with Meshopt. The game supplies new finishes, plate artwork, instruments, driver and dynamic lighting. The asset credit is also embedded in the binary glTF. No endorsement is implied.
