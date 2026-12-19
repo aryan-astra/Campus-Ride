@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { roomLight } from './roomLight.ts'
+import { createJava, javaPlants } from './java.ts'
 import { createStreet } from './street.ts'
 import { createGate } from './gate.ts'
 import { createArchitecture } from './architecture.ts'
@@ -48,9 +49,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const gate=createGate(),architecture=createArchitecture(campus.buildings)
   const circles=createCircles(),street=createStreet(),avenue=createAvenue(),ground=createGround(loader)
   scene.add(ground,gate.root,architecture.root,circles,avenue,street)
-  const landscape=createLandscape()
-  scene.add(landscape)
-  const plants=plantCampus()
+  const landscape=createLandscape(),java=createJava()
+  scene.add(landscape,java)
+  const plants=[...plantCampus(),...javaPlants()]
   shadeGround(ground,loader.load(mapShade),loader.load(asphaltUrl))
   const flora=createVegetation(plants)
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
@@ -70,7 +71,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       tiles.push({mesh:item,box,range})
     }
   }
-  indexTiles(street,94)
+  indexTiles(street,154)
+  indexTiles(java,195)
   indexTiles(landscape,118)
   indexTiles(avenue,149)
   for(const g of ground.children)if(g instanceof T.Group)indexTiles(g,159)
@@ -90,6 +92,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   // Keep a conventional sampler for the low-cost reflection fallback.
   const panorama=env.map(t=>{const s=t.clone();s.mapping=T.UVMapping;s.wrapS=T.RepeatWrapping;return s})
   const mirror=roadMirror()
+  wet.value=0
   let evening=0
   function light(on:boolean){
     evening=Number(on);sundown.value=architectureDusk.value=evening
@@ -178,7 +181,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     vehicles.bike.root.visible=!car;vehicles.car.root.visible=car
     v.root.position.set(d.x,.013,d.z)
     v.root.rotation.y=-d.yaw
-    v.update(dt,d.speed,d.steer,brake,cam===1,!!walker)
+    v.update(dt,d.speed,d.steer,brake||d.braking,cam===1,!!walker)
     lensSpeed=damp(lensSpeed,Math.abs(d.speed),4.4,dt)
     const speedRatio=lensSpeed/(car?16.67:8.9)
     bank=damp(bank,-d.steer*Math.min(speedRatio*1.6,1)*(car?.019:.042),4.2,dt)

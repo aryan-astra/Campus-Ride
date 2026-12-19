@@ -3,7 +3,7 @@ import { randomSequence } from './data.ts'
 
 export const sundown={value:0}
 export const lightDirection={value:new T.Vector3(-56,84,-37).normalize()}
-export const wet={value:1}
+export const wet={value:0}
 const waterView={value:new T.Matrix4()}
 const hasWaterView={value:0}
 const worldMirror={value:null as T.Texture|null}
