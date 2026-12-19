@@ -12,20 +12,35 @@ Drag or use the arrow keys to look around. Pinch, use the mouse wheel, or press 
 
 The photographs, voices and other material belong to their respective rights holders. The source site offers public viewing. We found no open redistribution license. Keep a local cache for authorized private viewing only. Obtain the necessary rights before sharing a build that contains the media. Vite copies files under `public/` into `dist/` when building, even if those files are excluded from version control.
 
-The local viewer uses the public tour’s six 512 × 512 preview faces per panorama. Zooming shows the limits of that resolution. It does not reproduce the source player’s higher-resolution streaming tiles, separate photo albums, video clips or background music. Those remain available through the official site. The viewer links there if a panorama cannot load.
+The viewer starts with six 512 × 512 preview faces per panorama. With the optional HD cache, the visible faces sharpen as you look around. A missing or unreadable HD image leaves its preview in place. The official site also offers multiresolution streaming tiles, separate photo albums, video clips and background music. The viewer links there if a panorama cannot load.
 
 ## Restore a private cache
 
-The script needs Python 3.9 or later with its standard library. Run from the project root. Use the first command to check the local files offline. Run the second command with network access to restore missing or invalid media. A full restore transfers roughly 80 MiB plus the source indexes.
+For previews and narration, use Python 3.9 or later with its standard library. Run from the project root. The first command checks local files offline. The second uses network access to restore missing or invalid media. This takes roughly 80 MiB plus the source indexes.
 
 ```sh
 python3 tools/cache-tour.py --check
 python3 tools/cache-tour.py
 ```
 
-The script checks JPEG signatures and end markers and recognizes MP3 headers. These checks do not decode the media. The script skips valid files and verifies the order of the upstream index before writing. If the published index changes, compare it with [the scene catalog](../src/atlas.json) before updating the expected digest. A repeated run resumes an interrupted download.
+The basic check reads JPEG signatures and end markers and recognizes MP3 headers. It does not decode the media. The script skips valid files and verifies the order of the upstream index before writing. If the published index changes, compare it with [the scene catalog](../src/atlas.json) before updating the expected digest. Repeating a command resumes an interrupted download.
 
-The default destination is `public/tour/`. Run `npm run build` after restoration to update the packaged copy. For an existing local build, `python3 tools/cache-tour.py --dest dist/tour` writes beside the built HTML. Keep the `tour` folder next to that HTML. Browser policies may block local files. In that case, use the project's development server.
+The default destination is `public/tour/`. Run `npm run build` after restoration to update the packaged copy. For an existing local build, `python3 tools/cache-tour.py --dest dist/tour` writes previews and narration beside the built HTML. Keep the `tour` folder next to that HTML. Browser policies may block local files. In that case, use the project's development server.
+
+### Optional high-resolution faces
+
+For sharper views when zooming in, install [Pillow](https://pillow.readthedocs.io/) in your Python environment. Use `--hd` to restore previews, narration and the six single-image VR faces for each scene. Allow about 700 MiB extra for the private cache and the same again for a local build. The second command verifies both levels offline.
+
+```sh
+python3 tools/cache-tour.py --hd
+python3 tools/cache-tour.py --hd --check
+```
+
+The published index lists 2048 × 2048 `vr2gen` faces for 289 scenes. Scene 211 provides 1536 × 1536 `vr` faces. The script checks the dimensions and compares reduced copies against the corresponding previews before replacing files. It makes at most three concurrent requests and pauses all downloads on HTTP 429 or 503, honoring `Retry-After`.
+
+Vite records the available files under `public/tour/hd/NNN/` at startup. After a partial or full restore, restart the development server or rebuild with `npm run build`. Adding new HD files directly to `dist/` will not update this list. The viewer reads only local files, prioritizes the center of the view and cancels pending requests when you leave a scene.
+
+With Chromium and the project dependencies installed, `node tests/tour.mjs` exercises the viewer using generated images. It needs no private media.
 
 ## Optional photo textures in the 3D scene
 
@@ -37,7 +52,11 @@ python3 tools/facades/build.py
 python3 tools/java/generate.py --fetch
 ```
 
-The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving and the stone flower on the west approach in scene 199. See the [University Building reconstruction](university.md) for the lobby and adjoining spaces. The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
+The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving and the stone flower on the west approach in scene 199. See the [University Building reconstruction](university.md) for the lobby and adjoining spaces.
+
+At the library, the red flower tile comes from a crop of the downward face of scene 220, outside the capture rig. The information board comes from the back face of the same scene. The entrance paving uses a section of the right face of scene 253.
+
+The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
 
 The private texture outputs under `public/tour/` are excluded from Git. Vite embeds them in the built HTML, even if the adjacent viewer media are removed later. Rebuild from a clean checkout for the procedural version.
 
