@@ -230,7 +230,7 @@ export function tree(detail: number, seed: number, treeWell = false) {
   return m.geometry()
 }
 
-export function shrub(detail: number, pink: boolean) {
+export function shrub(detail: number, pink: boolean, variegated = false) {
   const m = new Model(), rand = randomSource(552)
   const petals = new THREE.Color(pink ? 0xff3a68 : 0xffae3b)
   if (detail) {
@@ -247,7 +247,12 @@ export function shrub(detail: number, pink: boolean) {
     const rise = radial(a, 0.29, size * (0.85 + rand() * 0.38))
     const normal = radial(a, 0.67, 0.53)
     m.spray(p, radial(a + PI / 2, size, rand() * 0.23 - 0.115), rise, normal, tiles.shrub, 0.88 + rand() * 0.4)
-    if (i % 3 === 0) {
+    if (variegated) {
+      // Young leaves spill over the low concrete rim at Java Green.
+      const tip = p.clone().addScaledVector(rise, 0.26)
+      const tint = new THREE.Color().setRGB(i % 2 ? 1.88 : 1.3, 1.34, 0.67)
+      m.spray(tip, radial(a + PI / 2, 0.52), radial(a, 0.31, 0.43), normal, tiles.shrub, 1.55, tint, 0.48)
+    } else if (i % 3 === 0) {
       const tip = p.clone().addScaledVector(rise, 0.284)
       m.spray(tip, radial(a + PI / 2, 0.25), radial(a, 0.13, 0.18), normal, tiles.flower, 1.25, petals, 0.8)
     }

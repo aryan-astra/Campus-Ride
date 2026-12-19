@@ -12,6 +12,7 @@ export type Plant = {
   rotation?: number
   vines?: boolean
   treeWell?: boolean
+  variegated?: boolean
 }
 
 type Batch = THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>
@@ -131,6 +132,9 @@ export function createVegetation(plants: Plant[]) {
     batch('Palms', vines ? counts.vine : counts.palm, palm(lod, vines), material, lod > 0)))
   const shrubs = [false, true].map(pink => [0, 1].map(lod =>
     batch('Flowering shrubs', counts.bush, shrub(lod, pink), material, lod > 0)))
+  const leafyCount = plants.filter(p => p.kind === 'bush' && p.variegated).length
+  const leafy = leafyCount ? [0, 1].map(lod =>
+    batch('Java Green planters', leafyCount, shrub(lod, false, true), material, lod > 0)) : undefined
   const hedges = [batch('Clipped hedges', counts.hedge, hedge(), hedgeMaterial(), true)]
   const grass = [batch('Grass tufts', counts.grass, tuft(), material, false)]
   const contact = batch('Plant contact shadows', plants.length,
@@ -149,7 +153,7 @@ export function createVegetation(plants: Plant[]) {
     const bounds = new THREE.Sphere(new THREE.Vector3(x, h * 0.54, z), radius)
     const variant = rand() < 0.5 ? 0 : 1
     const levels = kind === 'tree' ? (p.treeWell && inWells ? inWells : trees[variant]) : kind === 'palm' ? palms[p.vines ? 1 : 0]
-      : kind === 'bush' ? shrubs[variant] : kind === 'hedge' ? hedges : grass
+      : kind === 'bush' ? (p.variegated && leafy ? leafy : shrubs[variant]) : kind === 'hedge' ? hedges : grass
     const tint = new THREE.Color().setRGB(0.79 + rand() * 0.34, 0.89 + rand() * 0.18, 0.8 + rand() * 0.34)
     const spread = kind === 'tree' ? 0.66 : kind === 'palm' ? 0.31 : kind === 'bush' ? 1.8 : 0
     const shade = spread ? new THREE.Matrix4().makeScale(width * spread, 1, depth * spread).setPosition(x, 0.018, z) : undefined

@@ -23,6 +23,13 @@ test('the Java courtyard is open on foot but closed to vehicles and generated pr
   assert.ok(blockedForPlanting(53,-22,.24))
   assert.ok(blocked(53,-30,.24))
   assert.ok(!blocked(48,-33.5,.24))
+  // Low bar, cone, notice and tree planter at the MG Road opening.
+  for(const [x,z] of [[47.4,-13.03],[48.85,-12.79],[50.715,-16.6],[56.69,-14.29]]){
+    assert.ok(blocked(x,z,.08))
+  }
+  for(const x of [51.65,54.75]){
+    for(let z=-12;z>=-19;z-=.25)assert.ok(!blocked(x,z,.24))
+  }
 })
 
 function inLot(mode:Mode) {

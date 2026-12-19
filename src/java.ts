@@ -23,7 +23,7 @@ const shops: Record<string,[title:string, background:string, letters:string, det
   Yuris: ['YURIS FOODS','#853e2e','#fff1bd',''],
   'Sunny Days':['SUNNY DAYS','#ee6e2e','#ffffff',''],
   Google: ['GOOGLE','#162922','#fc5140','FOOD PARK'],
-  Java: ['JAVA','#193328','#ffffe7','FOOD COURT'],
+  Java: ['JAVA','#ebe9de','#303b31','FOOD COURT'],
   Foodking: ['Foodking','#f1e6cd','#b94138',''],
   Bins: ['NEVER MIX DRY AND WET WASTE','#225449','#ffffff','WET WASTE                 DRY WASTE'],
   AmulCase: ['Amul','#103f82','#ffffff','ICE CREAM'],
@@ -335,9 +335,19 @@ export function javaPlants():Plant[]{
   const rand=randomSequence(1982)
   const plants:Plant[]=shadeTrees.map(([x,z,height])=>({kind:'tree',treeWell:true,x,z,height,width:height*(z> -20?1.02:.79)}))
   for(const [x,z,w] of beds){
-    for(let i=0;i<16;i++)plants.push({kind:'bush',x:x+(i-7.5)*w/16,z:z+.5-rand(),height:1.3+rand()*.7,width:2})
+    for(let i=0;i<18;i++){
+      const u=x+(i-8.5)*w/18
+      plants.push({kind:'bush',variegated:true,x:u,z:z+1.21+rand()*.25,height:.93+rand()*.49,width:1.69})
+      plants.push({kind:'bush',variegated:true,x:u,z:z-.36-rand()*.51,height:1.69+rand()*.54,width:2.1})
+    }
     for(let i=-1;i<=1;i++)plants.push({kind:'palm',x:x+5.6*i,z:z+.22,height:6.1+rand()*2.1})
   }
+  // The tree on the round nose of the bed partly hides the Yuris fascia
+  // in both the road panorama (248r) and the Java album (2).
+  plants.push({kind:'tree',treeWell:true,x:56.69,z:-14.29,height:8.52,width:7.48,rotation:1.18},
+    {kind:'tree',treeWell:true,x:48.12,z:-14.86,height:8.7,width:9.2,rotation:3.03},
+    {kind:'palm',x:61.19,z:-14.19,height:5.1,width:5.72},
+    {kind:'palm',x:58.17,z:-14.92,height:3.09,width:4.74})
   // A narrow belt of foliage closes the view through the gap beside
   // Sunny Days. The side passage stays clear of shrubs and tree wells.
   for(const [x,z] of [[31.65,-18.15],[32.01,-20.66],[31.85,-22.223],[32.02,-24.09],[31.8,-30.08],[31.8,-32.93]]){
@@ -780,15 +790,33 @@ export function createJava(){
     box('#504533',x,.445,z,w-.26,.091,d-.24)
     for(const s of [-1,1])box('#d6b538',x+s*(w/2-.545),.228,z+d/2,.099,.44,.03)
   }
+  // White masonry curves around the base of the tree beside the right post.
+  for(let j=0;j<=16;j++){
+    const a=j*Math.PI/16
+    box(j===4||j===9||j===14?'#d2b14d':'#e0decd',57.18-1.426*Math.sin(a),.207,-15.055+1.636*Math.cos(a),.145,.412,.331,-half-a)
+    box('#e8e5d9',57.18-1.426*Math.sin(a),.421,-15.055+1.636*Math.cos(a),.168,.042,.333,-half-a)
+  }
+  p.add(new T.CylinderGeometry(1,1,1,32),'#54463a',57.18,.346,-15.055,1.403,.062,1.588)
   // MG Road guard post, low barrier, notice board and entrance pillars.
   for(const [x,z] of [[56.4,-15.6],[49.9,-16.6]]){
-    box('#914d32',x,1.12,z,.49,2.24,.49);box('#d2b591',x,2.23,z,.54,.131,.54)
-    for(let j=0;j<14;j++)box('#ad7854',x,.112+j*.147,z,.503,.018,.503)
+    box('#914d32',x,.98,z,.49,1.96,.49);box('#c7ac83',x,1.99,z,.549,.123,.54)
+    for(let j=0;j<13;j++)box('#916348',x,.112+j*.147,z,.503,.014,.503)
   }
   for(const s of [-1,1]){
     box('#b89228',49.75+s*.43,1.91,-15.3,1.09,.075,1.62,0,-s*.551)
     for(const side of [-1,1])box(lime,49.75+s*.614,.865,-15.3+side*.634,.047,1.73,.047)
   }
+  // Open lattice below the two sloping yellow sheets.
+  for(const k of [-1,1]){
+    const z=-15.3+k*.776
+    box(lime,49.75,1.692,z,1.837,.044,.043)
+    box(lime,49.75,1.982,z,.048,.578,.046)
+    for(let j=-5;j<=5;j++){
+      const h=.53-.094*Math.abs(j)
+      box('#e7b714',49.75+.157*j,1.695+h/2,z,.011,h,.012)
+    }
+  }
+  for(let i=-3;i<=3;i++)box(lime,49.75+i*.154,.321,-14.663,.019,.537,.02)
   box('#e8ac27',49.75,1.19,-15.3,1.28,.087,1.3)
   box('#2776b0',49.75,.825,-15.31,.991,.475,.921)
   box('#ae8c47',49.75,.56,-15.31,1.13,.063,1.045)
@@ -803,14 +831,19 @@ export function createJava(){
   box('#7c715f',50.715,.842,-16.64,.055,1.694,.068)
   box(cream,50.715,1.385,-16.58,1.022,1.293,.065)
   panel('Notice',50.715,1.41,-16.54,.934,1.166)
-  for(const x of [46.3,47.76,49.22])box('#bfbab0',x,.53,-13.03,.046,.962,.046)
-  box('#ded9ca',47.76,.978,-13.03,3.03,.057,.055)
+  for(const x of [43.82,45.62,47.42,49.22])box('#bfbab0',x,.409,-13.03,.035,.815,.035)
+  box('#ded9ca',46.52,.818,-13.03,5.473,.041,.041)
+  box('#544938',45.62,1.15,-13.03,.036,.843,.033)
+  const disc=new T.CylinderGeometry(.306,.306,.032,20)
+  p.add(disc,'#544975',45.62,1.566,-13.03,1,1,1,0,0,half)
+  for(let j=-1;j<=1;j++)box(cream,45.62,1.566+j*.067,-13.01,j===0?.379:.304,.021,.018)
   p.cyl('#d65b31',48.85,.356,-12.79,.187,.674,.17,12)
   p.cyl('#f6e8ce',48.85,.416,-12.79,.109,.106,.8,12)
   box('#88372b',48.85,.012,-12.79,.416,.084,.416)
-  box('#8d7c61',57.83,2.37,-13.93,.089,4.78,.089)
-  box(cream,57.83,3.71,-13.82,3.35,1.347,.102)
-  panel('Java',57.83,3.713,-13.76,3.281,1.285)
+  const sideYaw=-1.14
+  box('#766345',57.093,2.014,-15.31,.062,4.028,.062)
+  box('#b5af98',57.093,3.56,-15.31,2.396,.812,.073,sideYaw)
+  panel('Java',57.055,3.56,-15.292,2.339,.766,sideYaw)
   // Utility lines are fixed to the metal fascia and wall brackets.
   // Each follows a shallow sag with a little slack over the lane.
   function wire(start:number[],end:number[],sag:number){
