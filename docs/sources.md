@@ -14,7 +14,7 @@ The supplied YouTube IDs were ugeeLAtrO1Q, epDmv9K4MQY, loO74CXsF6E, 4c7Ob4pDYMQ
 - [Oori](oori.md)
 - [N Block](nelson.md)
 
-The [STRADA driving demo](https://strada-passo-sera.lexn8.chatgpt.site/) provided a visual and technical reference for scalable rendering, directional lighting, glass and surface detail. Its code, models, sounds and images are not included. Campus Ride uses custom shaders, procedural scenery, a modeled bicycle and a [licensed glTF car](../src/vehicle/CREDITS.md).
+The [STRADA driving demo](https://strada-passo-sera.lexn8.chatgpt.site/) provided a visual and technical reference for scalable rendering, directional lighting, glass and surface detail. During a browser test I accelerated from a standstill to 8 mph, steered and switched cameras. The close rear view informed the speed-dependent chase distance and camera controls in Campus Ride. The demo’s code, models, sounds and images are not included. Campus Ride uses custom shaders, procedural scenery, a modeled bicycle and a [licensed glTF car](../src/vehicle/CREDITS.md).
 
 See the [Java reference notes](java.md) for the stall names and lane arrangement. The photo materials used in private builds are derived from SRMIST tour images. The [cache guide](tour.md) explains their provenance and restoration.
 

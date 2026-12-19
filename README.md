@@ -7,7 +7,7 @@ Ride through a modeled version of SRMIST Kattankulathur in a browser. Start at A
 1. Press **I** for **Entrances** and select **Central Library**. The map plots a suggested route. It never moves your character.
 2. Follow the gold line east under the arch. Slow down at Chola Statue, follow the route north, then brake at the library. A mint line indicates an approach on foot.
 3. Press **E** when stopped. Walk up the stairs and through the doorway. You can also press **E** at the door prompt.
-4. To leave, turn back and pass between the metal gates. Follow the exit indicator and press **E** at the way out. Follow the parked vehicle marker to board again.
+4. Walk through the gates to explore the reading room or continue through the atrium to University Building. Follow the exit indicator and press **E** at the way out. The parked vehicle marker leads you back to your ride.
 
 | Action | Keyboard or pointer |
 | --- | --- |
@@ -27,7 +27,7 @@ Ride through a modeled version of SRMIST Kattankulathur in a browser. Start at A
 | Open the separate 360° viewer | P |
 | Pause and graphics | Esc |
 
-On phones, hold the arrow buttons for movement, drag the view to look and tap **Walk** when stopped. Tap the door prompt to go inside. Tap **Board** beside the parked vehicle. The speed display includes the distance you have ridden. The wayfinding distance is an estimate along a grid route. The indoor arrow points directly to the exit, so follow the corridors around walls. Obstacles may require small detours.
+On phones, hold the arrow buttons for movement, drag the view to look and tap **Walk** when stopped. Tap the door prompt to go inside. Tap **Board** beside the parked vehicle. The speed display includes the distance you have ridden. The wayfinding distance is an estimate along a grid route. The indoor arrow guides you toward an exit. In some rooms it points straight to the door, so follow the corridors around walls. Obstacles may require small detours.
 
 ## Where you can go
 
@@ -48,7 +48,7 @@ The outdoor world covers an approximately 1.90 × 1.175 km map extract. It has 1
 | Vendhar Square | Shops, two stairways and upstairs dining |
 | Nalan Block | Twin ramps, hostel dining hall and washbasins |
 
-Java stays in the outdoor world. The other eleven doorways load interiors as you cross the threshold. In Tech Park you can cross the lobby between the two wings and leave by either door. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
+Java stays in the outdoor world. The other eleven doorways load interiors as you cross the threshold. In Tech Park you can cross the lobby between the two wings and leave by either door. University Building and Central Library share a walkable atrium and two exits. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
 
 ## Rendering
 
@@ -80,6 +80,7 @@ For the Chromium tests install or point `CHROME_BIN` at a Chromium executable. T
 python3 tools/cache-tour.py --check
 npm run smoke
 node tests/campus-routes.mjs
+node tests/academic.mjs
 node tests/entrances.mjs
 node tests/indoor-light.mjs
 node tests/fallbacks.mjs
@@ -91,7 +92,7 @@ The entrance test inserts isolated starting positions into a development respons
 
 ## Reference and license notes
 
-[Map data](docs/map.md) · [Footage review](docs/review.md) · [University Building](docs/university.md) · [West campus measurements](docs/ub-geometry.md) · [Tech Park heights](docs/tech-geometry.md) · [Vendhar Square](docs/vendhar.md) · [Nalan Block](docs/nalan.md) · [Auditorium](docs/auditorium.md) · [Java](docs/java.md) · [Video observations and material sources](docs/sources.md) · [Photo viewer and cache](docs/tour.md)
+[Map data](docs/map.md) · [Footage review](docs/review.md) · [University Building](docs/university.md) · [West campus measurements](docs/ub-geometry.md) · [Tech Park heights](docs/tech-geometry.md) · [Vendhar Square](docs/vendhar.md) · [Nalan Block](docs/nalan.md) · [Oori](docs/oori.md) · [Auditorium](docs/auditorium.md) · [Java](docs/java.md) · [Video observations and material sources](docs/sources.md) · [Photo viewer and cache](docs/tour.md)
 
 The [sports car](src/vehicle/CREDITS.md) is adapted from Car Concept by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The linked credits describe the changes.
 

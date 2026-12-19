@@ -21,10 +21,9 @@ import { createNelson } from './nelson.ts'
 import { createLandscape } from './landscape.ts'
 import { doors, advance, elevation, type Pose } from './foot.ts'
 import { createTechLobby } from './techLobby.ts'
-import { createUniversity } from './university.ts'
 import { createVendhar } from './vendhar.ts'
 import { createNalan } from './nalan.ts'
-import { createLibrary } from './library.ts'
+import { createAcademic } from './academic.ts'
 import { campus } from './data.ts'
 import { blocked, clamp, damp, type Driver } from './motion.ts'
 import { environment, lightDirection, shadeGround, sundown, realShadows, horizon, wet, roadMirror } from './daylight.ts'
@@ -74,7 +73,10 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     arrive?:(index:number)=>{spawn:number[],yaw:number},
     guide?:(x:number,z:number,yaw:number)=>{distance:number,angle:number,door:number},
     zone?:(x:number,z:number)=>string}
-  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createTechLobby,createTechLobby,createOori,createFirstYear,createNelson,createUniversity,createAuditorium,createVendhar,createNalan]
+  const buildRoom:(()=>Interior)[]=[
+    createAdhiyaman,createAcademic,createTechLobby,createTechLobby,createOori,
+    createFirstYear,createNelson,createAcademic,createAuditorium,createVendhar,createNalan
+  ]
   const getRoom=interiorCache(buildRoom,matchMedia('(pointer: coarse)').matches?1:2)
   const renderLit=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
@@ -149,8 +151,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   function setRoom(index:number){
     reset();room=undefined
     if(index>=0){
-      // Both Tech Park doorways open onto one connected floor.
-      room=getRoom(index===3?2:index)
+      // Multiple exterior doors can share one traversable indoor plan.
+      room=getRoom(index===3?2:index===7?1:index)
       if(software)room.scene.traverse(obj=>{
         if(obj instanceof T.Mesh&&obj.material.map)obj.material.map.anisotropy=1
       })
