@@ -28,6 +28,11 @@ campus.buildings.find(b=>b.id===188582618)!.points[7]=[163.92,-166.5]
 // alley between the long east wall and the mapped Kalpana Chawla block.
 campus.buildings.push({id:-279,name:'Malligai Hostel',kind:'hostel',levels:8,
   points:[[104,268],[104,332],[114.1,332],[114.1,312],[117.6,312],[117.6,268]]})
+// The west wing of Vendhar Square appears opposite the mapped food gallery
+// in Main Campus 09:28. Fit its estimated outline to the edge of the garden,
+// leaving the crosswalks to Tech Park and the main avenue open at both ends.
+campus.buildings.push({id:-1447,name:'Museum',kind:'museum',levels:2,height:9,
+  points:[[154.6,-139],[155.62,-21],[147.02,-21],[146,-139]]})
 // Short estimated link from the road to the otherwise isolated parking polygon.
 campus.roads.push({id:-67,kind:'service',width:7.2,points:[[-67,-161],[-67,-139]]})
 export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574981,188574979,188574980,188574978])
