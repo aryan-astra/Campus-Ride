@@ -20,8 +20,8 @@ export function createNelson() {
   const fill = new T.DirectionalLight(0xfff8e8, .88)
   fill.position.set(-3,6,-4)
   scene.add(fill,new T.HemisphereLight(0xfffdf8,0xeee4d7,1.96))
-  for (const [x,y,z,s] of [[0,4,10,29],[-1,2.25,1,11],[5.7,2.374,-10,7],[0,2.8,-7,8],[0,2.8,-14,7],
-    [-5,3,-10,16],[-1,2.45,-18,4],[-.3,2.42,-21,5],[-.55,1.55,-23.65,6]]) {
+  for (const [x,y,z,s] of [[0,4,10,29],[-1,2.25,1,11],[5.7,2.268,-10,5.2],[0,2.8,-7,8],[0,2.8,-14,7],
+    [-5,2.3,-10,11],[-1,2.45,-18,4],[-.3,2.42,-21,5],[-.55,1.55,-23.65,6]]) {
     const light = new T.PointLight(z===-23.65 ? 0xd2edff : 0xfff8ee,s,8,2)
     light.position.set(x,y,z)
     scene.add(light)
@@ -452,7 +452,7 @@ export function createNelson() {
   box(steel,-.815,1.688,-18.462,.045,.979,.787)
   panel(mirror,-.787,1.688,-18.462,.744,.939,half)
   obstacle(-.523,-18.462,.59,.841)
-  outlets(-.794,1.146,-17.792,1)
+  outlets(-.794,1.192,-18.139,1)
 
   // Frosted sliding sash, barred grille, full-width storage under granite.
   box(plaster,0,1.5,-24.073,5.26,3,.146)
