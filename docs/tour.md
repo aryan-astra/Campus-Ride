@@ -1,0 +1,36 @@
+# Campus photo tour
+
+The viewer uses the [official SRMIST virtual tour](https://webstor.srmist.edu.in/web_assets/srmist-virtual-tour-vo/index.htm) for Kattankulathur. The source player identifies its export as 31 January 2022. Some buildings, signs and roads may have changed.
+
+## Controls
+
+Choose **All scenes** and search by name or three-digit number. Search for `audio` to find narrated scenes. The photo cards along the bottom follow the original tour links. Scroll or swipe the row to reveal more destinations. The return arrow goes back one scene. **Back to ride** closes the tour.
+
+Drag or use the arrow keys to look around. Pinch, use the mouse wheel, or press + and − to zoom. The compass button and Home key restore the initial direction. **Listen** plays a scene’s narration when available.
+
+## Media and permissions
+
+The photographs, voices and other material belong to their respective rights holders. The source site offers public viewing. We found no open redistribution license. Keep a local cache for authorized private viewing only. Obtain the necessary rights before sharing a build that contains the media. Vite copies files under `public/` into `dist/` when building, even if those files are excluded from version control.
+
+The local viewer uses the public tour’s six 512 × 512 preview faces per panorama. Zooming shows the limits of that resolution. It does not reproduce the source player’s higher-resolution streaming tiles, separate photo albums, video clips or background music. Those remain available through the official site. The viewer links there if a panorama cannot load.
+
+## Restore a private cache
+
+The script needs Python 3.9 or later with its standard library. Run from the project root. Use the first command to check the local files offline. Run the second command with network access to restore missing or invalid media. A full restore transfers roughly 80 MiB plus the source indexes.
+
+```sh
+python3 tools/cache-tour.py --check
+python3 tools/cache-tour.py
+```
+
+The script checks JPEG signatures and end markers and recognizes MP3 headers. These checks do not decode the media. The script skips valid files and verifies the order of the upstream index before writing. If the published index changes, compare it with [the scene catalog](../src/atlas.json) before updating the expected digest. A repeated run resumes an interrupted download.
+
+The default destination is `public/tour/`. Run `npm run build` after restoration to update the packaged copy. For an existing local build, `python3 tools/cache-tour.py --dest dist/tour` writes beside the built HTML. Keep the `tour` folder next to that HTML. Browser policies may block local files. In that case, use the project's development server.
+
+## Source mapping
+
+- The catalog preserves the order of 290 panorama labels in the source locale file. The scene number is the one-based position in the array. Generic filenames have descriptive names based on the photographs, signs and adjacent scenes. These names are editorial and may differ from current campus signage.
+- Each panorama has six files under `tour/cubes/NNN/`. The horizontal faces are `f.jpg`, `r.jpg`, `b.jpg` and `l.jpg` in clockwise order. The top and bottom faces are `u.jpg` and `d.jpg`. Initial yaw is relative to the front face. It is not a compass heading.
+- There are 640 distinct directed connections. Repeated hotspots to the same destination share one card. The 54 scenes without outgoing links remain accessible from the directory. Some source scenes show different views of the same room.
+- The 32 narration IDs come from the tour playlists, including the source’s mobile playlists. Files live under `tour/MediaAudio/NNN.mp3`. Background tracks 008 and 034 have no scene mapping and the restore script skips them.
+- The source exposes no GPS position for individual panoramas. The ride’s nearby photo suggestions use approximate landmark associations. The tour photographs depict fixed viewpoints. Moving between them does not move the rider.
