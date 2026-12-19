@@ -19,6 +19,7 @@ import { createNelson } from './nelson.ts'
 import { createLandscape } from './landscape.ts'
 import { doors, advance, elevation, type Pose } from './foot.ts'
 import { createComputing } from './computing.ts'
+import { createUniversity } from './university.ts'
 import { createLibrary } from './library.ts'
 import { createTheatre } from './theatre.ts'
 import { campus } from './data.ts'
@@ -67,7 +68,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
   type Interior={scene:T.Scene,spawn:number[],yaw:number,exit?:number[],
     canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
-  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson]
+  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson,createUniversity]
   const rooms:Interior[]=[]
   const renderLit=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
@@ -225,7 +226,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       dist=boom
       const back=dist*Math.cos(pitch)
       const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.037:.096)+opening*.018,overhead?57:(car?68:65)+lensSpeed*.4+narrow*27)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.037:.096)+opening*.018,overhead?57:(car?68:65)+(car?3:1.25)*opening+lensSpeed*.4+narrow*27)
       if(!overhead)camera.rotateZ(bank)
     }
     const view=walker??d
