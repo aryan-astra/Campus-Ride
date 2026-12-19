@@ -37,18 +37,19 @@ The outdoor world covers an approximately 1.90 × 1.175 km map extract. It has 1
 | Java Food Court | Open lanes around the stalls, Foodking dining hall and four walk-through doors |
 | University Building | West reception, trophy display, admissions, library atrium and canteen |
 | Central Library | Entry gates, foyer, reading area, desks and stacks |
-| Tech Park left doors | Computing laboratory |
-| Tech Park right doors | Tiered lecture hall, aisles and stage |
+| Tech Park left doors | Shared lobby and left wing with a computing lab |
+| Tech Park right doors | Same lobby and right wing with a tiered lecture hall |
+| T. P. Ganesan Auditorium | Rear landing, three seating banks, sloped aisles and stage |
 | Adhiyaman | Room 820, desks, wardrobes and attached bathroom |
 | Oori | Lobby, corridor, four-bed room and common washroom |
 | Malligai F | Lobby, gallery, twin room and washroom |
 | N Block | Lobby, lift hall, two room types, wash area and dining bay |
 
-Java stays in the outdoor world. The other eight doorways load separate interior scenes as you cross the threshold. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
+Java stays in the outdoor world. The other nine doorways load interiors as you cross the threshold. In Tech Park you can cross the lobby between the two wings and leave by either door. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
 
 ## Rendering
 
-Indoor rendering and the High and Ultra outdoor settings use screen-space ambient occlusion for corners and contact shadows. On devices with floating-point color buffers, soft highlight compression preserves some detail around strip lights and windows. The lighting controls outdoors switch between daylight and golden hour. Wet roads are optional. A world-space shade atlas carries contact and directional occlusion. High and Ultra add periodically refreshed planar reflections. Low and Medium use a panoramic reflection approximation. Private builds can map rectified architectural details from the official tour onto the gate, landmark exteriors and shops, with a second probe from the library avenue for vehicle reflections. Procedural materials remain available for builds without this cache. Three.js instance batches, visibility grids, geometry detail ranges, on-demand interior construction and frame-time feedback help control GPU usage. Adaptive mode starts lower on software renderers and touch devices. Individual GPU, driver, power settings, resolution and thermals affect frame rate.
+Indoor rendering and the High and Ultra outdoor settings use screen-space ambient occlusion for corners and contact shadows. On devices with floating-point color buffers, soft highlight compression preserves some detail around strip lights and windows. The lighting controls outdoors switch between daylight and golden hour. Wet roads are optional. A world-space shade atlas carries contact and directional occlusion. High and Ultra add periodically refreshed planar reflections. Low and Medium use a panoramic reflection approximation. Private builds can map rectified architectural details from the official tour onto the gate, landmark exteriors and shops, with a second probe from the library avenue for vehicle reflections. Procedural materials remain available for builds without this cache. Three.js instance batches, visibility grids, geometry detail ranges, on-demand interior construction, a one-room cache on coarse-pointer devices, a two-room cache elsewhere and frame-time feedback help control GPU usage. Adaptive mode starts lower on software renderers and touch devices. Individual GPU, driver, power settings, resolution and thermals affect frame rate.
 
 ## Driving and walking
 
@@ -75,16 +76,19 @@ For the Chromium tests install or point `CHROME_BIN` at a Chromium executable. T
 ```sh
 python3 tools/cache-tour.py --check
 npm run smoke
+node tests/campus-routes.mjs
 node tests/entrances.mjs
 node tests/indoor-light.mjs
 node tests/fallbacks.mjs
 ```
 
+The campus route test uses the actual scene and simulates driver inputs and walking from Arch Gate. It checks collisions, each dismount, every supported entry, both Tech Park wings and a return from the auditorium stage. Run `node tools/draw-costs.mjs --quality=2` for the geometry and draw-call estimates at the 24 map destinations. The estimates exclude timing and cannot establish frame rates.
+
 The entrance test inserts isolated starting positions into a development response inside Playwright. The production bundle has no shortcut or spawn parameters. Screenshots go into the ignored `artifacts` directory.
 
 ## Reference and license notes
 
-[Map data](docs/map.md) · [Video observations and material sources](docs/sources.md) · [Photo viewer and cache](docs/tour.md)
+[Map data](docs/map.md) · [Footage review](docs/review.md) · [University Building](docs/university.md) · [Auditorium](docs/auditorium.md) · [Java](docs/java.md) · [Video observations and material sources](docs/sources.md) · [Photo viewer and cache](docs/tour.md)
 
 The [sports car](src/vehicle/CREDITS.md) is adapted from Car Concept by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The linked credits describe the changes.
 
