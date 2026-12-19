@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Parts, paint } from './geometry.ts'
+import { sundown } from './daylight.ts'
 import { solid } from './motion.ts'
 
 const ivory='#f8f0dc', rose='#efcec0', ochre='#ac7963', peach='#e4b8a5', shade='#966555', brass='#cfa040'
@@ -147,6 +148,35 @@ export function createGate(){
   for(const [y,h,d,c] of [[11.85,.15,2.98,peach],[12.21,.15,3.08,ivory],[12.36,.13,2.99,ochre],[13.85,.1,2.79,ochre],[14.02,.206,3.19,rose],[14.185,.122,3.35,ivory]] as const)p.box(c,0,y,0,22,h,d)
   balustrade(p,0,14.24,0,22)
   const seal=crest(),text=nameplate()
+  const bronze=paint(384,768,c=>{
+    const rand=(()=>{let i=3679;return ()=>((i=Math.imul(1103515245,i)+12345>>>0)/4294967296)})()
+    const tone=c.createLinearGradient(4,0,384,700)
+    tone.addColorStop(0,'#5f452f');tone.addColorStop(.39,'#a17c4d');tone.addColorStop(.9,'#73502b')
+    c.fillStyle=tone;c.fillRect(0,0,384,768)
+    for(let j=0;j<9000;j++){
+      c.fillStyle=j%2?'#ffecc21a':'#30210126'
+      c.fillRect(rand()*384,rand()*768,rand()*6,1)
+    }
+    c.strokeStyle='#d1b983'
+    c.lineWidth=3;c.strokeRect(9,10,366,748);c.lineWidth=1;c.strokeRect(17,18,350,732)
+    c.textAlign='center';c.fillStyle='#eed8a2';c.font='bold 29px serif'
+    c.fillText('SRM UNIVERSITY',192,83,318)
+    c.font='20px serif';c.fillText('KATTANKULATHUR',192,123,308)
+    for(let k=0;k<3;k++){
+      const y=159+k*178
+      c.fillRect(134,y,116,3)
+      for(let j=0;j<8;j++){
+        const len=j===7?128:228+rand()*57
+        for(let x=192-len*.5;x<192+len*.5;x+=6){
+          c.fillStyle=rand()<.1?'#886636':'#dac18b';c.fillRect(x,y+20+j*16,4,4+rand()*4)
+        }
+      }
+    }
+    for(const x of [29,355])for(const y of [29,739]){
+      c.fillStyle='#49311d';c.beginPath();c.arc(x,y,6,0,2*pi);c.fill()
+      c.fillStyle='#d2a574';c.beginPath();c.arc(x-1,y-2,5,0,2*pi);c.fill()
+    }
+  })
   for(const dir of [-1,1]){
     for(let j=0;j<39;j++)p.box(rose,-10.57+j*.556,12.031,dir*1.409,.252,.266,.23)
     for(let j=0;j<11;j++){
@@ -161,6 +191,7 @@ export function createGate(){
     p.panel(text,0,13.084,dir*1.281,17.2,1.244,dir<0?pi:0,true)
     p.box('#5c4036',0,3.54,dir*1.286,2.35,4.56,.088)
     p.box('#b49055',0,3.54,dir*1.337,2.14,4.36,.026)
+    p.panel(bronze,0,3.54,dir*1.358,2.115,4.34,dir<0?pi:0)
     p.ball(ivory,0,8.888,dir*1.286,1.8,1.8,.21)
     p.panel(seal,0,8.888,dir*1.513,3.42,3.42,dir<0?pi:0,true)
     balustrade(p,dir*17.08,.19,10.06,20.26,true)
@@ -193,6 +224,44 @@ export function createGate(){
   const flag=new T.Mesh(flagGeo,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSide}))
   flag.position.set(.012,19.32,0);p.root.add(flag)
   const root=p.finish()
+  // Local masonry grain, splash marks and darkening under the projecting trim.
+  const limestone=new T.MeshLambertMaterial()
+  const patina=paint(512,512,c=>{
+    let seed=119875
+    const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    c.fillStyle='#dddddd';c.fillRect(0,0,512,512)
+    for(let j=0;j<26000;j++){
+      c.fillStyle=j%2?'#ffffff4a':'#43382932'
+      c.fillRect(r()*512,r()*512,.5+r()*2,.6+r()*1.8)
+    }
+    for(let j=0;j<330;j++){
+      c.fillStyle='#514f4b10'
+      c.fillRect(r()*512,r()*512,r()*7,r()*105)
+    }
+  })
+  patina.wrapS=patina.wrapT=T.RepeatWrapping
+  limestone.onBeforeCompile=shader=>{
+    shader.uniforms.uPatina={value:patina};shader.uniforms.uDusk=sundown
+    shader.vertexShader='varying vec3 vGate;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      vGate=(instanceMatrix*vec4(transformed,1.)).xyz;
+      #include <project_vertex>
+    `)
+    shader.fragmentShader='varying vec3 vGate; uniform sampler2D uPatina; uniform float uDusk;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 q=vec2(vGate.x+.51*vGate.z,vGate.y+.17*vGate.z);
+      float grain=texture2D(uPatina,q*vec2(.39,.23)).g;
+      float wear=texture2D(uPatina,q*.092).g;
+      float footing=1.-smoothstep(.05,2.65,vGate.y);
+      float trim=1.-smoothstep(0.,.6,abs(vGate.y-6.04));
+      float shade=1.-smoothstep(.0,.9,abs(vGate.y-11.57));
+      float contact=1.-smoothstep(.01,.7,abs(abs(vGate.x)-2.32));
+      float inner=1.-smoothstep(.75,1.35,abs(vGate.z));
+      outgoingLight*=clamp(.13+grain*.58+wear*.39,.58,1.14);
+      outgoingLight*=1.-.36*footing-.16*trim-.11*shade-.12*contact-.31*inner;
+      outgoingLight+=max(0.,grain-.81)*vec3(.27,.19,.072)*uDusk;
+      #include <opaque_fragment>
+    `)
+  }
+  for(const mesh of root.children)if(mesh instanceof T.InstancedMesh)mesh.material=limestone
   root.position.set(-290.3,0,-5.45);root.rotation.y=-pi/2
   function wave(time:number){
     const v=flagGeo.attributes.position
