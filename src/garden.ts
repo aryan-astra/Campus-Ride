@@ -80,7 +80,7 @@ function lawn(p: Parts, rand: () => number) {
     let light=(1+patch*.11+.048*mow+.07*Math.sin(z*.81-x*.66))*
       T.MathUtils.clamp(.5+border*.22,.38,1)
     // Filtered shade under the line of trees beside the Vendhar walk.
-    const distance=((x-150)*.22)**2+((z+24-Math.round((z+24)/9.4)*9.4)*.18)**2
+    const distance=((x-141)*.22)**2+((z+24-Math.round((z+24)/9.4)*9.4)*.18)**2
     light*=1-.64*Math.max(0,1-distance)
     for(const [cx,cz,rx,rz,opacity] of shade){
       const d=((x-cx)/rx)**2+((z-cz)/rz)**2
@@ -178,8 +178,12 @@ export function garden(p: Parts,rand: () => number) {
       bush('yellow',x-.04,.32,z+1,.57,.43,.53)
     }
   }
-  for(let z=-141;z< -19;z+=1.16){
-    bush('green',153.38,.39,z,.7,.44+jitter()*.38,.86)
+  // Follow the outer edge of the museum walk. The break keeps the
+  // balustrade and the three doors under the portico clear.
+  for(let z=-138;z< -21;z+=1.16){
+    if(Math.abs(z+80)<9.2)continue
+    const x=146+(z+139)*1.02/118
+    bush('green',x-3.91,.39,z,.57,.44+jitter()*.38,.86)
   }
 
   // The low turquoise and white planter across the apron (006/f, 006/r).
