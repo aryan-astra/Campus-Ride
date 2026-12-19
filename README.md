@@ -88,7 +88,7 @@ node tests/indoor-light.mjs
 node tests/fallbacks.mjs
 ```
 
-The campus route test uses the actual scene and simulates driver inputs and walking from Arch Gate. It checks collisions, each dismount, every supported entry, both Tech Park wings and a return from the auditorium stage. Run `node tools/draw-costs.mjs --quality=2` for the geometry and draw-call estimates at the 26 map destinations. The estimates exclude timing and cannot establish frame rates.
+The campus route test uses the actual scene and simulates driver inputs and walking from Arch Gate. It checks collisions, each dismount, every supported entry, both Tech Park wings and a return from the auditorium stage. Run `node tools/draw-costs.mjs --quality=2` for the geometry and draw-call estimates at the 26 map destinations. The [rendering notes](docs/rendering.md) include results for both vehicles at all four detail levels and explain the timing limits.
 
 The entrance test inserts isolated starting positions into a development response inside Playwright. Use INPUT_ONLY=1 to exercise the controller and the doorway and photo interactions with the renderer stubbed out. The production bundle has no shortcut or spawn parameters. Screenshots go into the ignored `artifacts` directory.
 
