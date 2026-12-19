@@ -13,12 +13,12 @@ function cobbles(){
     // Staggered fans, each ring made of individually cut trapezoids.
     for(let j=-2;j<8;j++)for(let i=-1;i<4;i++){
       const x=i*512+j%2*256,y=j*170.666667
-      const tone=128+rand()*46
+      const tone=139+rand()*22
       for(let k=10;k>0;k--){
         const r=k*25.6,steps=Math.round(k*Math.PI),phase=rand()-.5
         for(let l=-1;l<=steps;l++){
           const a=(l+phase)*Math.PI/steps,b=a+Math.PI/steps
-          const v=tone+(k===10?-38:0)+rand()*31-16
+          const v=tone+(k===10?-45:0)+rand()*31-16
           c.beginPath()
           c.arc(x,y,r,a,b)
           c.arc(x,y,r-25.6,b,a,true)
@@ -31,7 +31,7 @@ function cobbles(){
     }
     const pix=c.getImageData(0,0,1024,1024)
     for(let i=0;i<pix.data.length;i+=4){
-      const f=rand()*40-20
+      const f=rand()*50-25
       for(let j=0;j<3;j++)pix.data[i+j]+=f
     }
     c.putImageData(pix,0,0)

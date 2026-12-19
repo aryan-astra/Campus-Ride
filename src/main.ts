@@ -54,20 +54,27 @@ async function run(){
   function meter(dt:number){
     if(ignore>0){ignore--;return}
     elapsed+=dt;frames++
-    if(elapsed<1.7)return
+    if(elapsed<1.15)return
     fps=Math.round(frames/elapsed);elapsed=0;frames=0
     if(quality!==-1)return
-    slow=fps<33?slow+1:0;fast=fps>53?fast+1:0
-    if(slow>=2){
-      if(adaptive>0)adaptive--
-      else if(resolution>.72)resolution-=.12
+    slow=fps<42?slow+1:0;fast=fps>56?fast+1:0
+    if(slow>=2||fps<24){
+      if(resolution>.88&&fps>28)resolution=.86
+      else if(adaptive>0){adaptive--;resolution=1}
+      else if(resolution>.7)resolution=Math.max(.67,resolution-.13)
       else return
-    }else if(fast>=4){
+    }else if(fast>=6){
       if(resolution<.99)resolution=Math.min(1,resolution+.12)
       else if(adaptive<2)adaptive++
       else return
     }else return
     slow=fast=0;resize()
+  }
+  function daylight(golden:boolean){
+    world.light(golden)
+    byId('daylight').setAttribute('aria-pressed',String(!golden))
+    byId('golden').setAttribute('aria-pressed',String(golden))
+    dirty=true
   }
   function showQuality(){
     const label=quality===-1?'Adaptive · '+names[level()]:names[level()]
@@ -175,6 +182,8 @@ async function run(){
     dirty=true
   }
   function click(id:string,fn:()=>void){byId(id).onclick=()=>{fn();byId(id).blur()}}
+  click('daylight',()=>daylight(false));click('golden',()=>daylight(true))
+  daylight(true)
   click('bike',()=>choose('bike'));click('car',()=>choose('car'))
   click('camera',()=>{hud.toast(world.cycle());dirty=true})
   click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})

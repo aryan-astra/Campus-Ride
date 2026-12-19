@@ -223,3 +223,8 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 }
 #walk #leave{width:auto;white-space:nowrap}
 #levels [aria-pressed=true]{background:var(--gold);color:#131c25}
+#sunlight{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sunlight button{padding:9px 0;background:#ffffff0f;font-size:13px;border:1px solid transparent}
+#sunlight button[aria-pressed=true]{color:var(--gold);border-color:#ffca3688;background:#ffca3610}
+#sunlight svg{width:17px;height:17px}
+.inside #sunlight{display:none}
