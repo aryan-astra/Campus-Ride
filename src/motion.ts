@@ -1,4 +1,4 @@
-import { campus, destinations, distanceSq, within, type Place, type Point, type Road } from './data.ts'
+import { campus, destinations, distanceSq, within, walkOnly, type Point, type Road } from './data.ts'
 
 export type Mode = 'bike' | 'car'
 export interface Driver { x:number, z:number, yaw:number, speed:number, steer:number, mode:Mode, trip:number }
@@ -61,22 +61,27 @@ solid(89.3,6.36,8.9)
 solid(-301.8,-6.1,1.25)
 for(const z of [-5.45,-17.15,6.25])solid(-290.3,z,z===-5.45?1.36:2.55)
 
+// The paved approaches to the gate and hospital extend past their road centrelines.
+export function paved(x:number,z:number,margin=0){
+  if((x>=-322&&x<=-281&&z>=-24&&z<=13.3)||(x>=353&&x<=404&&Math.abs(z)<18))return true
+  for(const {a,b,r} of grid.get(cell(x,z))?.roads||[]){
+    if(!walkOnly.has(r.kind)&&distanceSq(x,z,a,b)<(r.width/2+margin)**2)return true
+  }
+  return false
+}
 export function canDrive(x:number,z:number,yaw:number,mode:Mode) {
   const car=mode==='car'
   const r=car?.93:.32, offset=car?1.13:.58
   const dx=offset*Math.sin(yaw),dz=-offset*Math.cos(yaw)
-  return !(blocked(x,z,r)||blocked(x+dx,z+dz,r)||blocked(x-dx,z-dz,r))
-}
-export function travel(driver:Driver,place:Place) {
-  Object.assign(driver,{x:place.x,z:place.z,yaw:place.yaw,speed:0,steer:0})
+  return paved(x,z,car?-.26:.18)&&!(blocked(x,z,r)||blocked(x+dx,z+dz,r)||blocked(x-dx,z-dz,r))
 }
 export function integrate(d:Driver,dt:number,pedal:number,turn:number,brake:boolean){
-  const car=d.mode==='car', u=Math.abs(d.speed), offRoad=roadClearance(d.x,d.z)>.45 && !(d.x < -281 && d.x > -322 && Math.abs(d.z+5)<17)
-  const max=(car?16.67:8.9)*(offRoad?.46:1)
+  const car=d.mode==='car', u=Math.abs(d.speed)
+  const max=car?16.67:8.9
   const backwards=d.speed*pedal<0
   const slow=brake||backwards||pedal===0
   if(slow){
-    const friction=brake?11:backwards?7:(car?1.65:.68)+.015*u*u+(offRoad?2:0)
+    const friction=brake?11:backwards?7:(car?1.65:.68)+.015*u*u
     d.speed=Math.sign(d.speed)*Math.max(0,u-dt*friction)
   } else {
     const target=pedal>0?max:car?-4.3:-2.5

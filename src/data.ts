@@ -23,6 +23,8 @@ export const campus = raw as unknown as {
 }
 // This OSM vertex is shared with the middle of the carriageway. Match the model setback.
 campus.buildings.find(b=>b.id===188582618)!.points[7]=[163.92,-166.5]
+// Estimated local footprint from the Malligai walkthrough and panoramic reference 279.
+campus.buildings.push({id:-279,name:'Malligai Hostel',kind:'hostel',levels:8,points:[[104,268],[104,332],[137,332],[137,268]]})
 export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574981,188574979,188574980,188574978])
 export const walkOnly = new Set(['steps','path','footway'])
 export const east = Math.PI/2
@@ -49,6 +51,8 @@ export const destinations = [
   ['C. V. Raman Block',39,-239,-east,5],
   ['Main Block',-536,256,Math.PI,231],
   ['SRM Hotel',-312,-83,0,234],
+  ['Malligai F Block',101,300,east,279],
+  ['N Block',252,260.5,1.607,60],
 ].map(([name,x,z,yaw,pano])=>({name:String(name),x:+x,z:+z,yaw:+yaw,pano:+pano}))
 export type Place = typeof destinations[number]
 export function closestPlace(x:number,z:number) {

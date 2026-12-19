@@ -1,12 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {start,integrate,travel,canDrive,blocked} from '../src/motion.ts'
+import {start,integrate,paved,canDrive,blocked} from '../src/motion.ts'
 import {destinations, campus} from '../src/data.ts'
-test('every jump has enough room for a car',()=>{
-  for(const p of destinations)assert.ok(canDrive(p.x,p.z,p.yaw,'car'),p.name)
+test('roads and paved entrances support riding, open lawns are for pedestrians',()=>{
+  assert.ok(paved(-317,-10))
+  assert.ok(canDrive(-290,-11.6,1.6,'car'))
+  assert.ok(!paved(50,-80))
+  assert.ok(!canDrive(50,-80,0,'bike'))
 })
 test('courtyard, street and collision geometry',()=>{
-  assert.equal(campus.buildings.length,87)
+  assert.equal(campus.buildings.length,88)
   assert.ok(blocked(-133,3,.5))
   assert.ok(blocked(-177,-52,.5))
   assert.ok(!blocked(-290,-12,.6))
@@ -22,7 +25,7 @@ for(const mode of ['bike','car'] as const){
     const old=d.x
     for(let i=0;i<60;i++)integrate(d,1/60,-1,1,false)
     assert.ok(d.x<old && d.yaw<destinations[0].yaw)
-    travel(d,destinations[2])
+    Object.assign(d,destinations[2],{speed:0,steer:0})
     for(let i=0;i<540;i++)integrate(d,1/60,1,0,false)
     assert.equal(d.speed,0)
   })
