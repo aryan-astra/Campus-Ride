@@ -1,0 +1,74 @@
+import { blocked, clamp, type Driver } from './motion.ts'
+import { destinations, type Point } from './data.ts'
+
+export type Pose={x:number,z:number,yaw:number}
+export type Door=Pose & { name:string, description:string, stop:number, pano:string, exit?:Point }
+const tech=(u:number)=>({x:144.373+u*Math.cos(-.07798),z:-171.308+u*Math.sin(-.07798),yaw:-.07798})
+export const doors:Door[]=[
+  {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,pano:'266/f',x:-70.58,z:175.629,yaw:1.57193},
+  {name:'Central Library',description:'Reading hall and stacks',stop:3,pano:'154/f',x:-142.143,z:-48.807,yaw:-1.65649,exit:[0,10.95]},
+  {name:'Computing lab',description:'Tech Park · left doors',stop:8,pano:'013/f',...tech(-2.73),exit:[.06,5.5]},
+  {name:'Lecture hall',description:'Tech Park · right doors',stop:8,pano:'039/f',...tech(2.73),exit:[0,10.57]},
+  {name:'Oori',description:'Four-bed room and washrooms',stop:14,pano:'277/f',x:-65.67,z:132.104,yaw:1.57308},
+  {name:'Malligai F Block',description:'Twin room and common bath',stop:22,pano:'279/f',x:102.76,z:300,yaw:Math.PI/2},
+  {name:'N Block',description:'Lobby, dining and residence',stop:23,pano:'060/f',x:254.1,z:260.5,yaw:1.607}
+]
+export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
+export function approach(p:Pose,back=1.15,side=0){
+  return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}
+}
+export function doorFor(stop:typeof destinations[number]){return doors.findIndex(d=>destinations[d.stop]===stop)}
+export function nearbyDoor(p:Pose){
+  return doors.findIndex(d=>{
+    const x=p.x-d.x,z=p.z-d.z
+    const front=z*Math.cos(d.yaw)-x*Math.sin(d.yaw)
+    return front>=-.12&&front<2.09&&Math.abs(x*Math.cos(d.yaw)+z*Math.sin(d.yaw))<1.77
+  })
+}
+export function elevation(p:Pose){
+  for(const d of doors){
+    const x=p.x-d.x,z=p.z-d.z
+    const out=z*Math.cos(d.yaw)-x*Math.sin(d.yaw)
+    const side=x*Math.cos(d.yaw)+z*Math.sin(d.yaw)
+    if(d.stop===8){
+      if(doors[2]===d&&Math.abs(side-2.73)<13.2&&out>=-1&&out<7.47)return 3.50*clamp((7.47-out)/6.52,0,1)
+    }else if(d.stop===3){
+      if(out>=-1&&out<7.41&&Math.abs(side)<7.61)return .11+.4*clamp((.81-out)/.94,0,1)
+    }else if(out>=-.6&&out<.84&&Math.abs(side)<3)return .32*clamp((.84-out)/.84,0,1)
+  }
+  return 0
+}
+export function onFoot(x:number,z:number,d:Driver){
+  if(blocked(x,z,.24))return false
+  const dx=x-d.x,dz=z-d.z
+  const side=dx*Math.cos(d.yaw)+dz*Math.sin(d.yaw)
+  const forward=dx*Math.sin(d.yaw)-dz*Math.cos(d.yaw)
+  if(Math.abs(side)<(d.mode==='car'?1.14:.48)&&Math.abs(forward)<(d.mode==='car'?2.41:1.19))return false
+  // The Tech Park staircase has a high retaining wall along each edge.
+  const u=x-144.373,v=z+171.308
+  const across=Math.abs(u*.99696-v*.0779),out=u*.0779+v*.99696
+  if(across>12.77&&across<14.33&&out>-.2&&out<7.53)return false
+  return true
+}
+export function dismount(driver:Driver){
+  if(Math.abs(driver.speed)>.65)return
+  for(const back of [0,.7,-.7,1.4,-1.4])for(const side of [1,-1]){
+    const p=approach(driver,back,(driver.mode==='car'?1.49:.91)*side)
+    if(onFoot(p.x,p.z,driver))return p
+  }
+}
+export function advance(p:Pose,dt:number,move:number,turn:number,strafe:number,speed:number,canMove:(x:number,z:number)=>boolean){
+  const n=Math.max(1,Math.ceil(dt*speed/.065))
+  const step=dt*speed/(n*Math.max(1,Math.hypot(move,strafe)))
+  let walked=0
+  for(let i=0;i<n;i++){
+    p.yaw+=turn*dt*1.91/n
+    const a=Math.sin(p.yaw),b=Math.cos(p.yaw)
+    const dx=(a*move+b*strafe)*step,dz=(-b*move+a*strafe)*step
+    const x=p.x,z=p.z
+    if(canMove(x+dx,z))p.x+=dx
+    if(canMove(p.x,z+dz))p.z+=dz
+    walked+=Math.hypot(p.x-x,p.z-z)
+  }
+  return walked
+}
