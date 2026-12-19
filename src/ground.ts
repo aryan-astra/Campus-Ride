@@ -117,6 +117,8 @@ export function createGround(loader:T.TextureLoader) {
       p.line('#3d3a34',r[i-1],r[i],.003,.015,.415)
       for(let j=0;j<steps;j++){
         const k=(j+.5)/steps,xx=x+k*dx,zz=z+k*dz
+        // The very narrow Kaari forecourt meets the lane directly.
+        if(xx>-77.76&&xx< -75&&zz>75&&zz<111)continue
         const main=xx<365&&xx>-299&&Math.abs(zz)<20
         const white='#edece4',black='#252728',band=main&&n%5===0
         const color=main?(band?black:white):(n%2?black:white)
