@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 
 type Vehicle = {
   root: THREE.Group
-  update: (dt: number, speed: number, steer: number, braking: boolean, firstPerson?: boolean) => void
+  update: (dt: number, speed: number, steer: number, braking: boolean, firstPerson?: boolean, parked?: boolean) => void
 }
 
 type Point = [number, number, number]
@@ -290,8 +290,8 @@ function limb(parent: THREE.Group, profile: JointRow[], side: number, isLeg: boo
   }
 }
 
-function pedalAndLeg(parent: THREE.Group, side: number) {
-  const leg = limb(parent, [
+function pedalAndLeg(parent: THREE.Group, person: THREE.Group, side: number) {
+  const leg = limb(person, [
     [-.19,.005,.005,denim],[-.12,.072,.07,denim],[.04,.092,.103,denim],[.23,.089,.098,denim],
     [.57,.072,.076,denim],[.73,.063,.068,denim],[.8,.066,.069,0x313e54],
     [.86,.062,.062,0x273348],[.92,.065,.066,0x364358],[1,.063,.069,denim],
@@ -311,28 +311,32 @@ function pedalAndLeg(parent: THREE.Group, side: number) {
   foot.rod(alloy,[-.056,0,0],[.056,0,0],.008)
   foot.box(rubber,[0,0,0],[.107,.019,.085],.006)
   foot.box(0xffa12e,[0,0,.042],[.076,.012,.004])
-  foot.loft(0xe2ddd0,[
+  foot.bake(shoe)
+  const sneaker=pivot(person)
+  const fabric=new Parts()
+  fabric.loft(0xe2ddd0,[
     [.008,.001,.001],[.009,.049,.133,.009],[.015,.056,.14,.01],
     [.031,.057,.141,.011],[.038,.055,.139,.011],[.041,.001,.001,.01]
   ],.56)
-  foot.loft(ice,[
+  fabric.loft(ice,[
     [.033,.053,.138,.011],[.057,.054,.134,.012],[.072,.053,.119,.022],
     [.082,.05,.088,.044],[.097,.047,.071,.069],[.113,.046,.059,.083],
     [.118,.044,.047,.087],[.119,.002,.002,.087]
   ],.73)
-  foot.box(jersey,[0,.087,.138],[.059,.048,.016],.006)
-  foot.box(0xdfba72,[0,.109,.146],[.039,.008,.003])
+  fabric.box(jersey,[0,.087,.138],[.059,.048,.016],.006)
+  fabric.box(0xdfba72,[0,.109,.146],[.039,.008,.003])
   for(const s of sides) {
-    foot.rod(jersey,[s*.052,.042,.005],[s*.05,.079,.067],.005)
-    foot.rod(jersey,[s*.052,.042,.023],[s*.049,.079,.084],.005)
+    fabric.rod(jersey,[s*.052,.042,.005],[s*.05,.079,.067],.005)
+    fabric.rod(jersey,[s*.052,.042,.023],[s*.049,.079,.084],.005)
   }
-  for (let n=0; n<4; n++) foot.rod(0xc4c5c3,[-.028,.077+n*.006,-.031+n*.014],[.028,.077+n*.006,-.031+n*.014],.003)
-  foot.bake(shoe)
+  for (let n=0; n<4; n++) fabric.rod(0xc4c5c3,[-.028,.077+n*.006,-.031+n*.014],[.028,.077+n*.006,-.031+n*.014],.003)
+  fabric.bake(sneaker)
   const ankle = v(), hip = v(side*.082,1.053,.25)
   return (phase: number) => {
     crank.rotation.x = -phase
     shoe.position.set(side*.14,.302-.17*Math.cos(phase),.111+.17*Math.sin(phase))
     shoe.rotation.x = -.115-.159*Math.cos(phase-.47)
+    sneaker.position.copy(shoe.position);sneaker.rotation.copy(shoe.rotation)
     ankle.set(0,.094,.08).applyQuaternion(shoe.quaternion).add(shoe.position)
     leg(hip,ankle)
   }
@@ -531,15 +535,17 @@ function createBike(): Vehicle {
   const { steer, fork } = handlebars(bike)
   const front = bicycleWheel(fork,true)
   const rear = bicycleWheel(bike,false)
-  const body = riderBody(bike)
-  const head = riderHead(bike)
-  const legs = sides.map(s => pedalAndLeg(bike,s))
-  const arms = sides.map(s => riderArm(bike,fork,s))
+  const person = pivot(bike), hands = pivot(fork)
+  const body = riderBody(person)
+  const head = riderHead(person)
+  const legs = sides.map(s => pedalAndLeg(bike,person,s))
+  const arms = sides.map(s => riderArm(person,hands,s))
   // Chest-mounted first-person view keeps the rider’s hands and controls in frame.
   const cockpit = pivot(bike,0,1.355,.018)
   cockpit.name = 'cockpit'
   let phase = .65, lean = 0, steering = 0, posed = false
-  function update(dt: number, speed: number, input: number, braking: boolean, firstPerson = false) {
+  function update(dt: number, speed: number, input: number, braking: boolean, firstPerson = false, parked = false) {
+    person.visible = hands.visible = !parked
     head.visible = body.visible = !firstPerson
     const moving = Math.min(1,Math.abs(speed)/4)
     const spin = dt*speed/.348
@@ -549,7 +555,7 @@ function createBike(): Vehicle {
     if (!braking) phase = (phase + THREE.MathUtils.clamp(spin/2.95,-11*dt,11*dt))%tau
     lean = THREE.MathUtils.damp(lean,-input*moving*.275,7,dt)
     steering = THREE.MathUtils.damp(steering,-input*(.275-.16*moving),13,dt)
-    bike.rotation.z = lean
+    bike.rotation.z = parked ? -.105 : lean
     steer.rotation.y = steering
     lamp.emissiveIntensity = braking ? 3 : .37
     body.rotation.set(-.557 + .009*moving*Math.cos(phase*2),steering*.27,.028*moving*Math.sin(phase)-lean*.14)
@@ -934,7 +940,7 @@ function createCar() {
   cockpit.name='cockpit'
   cockpit.position.set(.365,1.225,-.112)
   root.add(cockpit)
-  const occupant = pivot(shell)
+  const occupant = pivot(shell), seat = pivot(shell), sleeves = pivot(shell)
   // The free-look camera can turn through 360 degrees. Line the cabin all
   // around, with a glazed inset below the panoramic roof.
   const lining=0x3b4149
@@ -954,7 +960,7 @@ function createCar() {
     box(V(s*.201,.825,.871),.062,.067,.047,satin,black)
     box(V(s*.201,.861,.871),.051,.014,.032,satin,0xb52b20)
     for(const z of [.25,1.16]) {
-      parent=s>0 && z===.25 ? occupant : shell
+      parent=s>0 && z===.25 ? seat : shell
       oval(V(.365*s,.816,z),.264,.331,.096,satin,0x202835)
       oval(V(.365*s,1.153,z+.014),.137,.117,.089,satin,black)
     }
@@ -1034,6 +1040,8 @@ function createCar() {
   }
 
   // Grip points rotate with the rim. Elbow flex keeps both shoulders anchored.
+  const fingers = pivot(steering)
+  parent=fingers
   const driverArms = sides.map(s => {
     oval(V(s*.152,.07,-.004),.041,.055,.044,satin,skin)
     oval(V(s*.129,.083,.016),.018,.038,.017,satin,skin)
@@ -1042,7 +1050,7 @@ function createCar() {
       oval(V(s*.153*cos(a),.153*sin(a),-.016),.024,.012,.014,satin,skin)
     }
     const tee = 0x284d67
-    const pose = limb(shell,[
+    const pose = limb(sleeves,[
       [-.12,.012,.012,tee],[0,.066,.066,tee],[.37,.064,.068,tee],
       [.55,.064,.064,tee],[.56,.048,.049,skin],[.75,.048,.049,skin],
       [1,.039,.039,skin],[1.28,.044,.042,skin],[1.72,.032,.032,skin],
@@ -1111,8 +1119,10 @@ function createCar() {
     root.add(hub)
     wheels.push({hub,disc,side:s,front:z<0})
   }
-  function update(dt:number,speed:number,steer:number,braking:boolean,firstPerson=false) {
-    occupant.visible=!firstPerson
+  function update(dt:number,speed:number,steer:number,braking:boolean,firstPerson=false,parked=false) {
+    seat.visible=parked||!firstPerson
+    occupant.visible=!parked&&!firstPerson
+    fingers.visible=sleeves.visible=!parked
     for(const w of wheels) {
       w.disc.rotation.x-=dt*speed*w.side/.337
       if(w.front) w.hub.rotation.y=-steer*.405
