@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { bikeComputer, roadTyre, textile } from './vehicle/bikeDetail.ts'
+import { carDistance, mountLevels, vehicleShadows } from './vehicle/distance.ts'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import carUrl from './vehicle/carmine.glb?url'
@@ -117,9 +118,10 @@ const skin = 0xa95e3c, hair = 0x201811, denim = 0x303d52, jersey = 0x096368
 
 function bicycleWheel(parent: THREE.Group, front: boolean) {
   const axle = pivot(parent, 0, .348, front ? -.53 : .53)
+  const detail = new THREE.Group()
   const wheel = new Parts()
   // 700C wheel with gum sidewalls and a recessed aero rim.
-  roadTyre(axle)
+  roadTyre(detail)
   for (const s of sides) {
     wheel.rod(graphite, [0,0,0], [s*.049,0,0], .014, .01)
     wheel.rod(rubber, [s*.025,0,0], [s*.029,0,0], .026, .026, 20)
@@ -148,7 +150,20 @@ function bicycleWheel(parent: THREE.Group, front: boolean) {
     wheel.rod(0x6c7782, [.03,0,0],[.052,0,0], .064,.024,24)
     for (let i=0; i < 6; i++) wheel.ring(0x99a8b2, [.03+i*.004,0,0], .064-i*.007, .002, 22)
   }
-  wheel.bake(axle, .53, .35)
+  wheel.bake(detail, .53, .35)
+  // Preserve the rim silhouette and spoke lacing for the shadow map and
+  // distant views. The original rider and all articulated joints stay live.
+  const distant=new THREE.Group(),rim=new Parts()
+  rim.ring(rubber,[0,0,0],.326,.022,40,6)
+  rim.ring(graphite,[0,0,0],.298,.014,40,5)
+  for(const s of sides)rim.ring(0xbc8651,[s*.017,0,0],.319,.005,32,4)
+  rim.rod(graphite,[-.049,0,0],[.049,0,0],.021,.021,8)
+  for(let i=0;i<28;i++){
+    const a=i*tau/28
+    rim.rod(0x8f9ba2,[i%2?.026:-.026,0,0],[0,Math.cos(a)*.288,Math.sin(a)*.288],.0014,.0014,3)
+  }
+  rim.bake(distant,.12,.57)
+  mountLevels(axle,detail,distant,10)
   return axle
 }
 
@@ -710,6 +725,7 @@ export function createVehicle(kind: 'bike'|'car'): Vehicle {
   const car = kind === 'car'
   const vehicle = car ? createCar() : createBike()
   vehicle.root.name = kind
+  vehicleShadows(vehicle.root)
   vehicle.root.add(contactShadow(car))
   return vehicle
 }
@@ -960,6 +976,7 @@ function createCar(): Vehicle {
   // The GLB and Meshopt decoder are included in the offline build. GLTFLoader
   // holds DefaultLoadingManager open until textures and compressed meshes finish.
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  const installDistance=carDistance(loader,shell,wheels,{tail,lamps,signal})
   loader.load(carUrl,({scene})=>{
     const parts=new Map<string,THREE.Object3D>()
     for(const obj of scene.children)parts.set(obj.name,obj)
@@ -1015,6 +1032,7 @@ function createCar(): Vehicle {
         case 'Tiretread':finish(0x24272c,.065,.65);break
       }
     })
+    installDistance(parts)
   })
 
   let lastSpeed=0, rack=0, load=0, pedal=0
