@@ -32,24 +32,24 @@ The table records a verified checkpoint. One thumbnail per second covers each re
 
 | Recording | fps | Nominal frames | Audio segments | 1 Hz samples | Full-rate samples | Unique timestamps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Adhiyaman | 30 | 11,476 | 39 | 383 | 3,156 | 3,433 |
-| Malligai | 30 | 14,744 | 50 | 492 | 5,469 | 5,778 |
-| Oori | 25 | 10,961 | 44 | 439 | 4,050 | 4,326 |
-| Student Life | 30 | 16,489 | 55 | 550 | 8,076 | 8,356 |
-| N Block | 60 | 35,327 | 59 | 589 | 6,277 | 6,760 |
-| Campus 2023 | 25 | 12,264 | 50 | 491 | 4,476 | 4,787 |
-| Main Campus | 24 | 16,816 | 71 | 701 | 10,152 | 10,429 |
-| **Total** | | **118,077** | **368** | **3,645** | **41,656** | **43,869** |
+| Adhiyaman | 30 | 11,476 | 39 | 383 | 7,051 | 7,198 |
+| Malligai | 30 | 14,744 | 50 | 492 | 8,794 | 8,992 |
+| Oori | 25 | 10,961 | 44 | 439 | 7,591 | 7,725 |
+| Student Life | 30 | 16,489 | 55 | 550 | 11,047 | 11,228 |
+| N Block | 60 | 35,327 | 59 | 589 | 11,431 | 11,829 |
+| Campus 2023 | 25 | 12,264 | 50 | 491 | 7,981 | 8,152 |
+| Main Campus | 24 | 16,816 | 71 | 701 | 14,293 | 14,398 |
+| **Total** | | **118,077** | **368** | **3,645** | **68,188** | **69,522** |
 
 Full-rate windows in seconds, including the start and excluding the end, rounded to four decimal places
 
-- Adhiyaman · 0–85.2, 335–355
-- Malligai · 0–73.3, 291–320, 330–410
-- Oori · 0–134.56, 411–438.44
-- Student Life · 0–166.8667, 285–312.3333, 334–409
-- N Block · 0–74.3167, 303–333.3
-- Campus 2023 · 0–148.04, 295–326
-- Main Campus · 0–209, 264–267.8333, 426–515, 518–639.1667
+- Adhiyaman · 0–215.0333, 335–355
+- Malligai · 0–184.1333, 291–320, 330–410
+- Oori · 0–276.2, 411–438.44
+- Student Life · 0–262.2333, 285–316, 334–409
+- N Block · 0–116.8667, 303–376.65
+- Campus 2023 · 0–288.24, 295–326
+- Main Campus · 0–379.5417, 426–515, 518–645
 
 Video Understanding returns a time grid in pages of twelve frames. The tool supplied a grid of times in place of original frame identifiers. The MP4s were accessible through the tool only. [The scan](../tools/footage/scan.py) processes 128 × 72 overview and 64 × 36 full-rate thumbnails at a common 64 × 36 resolution. It measures brightness and the mean absolute change in red, green and blue between successive images, skipping gaps. Peaks identify candidate edits, fast pans and title cards. I checked all 3,645 overview frames on contact sheets, inspected selected changes in sequence and reopened key details at larger sizes. The [measurement summary](../tools/footage/coverage.csv) counts successive pairs at the source frame rate. The median, 95th percentile and maximum changes are in channel values on a 0–255 scale. These measurements cannot recover camera positions, prove source frame identity or read a sign. No uploaded images or sound are part of the game or committed here.
 
