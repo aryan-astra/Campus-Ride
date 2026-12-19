@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { roomLight } from './roomLight.ts'
 import { createStreet } from './street.ts'
 import { createGate } from './gate.ts'
 import { createArchitecture } from './architecture.ts'
@@ -58,6 +59,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
   const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson]
   const rooms:Interior[]=[]
+  const renderRoom=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
   const local={x:0,z:0,yaw:0}
   let phase=0,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
@@ -170,7 +172,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       const {x,z,yaw}=local
       room.update(dt,x,z)
       aim(x,(room.eyeHeight?.(x,z)??1.625)+.016*Math.sin(phase),z,yaw,lookY,73+narrow*21)
-      renderer.render(room.scene,camera);return
+      renderRoom(room.scene,camera,detail);return
     }
     const v=vehicles[d.mode],car=d.mode==='car'
     vehicles.bike.root.visible=!car;vehicles.car.root.visible=car
