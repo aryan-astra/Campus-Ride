@@ -1,4 +1,4 @@
-import { blocked, clamp, type Driver } from './motion.ts'
+import { blocked, clamp, terraceHeight, terraceBarrier, type Driver } from './motion.ts'
 import { destinations, type Point } from './data.ts'
 
 export type Pose={x:number,z:number,yaw:number}
@@ -44,15 +44,12 @@ export function walkThrough(p:Pose,forward:number){
   return front<=.64&&Math.abs(side)<1.65?i:-1
 }
 export function elevation(p:Pose){
+  const y=terraceHeight(p.x,p.z)
+  if(y>0)return y
   for(const d of doors){
-    const x=p.x-d.x,z=p.z-d.z
-    const out=z*Math.cos(d.yaw)-x*Math.sin(d.yaw)
-    const side=x*Math.cos(d.yaw)+z*Math.sin(d.yaw)
-    if(d.stop===8){
-      if(doors[2]===d&&Math.abs(side-2.73)<13.2&&out>=-1&&out<7.47)return 3.50*clamp((7.47-out)/6.52,0,1)
-    }else if(d.stop===3){
-      if(out>=-1&&out<7.41&&Math.abs(side)<7.61)return .11+.4*clamp((.81-out)/.94,0,1)
-    }else if(out>=-.6&&out<.84&&Math.abs(side)<3)return .32*clamp((.84-out)/.84,0,1)
+    if(d.stop===8||d.stop===3)continue
+    const {front,side}=doorway(p,d)
+    if(front>=-.6&&front<.84&&Math.abs(side)<3)return .32*clamp((.84-front)/.84,0,1)
   }
   return 0
 }
@@ -63,20 +60,17 @@ function clearOfVehicle(x:number,z:number,d:Driver){
   return Math.abs(side)>=(d.mode==='car'?1.14:.48)||Math.abs(forward)>=(d.mode==='car'?2.41:1.19)
 }
 export function onFoot(x:number,z:number,d?:Driver,radius=.24){
-  if(blocked(x,z,radius)||(d&&!clearOfVehicle(x,z,d)))return false
+  if(blocked(x,z,radius)||terraceBarrier(x,z,radius)||(d&&!clearOfVehicle(x,z,d)))return false
   // Façade geometry projects in front of the simplified map footprint.
   // Hold the walker at the threshold until they use the door.
   for(const d of doors){
+    if(d.stop===8||d.stop===3)continue
     const a=x-d.x,b=z-d.z
     if(Math.abs(a)>16||Math.abs(b)>16)continue
     const out=b*Math.cos(d.yaw)-a*Math.sin(d.yaw)
-    const halfWidth=d.stop===8?10.5:d.stop===3?5:d.stop===23?5.1:3.2
+    const halfWidth=d.stop===23?5.1:3.2
     if(out<.23&&out> -3&&Math.abs(a*Math.cos(d.yaw)+b*Math.sin(d.yaw))<halfWidth)return false
   }
-  // The Tech Park staircase has a high retaining wall along each edge.
-  const u=x-144.373,v=z+171.308
-  const across=Math.abs(u*.99696-v*.0779),out=u*.0779+v*.99696
-  if(across>12.77&&across<14.33&&out>-.2&&out<7.53)return false
   return true
 }
 export function dismount(driver:Driver){
