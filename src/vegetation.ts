@@ -109,7 +109,10 @@ export function createVegetation(plants: Plant[]) {
     const yaw = p.rotation ?? (kind === 'hedge' ? 0 : rand() * Math.PI * 2)
     const width = p.width ?? (kind === 'hedge' ? h : h * (0.86 + rand() * 0.26))
     const depth = p.depth ?? (kind === 'hedge' ? h : width * (0.9 + rand() * 0.2))
-    const pose = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(width, h, depth)).setPosition(x, 0, z)
+    // Unpaved soil sits 6 cm below the road datum. Sink the flat-bottomed
+    // hedges and tufts into it, like the flared bases on the trunk models.
+    const ground = kind === 'hedge' || kind === 'grass' ? -0.06 : 0
+    const pose = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3(width, h, depth)).setPosition(x, ground, z)
     const radius = 0.76 * Math.hypot(width, depth, h)
     const bounds = new THREE.Sphere(new THREE.Vector3(x, h * 0.54, z), radius)
     const variant = rand() < 0.5 ? 0 : 1

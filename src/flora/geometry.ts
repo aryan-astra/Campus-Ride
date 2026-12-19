@@ -213,18 +213,23 @@ export function tree(detail: number, seed: number) {
 export function shrub(detail: number, pink: boolean) {
   const m = new Model(), rand = randomSource(552)
   const petals = new THREE.Color(pink ? 0xff3a68 : 0xffae3b)
+  if (detail) {
+    for (let i = 0; i < 3; i++) {
+      m.tube([v(0, -0.11, 0), radial(i * 2.1, 0.23, 0.44)], [0.044, 0.008], 3, tiles.bark, 0.65)
+    }
+  }
   for (let i = 0; i < (detail ? 22 : 9); i++) {
     const a = i * 2.4
     const r = 0.38 * rand()
-    const h = 0.56 - 0.4 * r
+    const h = 0.615 - 0.8 * r
     const p = radial(a, r, h)
-    const size = detail ? 0.87 : 1.02
+    const size = (detail ? 0.92 : 1.04) - r * 0.29
     const rise = radial(a, 0.29, size * (0.85 + rand() * 0.38))
     const normal = radial(a, 0.67, 0.53)
     m.spray(p, radial(a + PI / 2, size, rand() * 0.23 - 0.115), rise, normal, tiles.shrub, 0.88 + rand() * 0.4)
     if (i % 3 === 0) {
-      const tip = p.clone().addScaledVector(rise, 0.235)
-      m.spray(tip, radial(a + PI / 2, 0.22), radial(a, 0.13, 0.18), normal, tiles.flower, 1.25, petals, 0.8)
+      const tip = p.clone().addScaledVector(rise, 0.284)
+      m.spray(tip, radial(a + PI / 2, 0.25), radial(a, 0.13, 0.18), normal, tiles.flower, 1.25, petals, 0.8)
     }
   }
   return m.geometry()

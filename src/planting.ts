@@ -1,0 +1,175 @@
+import { campus, distanceSq, mainRoads, randomSequence, walkOnly, within, type Point } from './data.ts'
+import { blocked, roadClearance, solid } from './motion.ts'
+import type { Plant } from './vegetation.ts'
+
+// Follow the two surveyed carriageways rather than projecting a straight
+// divider across their bends. The three runs end short of the traffic islands.
+const avenues = [
+  [-280, -154, 188574985, 188574997],
+  [-112, 68, 188574989, 188574994],
+  [110, 349, 188574981, 188574979],
+]
+function lane(id: number) {
+  const points = campus.roads.find(r => r.id === id)!.points.slice().sort((a, b) => a[0] - b[0])
+  return (x: number) => {
+    let i = 1
+    while (i < points.length - 1 && points[i][0] < x) i++
+    const [x0, z0] = points[i - 1], [x1, z1] = points[i]
+    return z0 + (x - x0) * (z1 - z0) / (x1 - x0)
+  }
+}
+
+const entries = [
+  [-322, -282, -24, 13.3], // Arch Gate forecourt
+  [124, 161, -176, -163], [177, 217, -176, -159], // Tech Park entrances
+  [-149, -135, -68, -38], [-235, -208, -64, -30], // Library and University Building
+  [271, 318, -179, -154], // Auditorium steps
+  [30, 73, -19, -9], [-120, -90, -21, -6], // Java and temple
+]
+const areas = campus.areas.map(a => {
+  const x = a.points.map(p => p[0]), z = a.points.map(p => p[1])
+  return { ...a, l: Math.min(...x), r: Math.max(...x), t: Math.min(...z), b: Math.max(...z) }
+})
+const clearings = areas.filter(a => ['pitch', 'playground', 'parking'].includes(a.kind))
+function reserved(x: number, z: number) {
+  if ((x + 133.4) ** 2 + (z - 3.54) ** 2 < 19 ** 2 || (x - 89.3) ** 2 + (z - 6.36) ** 2 < 19 ** 2) return true
+  for (const [l, r, t, b] of entries) if (x >= l && x <= r && z >= t && z <= b) return true
+  for (const a of clearings) {
+    if (x >= a.l - 1 && x <= a.r + 1 && z >= a.t - 1 && z <= a.b + 1) return true
+  }
+  for (const rail of campus.railways) {
+    if (x > -200) break
+    for (let i = 1; i < rail.points.length; i++) {
+      if (distanceSq(x, z, rail.points[i - 1], rail.points[i]) < 16) return true
+    }
+  }
+  return false
+}
+
+let layout: Plant[] | undefined
+
+/** Generate the campus planting once and register solid trunks and dividers
+ * with the same collision map as the buildings. Shrubs and grass are soft. */
+export function plantCampus(): Plant[] {
+  if (layout) return layout
+  const rand = randomSequence(648322)
+  const plants: Plant[] = []
+  const occupied = new Map<number, Point[]>()
+  function tree(x: number, z: number, height: number, palm = false, gap = 7, vines = false) {
+    if (reserved(x, z) || roadClearance(x, z) < 1.03 || blocked(x, z, palm ? 1.1 : 1.9)) return false
+    const cell = Math.floor(x / 12) * 1000 + Math.floor(z / 12)
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const near = occupied.get(cell + i * 1000 + j)
+      if (near) for (const [a, b] of near) if ((x - a) ** 2 + (z - b) ** 2 < gap ** 2) return false
+    }
+    if (!occupied.has(cell)) occupied.set(cell, [])
+    occupied.get(cell)!.push([x, z])
+    plants.push({ x, z, height, kind: palm ? 'palm' : 'tree', vines })
+    return true
+  }
+
+  function border(x: number, z: number, grass = false) {
+    if (reserved(x, z) || blocked(x, z, 0.76) || roadClearance(x, z) < (grass ? 0.42 : 0.86)) return
+    plants.push({ x, z, kind: grass ? 'grass' : 'bush', height: grass ? 0.32 + rand() * 0.37 : 0.74 + rand() * 0.55 })
+  }
+
+  // Frame the arch from outside its paved apron and the MBA wing.
+  tree(-298.8, -25.5, 12.7, true)
+  tree(-300.5, 13.9, 12.1, true)
+  tree(-309.8, -28, 11.4)
+  tree(-309.2, 16.4, 10.7)
+  tree(-286.6, -25.5, 9.9)
+  tree(-284.8, 13.7, 10.5, true)
+
+  for (const [start, end, northId, southId] of avenues) {
+    const north = lane(northId), south = lane(southId)
+    const median = (x: number) => (north(x) + south(x)) / 2
+    for (let x = start + 3; x < end - 1; x += 11) {
+      tree(x, median(x), 10.7 + rand() * 2.45, true, 7, true)
+    }
+    // Short pieces allow the hedge to follow both the bends and the varying
+    // width of the central reservation without extending onto the asphalt.
+    const steps = Math.ceil((end - start) / 8)
+    for (let k = 0; k < steps; k++) {
+      const a = start + (end - start) * k / steps, b = a + (end - start) / steps
+      const x = (a + b) / 2, z = median(x)
+      const clearance = Math.min(roadClearance(a, median(a)), roadClearance(b, median(b)), roadClearance(x, z))
+      if (clearance < 0.92 || blocked(x, z, 1)) continue
+      const dz = median(b) - median(a)
+      plants.push({
+        kind: 'hedge', x, z, height: 0.93, depth: Math.min(3.4, 2 * clearance - 0.82),
+        width: Math.hypot(b - a, dz) + 0.015, rotation: -Math.atan2(dz, b - a),
+      })
+    }
+    for (const side of [-1, 1]) {
+      const edge = side < 0 ? north : south
+      for (let x = start + 2; x < end; x += 11) {
+        const z = edge(x) + side * (5.8 + rand() * 0.65)
+        tree(x, z, 9.9 + rand() * 3.3)
+        if (rand() < 0.4) {
+          for (let j = 1; j <= 4; j++) border(x + j * 1.32, edge(x + j * 1.32) + side * 5.2)
+        }
+      }
+    }
+    for (const x of [start, end]) for (const side of [-1, 1]) border(x, median(x) + side * 0.72)
+  }
+
+  // Shaded campus lanes. Test the offset against every road so the planting
+  // stops at junctions, steps and paths, including on the hostel loop.
+  for (const road of campus.roads) {
+    if (mainRoads.has(road.id) || walkOnly.has(road.kind)) continue
+    const campusLane = road.kind === 'service'
+    for (let i = 1; i < road.points.length; i++) {
+      const [x, z] = road.points[i - 1]
+      const dx = road.points[i][0] - x, dz = road.points[i][1] - z, length = Math.hypot(dx, dz)
+      const step = campusLane ? 11.7 : 22
+      for (let s = 4; s < length; s += step) for (const side of [-1, 1]) {
+        if (rand() < (campusLane ? 0.16 : 0.49)) continue
+        const offset = side * (road.width / 2 + 1.66 + rand() * 1.6)
+        const tx = x + (s * dx - offset * dz) / length, tz = z + (s * dz + offset * dx) / length
+        if (tx < -650 || tx > 554 || tz < -352 || tz > 365) continue
+        const palm = rand() < 0.17
+        if (!tree(tx, tz, 8.4 + rand() * 4.7, palm)) continue
+        if (rand() < 0.27) {
+          border(tx + 1.7 * dx / length, tz + 1.7 * dz / length)
+          border(tx + 2.7 * dx / length, tz + 2.7 * dz / length, true)
+        }
+      }
+    }
+  }
+
+  // Irregular groups of mature trees and understory in mapped parks.
+  for (const park of areas.filter(a => a.kind === 'park')) {
+    const w = park.r - park.l, d = park.b - park.t
+    for (let i = 0; i < w * d / 172; i++) {
+      const x = park.l + rand() * w, z = park.t + rand() * d
+      if (!within(x, z, park.points) || !tree(x, z, 6.9 + rand() * 7.6, rand() < 0.19, 6.4)) continue
+      border(x + rand() * 5 - 2.5, z + rand() * 5 - 2.5, rand() < 0.49)
+    }
+  }
+  // Break up the skyline behind the buildings and give the open areas
+  // distinct groves and clearings instead of distributing trees on a grid.
+  for (let i = 0; i < 530; i++) {
+    const x = -915 + rand() * 1850, z = -595 + rand() * 1124
+    const palm = rand() < 0.16
+    for (let j = 0; j < 4; j++) {
+      const tx = x + (rand() - 0.5) * 38, tz = z + (rand() - 0.5) * 38
+      if (roadClearance(tx, tz) < 4 || blocked(tx, tz, 3.3)) continue
+      tree(tx, tz, 7.6 + rand() * 7.7, palm, 7.2)
+    }
+  }
+
+  for (const p of plants) {
+    if (p.kind === 'tree' || p.kind === 'palm') {
+      solid(p.x, p.z, p.height * (p.kind === 'tree' ? 0.047 : 0.027))
+    } else if (p.kind === 'hedge') {
+      const r = p.depth! / 2, steps = Math.ceil(p.width! / r)
+      for (let i = 0; i <= steps; i++) {
+        const d = (i / steps - 0.5) * (p.width! - r)
+        solid(p.x + d * Math.cos(p.rotation!), p.z - d * Math.sin(p.rotation!), r)
+      }
+    }
+  }
+  layout = plants
+  return plants
+}
