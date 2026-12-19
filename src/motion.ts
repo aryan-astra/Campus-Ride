@@ -1,10 +1,10 @@
 import { campus, destinations, distanceSq, within, walkOnly, type Point, type Road } from './data.ts'
 
-export type Mode = 'bike' | 'car'
-export interface Driver { x:number, z:number, yaw:number, speed:number, steer:number, mode:Mode, trip:number }
-export const start = (): Driver => ({...destinations[0], speed:0, steer:0, mode:'bike',trip:0})
-export const clamp=(x:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,x))
-export const damp=(a:number,b:number,rate:number,t:number)=>a+(b-a)*(1-Math.exp(-rate*t))
+import { javaSolids } from './javaLayout.ts'
+import { dynamics, type Driver, type Mode, type Surface } from './physics.ts'
+export { clamp, damp, type Driver, type Mode, type Surface } from './physics.ts'
+export const start = (): Driver => ({...destinations[0], speed:0, steer:0, mode:'bike',trip:0,
+  yawRate:0,lateralSpeed:0,braking:false,surface:'pavers'})
 
 // Index long segments over a fine grid so that collision cost depends on local density.
 type Segment={a:Point,b:Point,r:Road}
@@ -48,6 +48,7 @@ export function blockedForPlanting(x:number,z:number,radius:number) {
 }
 
 for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]){
+  if(f===java)continue
   const xs=f.points.map(p=>p[0]), zs=f.points.map(p=>p[1])
   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs)
   register(l-4,t-4,r+4,b+4,{water:f.kind==='water',test:(x,z,radius)=>{
@@ -57,6 +58,14 @@ for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]
     for(let i=0,j=f.points.length-1;i<f.points.length;j=i++)
       if(distanceSq(x,z,f.points[i],f.points[j])<radius*radius)return true
     return false
+  }})
+}
+// The Java building outline encloses an open courtyard with individual stalls.
+for (const [x,z,w,d] of javaSolids) {
+  const a=w/2,b=d/2
+  register(x-a-4,z-b-4,x+a+4,z+b+4,{test:(px,pz,r)=>{
+    const dx=Math.abs(px-x)-a,dz=Math.abs(pz-z)-b
+    return (dx<=0&&dz<=0)||Math.max(0,dx)**2+Math.max(0,dz)**2<r*r
   }})
 }
 export function solid(x:number,z:number,r:number) {
@@ -75,41 +84,157 @@ solid(89.3,6.36,8.9)
 solid(-301.8,-6.1,1.25)
 for(const z of [-5.45,-17.15,6.25])solid(-290.3,z,z===-5.45?1.36:2.55)
 
-// The paved approaches to the gate and hospital extend past their road centrelines.
+// Match tools/surfaces.py and the Arch Gate apron in ground.ts. The UB and
+// Library aprons are footways. Driveable paving stops at Tech Park's steps.
+const parking=campus.areas.filter(a=>a.kind==='parking').map(a=>{
+  const x=a.points.map(p=>p[0]),z=a.points.map(p=>p[1])
+  return {ring:a.points,minX:Math.min(...x),maxX:Math.max(...x),minZ:Math.min(...z),maxZ:Math.max(...z)}
+})
+function apron(x:number,z:number,margin:number){
+  if(x>=-322.5-margin&&x<=-281+margin&&z>=-24-margin&&z<=13.3+margin)return true
+  if(x>=353-margin&&x<=404+margin&&z>=-17-margin&&z<=18+margin)return true
+  if(x>=116-margin&&x<=163+margin&&z>=-164-margin&&z<=-155+margin)return true
+  for(const lot of parking){
+    const outer=Math.max(0,margin)
+    if(x<lot.minX-outer||x>lot.maxX+outer||z<lot.minZ-outer||z>lot.maxZ+outer)continue
+    const ring=lot.ring
+    const interior=within(x,z,ring)
+    if((margin>0&&!interior)||(margin<0&&interior)){
+      for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+        if(distanceSq(x,z,ring[i],ring[j])<margin*margin)return !interior
+      }
+    }
+    if(interior)return true
+  }
+  return false
+}
+
 export function paved(x:number,z:number,margin=0){
-  if((x>=-322&&x<=-281&&z>=-24&&z<=13.3)||(x>=353&&x<=404&&Math.abs(z)<18))return true
+  if(apron(x,z,margin))return true
   for(const {a,b,r} of grid.get(cell(x,z))?.roads||[]){
     if(!walkOnly.has(r.kind)&&distanceSq(x,z,a,b)<(r.width/2+margin)**2)return true
   }
   return false
 }
-export function canDrive(x:number,z:number,yaw:number,mode:Mode) {
-  const car=mode==='car'
-  const r=car?.93:.32, offset=car?1.13:.58
-  const dx=offset*Math.sin(yaw),dz=-offset*Math.cos(yaw)
-  return paved(x,z,car?-.26:.18)&&!(blocked(x,z,r)||blocked(x+dx,z+dz,r)||blocked(x-dx,z-dz,r))
-}
-export function integrate(d:Driver,dt:number,pedal:number,turn:number,brake:boolean){
-  const car=d.mode==='car', u=Math.abs(d.speed)
-  const max=car?16.67:8.9
-  const backwards=d.speed*pedal<0
-  const slow=brake||backwards||pedal===0
-  if(slow){
-    const friction=brake?11:backwards?7:(car?1.65:.68)+.015*u*u
-    d.speed=Math.sign(d.speed)*Math.max(0,u-dt*friction)
-  } else {
-    const target=pedal>0?max:car?-4.3:-2.5
-    d.speed+=clamp(target-d.speed,-5.8*dt,(car?5.6:3.05)*dt)
+
+export function surfaceAt(x:number,z:number):Surface {
+  let path=false,edge=false
+  if(x>=-322.5&&x<=-281&&z>=-24&&z<=13.3)return 'pavers'
+  for(const {a,b,r} of grid.get(cell(x,z))?.roads||[]){
+    const d=distanceSq(x,z,a,b)
+    if(walkOnly.has(r.kind)){
+      if(d<(r.width/2)**2)path=true
+    }else if(d<=(r.width/2)**2){
+      const surface=(r as Road & {surface?:string}).surface
+      if(surface==='ground')return 'gravel'
+      return surface==='paving_stones'?'pavers':'asphalt'
+    }else if(d<(r.width/2+.86)**2)edge=true
   }
-  d.steer=damp(d.steer,turn,turn?6.7:10,dt)
-  const steerAngle=(car?.55:.48)/(1+u*u*(car?.007:.02))
-  const yaw=d.yaw+Math.tan(d.steer*steerAngle)*d.speed*dt/(car?2.52:1.08)
-  const travel=d.speed*dt
-  const x=d.x+Math.sin(yaw)*travel,z=d.z-Math.cos(yaw)*travel
-  if(canDrive(x,z,yaw,d.mode)){
-    d.x=x; d.z=z; d.yaw=yaw; d.trip+=Math.abs(travel)
+  if(apron(x,z,0))return 'pavers'
+  if(path)return 'footpath'
+  if(edge||apron(x,z,.65))return 'shoulder'
+  return 'ground'
+}
+
+function vehicleObstacle(x:number,z:number,r:number){
+  if(blockedForPlanting(x,z,r))return true
+  // The Tech Park flight and sign project past the mapped building footprint.
+  if(x>126&&x<162&&z< -161&&z> -176){
+    const u=x-144.373,v=z+171.308
+    if(u*.0779+v*.99696<7.57+r&&Math.abs(u*.99696-v*.0779)<14+r)return true
+  }
+  return false
+}
+
+export function canDrive(x:number,z:number,yaw:number,mode:Mode){
+  const surface=surfaceAt(x,z)
+  if(surface==='ground'||surface==='footpath')return false
+  const car=mode==='car', radius=car?.96:.33, offset=car?1.27:.61
+  const dx=offset*Math.sin(yaw),dz=-offset*Math.cos(yaw)
+  return !(vehicleObstacle(x,z,radius)||vehicleObstacle(x+dx,z+dz,radius)||vehicleObstacle(x-dx,z-dz,radius))
+}
+
+function move(d:Driver,x:number,z:number,yaw:number){
+  d.trip+=Math.hypot(x-d.x,z-d.z)
+  d.x=x; d.z=z; d.yaw=yaw
+}
+
+// Narrow-phase collision response. At most 19 cm per step, less than the
+// smallest vehicle radius. Use the same shape tests for rails, props, walls
+// and pavement boundaries so reverse always has a clear way back.
+function contact(d:Driver,dx:number,dz:number,angle:number){
+  const valid=(tx:number,tz:number,yaw:number)=>canDrive(d.x+tx,d.z+tz,d.yaw+yaw,d.mode)
+  // At a wall a turn can swing the rear axle into the obstacle even when
+  // backing away. Drop just the rotation when translation alone is safe.
+  if(angle!==0&&valid(dx,dz,0)){
+    move(d,d.x+dx,d.z+dz,d.yaw)
+    d.yawRate=0
     return true
   }
-  d.speed=0
+  let lo=0,hi=1
+  for(let i=0;i<7;i++){
+    const t=(lo+hi)/2
+    if(valid(dx*t,dz*t,angle*t))lo=t
+    else hi=t
+  }
+  move(d,d.x+dx*lo,d.z+dz*lo,d.yaw+angle*lo)
+  // Sample the free arc around the contact. Refine its endpoints to avoid
+  // turning a grazing hit on a slightly angled wall into a complete stop.
+  function clear(theta:number){return valid(.022*Math.cos(theta),.022*Math.sin(theta),0)}
+  let nx=0,nz=0
+  let wasFree=clear(0)
+  for(let i=1;i<=8;i++){
+    const theta=i*Math.PI/4,free=clear(theta)
+    if(free!==wasFree){
+      let a=theta-Math.PI/4,b=theta
+      for(let k=0;k<6;k++){
+        const mid=(a+b)/2
+        if(clear(mid)===wasFree)a=mid
+        else b=mid
+      }
+      // Integral of the unit normal over the free arc.
+      const edge=(a+b)/2,sign=free?-1:1
+      nx+=sign*Math.sin(edge);nz-=sign*Math.cos(edge)
+      wasFree=free
+    }
+  }
+  const length=Math.hypot(nx,nz), travel=Math.hypot(dx,dz)
+  if(length>1e-5&&travel>1e-8){
+    nx/=length;nz/=length
+    const normal=Math.min(0,dx*nx+dz*nz)
+    if(-normal<.43*travel){
+      const tx=(dx-normal*nx)*(1-lo),tz=(dz-normal*nz)*(1-lo)
+      const clearance=Math.min(.004,travel*.10)
+      const x=tx+clearance*nx,z=tz+clearance*nz
+      const rotation=angle*(1-lo)
+      const canTurn=valid(x,z,rotation)
+      if(canTurn||valid(x,z,0)){
+        move(d,d.x+x,d.z+z,d.yaw+(canTurn?rotation:0))
+        const forward=nx*Math.sin(d.yaw)-nz*Math.cos(d.yaw)
+        const side=nx*Math.cos(d.yaw)+nz*Math.sin(d.yaw)
+        const inward=Math.min(0,d.speed*forward+d.lateralSpeed*side)
+        d.speed-=inward*forward
+        d.lateralSpeed-=inward*side
+        if(!canTurn)d.yawRate=0
+        return true
+      }
+    }
+  }
+  d.speed=d.lateralSpeed=d.yawRate=0
   return false
+}
+
+export function integrate(d:Driver,dt:number,pedal:number,turn:number,brake:boolean,wet=false){
+  const n=Math.max(1,Math.ceil(dt*90)),step=dt/n
+  for(let i=0;i<n;i++){
+    d.surface=surfaceAt(d.x,d.z)
+    dynamics(d,step,pedal,turn,brake,wet)
+    if(!d.speed)continue
+    const angle=d.yawRate*step,heading=d.yaw+angle*.5
+    const sin=Math.sin(heading),cos=Math.cos(heading)
+    const dx=step*(d.speed*sin+d.lateralSpeed*cos),dz=step*(-d.speed*cos+d.lateralSpeed*sin)
+    if(canDrive(d.x+dx,d.z+dz,d.yaw+angle,d.mode))move(d,d.x+dx,d.z+dz,d.yaw+angle)
+    else if(!contact(d,dx,dz,angle))return false
+  }
+  return true
 }
