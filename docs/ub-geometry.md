@@ -42,3 +42,9 @@ The median radial pixel error is 3.6 px and the 95th percentile is 16.2 px. Scen
 The Institute's pink five-storey block south of the gate measures about 126 × 14 m, with the northwest corner around (−295, 13). The separate pale stone building north of the gate has several rooflines. Ray intersections from 079r and 234f put three visible parapet points at 27–29 m inside the mapped SRM Hotel footprint. The high wing visible behind the white block in 230r is consistent with that height. The points lie well inside the hotel boundary. Applying one height to the entire mapped hotel would overstate the evidence.
 
 Intersecting rays from 079b with a plane 1.35 m west of the arch centre gives a spring line near 7.2 m, road openings about 8.3 m wide, English lettering centred at 14.1 m, coping at 15.4 m and a rail top around 16.4 m. These heights have greater uncertainty than the directly matched crest and tower points. A change of 0.5 m in the assumed projection shifts the lettering estimate by about 0.25 m.
+
+## Gate implementation checks
+
+The model uses the mapped midpoint (−290.30, −5.45) so both road lanes still meet their openings. Each 8.30 m semicircular road opening springs at 6.88 m and reaches 11.03 m. Its centre lies 6.44 m to either side of the midpoint. The 1.86 m pedestrian passages lie at ±13.70 m. The separate elevations in the shader use the 1480 × 890 crop of 079b prepared by [tools/arch.sh](../tools/arch.sh).
+
+Run `npm test` to cover driving through the gate, pedestrian clearance and routes to the campus doors. The pedestrian regression also passes 0.46 m off the new centreline at the original ±13.24 m offsets. For the full collision grid with generated scenery, run `node tests/campus-routes.mjs`. A direct check of the generated mesh measured 18.22 m at the pediments and 11.03 m over both lane centres. Rays through each pedestrian passage cleared the stonework at 0.24, 1.62 and 1.88 m above the paving.
