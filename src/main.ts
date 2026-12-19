@@ -160,8 +160,7 @@ async function run(){
       const exit=world.exitGuide()
       if(roomIndex<0||exit.distance>1.28)return
       const door=doors[exit.door??roomIndex]
-      // Both public Tech Park doors open onto the same shared lobby.
-      // A visitor who crosses inside must emerge at the leaf they used.
+      // On a shared floor the closest exit can be a different door.
       if(exit.door!==undefined&&exit.door!==roomIndex)walker=approach(door,.77)
       walker.yaw=door.yaw+Math.PI
     }
@@ -176,7 +175,9 @@ async function run(){
     const zone=world.zone()
     if(!zone||byId('roomName').textContent===zone)return
     byId('roomName').textContent=zone
-    byId('roomType').textContent=zone==='Tech Park lobby'?'Lab on the left · Lecture hall on the right':'Tech Park'
+    byId('roomType').textContent=zone==='Tech Park lobby'?'Lab on the left · Lecture hall on the right':
+      roomIndex===2||roomIndex===3?'Tech Park':
+      roomIndex===1||roomIndex===7?'University Building · Central Library':doors[roomIndex].name
   }
   function board(){
     if(walker){
@@ -273,10 +274,24 @@ async function run(){
     const dest=hitTest(large,e.clientX,e.clientY)
     if(dest)navigate(dest)
   }
+  function adjustDistance(delta:number){
+    if(walker||mode!=='out')return
+    if(world.zoom(delta)){
+      settle=performance.now()+700
+      dirty=true
+    }
+  }
+  canvas.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||mode!=='out'||walker)return
+    e.preventDefault()
+    const amount=e.deltaY*(e.deltaMode===0?1:e.deltaMode===1?18:480)
+    adjustDistance(clamp(amount,-180,180)*.0015)
+  },{passive:false})
   const hotkeys:Record<string,()=>void>={
     KeyV:()=>choose(driver.mode==='bike'?'car':'bike'),KeyM:()=>openMenu(atlas),KeyP:()=>photo(),
     KeyC:()=>byId('camera').click(),KeyR:recenter,KeyF:()=>byId('sound').click(),
     KeyE:interact,KeyI:()=>openMenu(rooms),
+    Equal:()=>adjustDistance(-.14),Minus:()=>adjustDistance(.14),
     KeyH:()=>{audio.signal(driver.mode==='car');hud.mute(!audio.enabled());dirty=true}
   }
   window.addEventListener('keydown',e=>{

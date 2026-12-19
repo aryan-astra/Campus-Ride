@@ -46,6 +46,8 @@ button svg,h1 svg,h2 svg{width:21px;height:21px;stroke-width:2;flex:none}
 .trip{font-size:calc(var(--dial)*.067);font-weight:700;position:absolute;bottom:10%;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#d9e1ed}
 .driving{position:absolute;left:50%;translate:-50%;bottom:var(--pad);display:flex;align-items:center;flex-direction:column;gap:15px}
 #switch{display:flex;align-items:center;gap:4px;padding:5px;border-radius:40px}
+#hud.moving:not(.foot) .driving:not(:focus-within):not(:hover){opacity:0}
+@media(prefers-reduced-motion:no-preference){.driving{transition:opacity .23s}}
 #switch button{transition:transform .13s;height:41px;min-width:110px;padding:0 19px;gap:8px;font-size:14px;font-weight:900;border-radius:40px}
 #switch svg{width:23px;height:23px;stroke-width:2.25}
 #switch [aria-pressed=true],#levels [aria-pressed=true],#resume,#pedals button.down{background:var(--gold);color:#131c25;box-shadow:0 2px 9px #030d1529}

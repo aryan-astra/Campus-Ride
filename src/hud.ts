@@ -41,7 +41,7 @@ export function setupHud(){
       <div class="toolbar">
         ${action('photos',Rotate3D,'Explore 360° photos (P)','360°')}
         ${action('sound',VolumeX,'Sound (F)')}
-        ${action('camera',Camera,'Change camera (C)')}
+        ${action('camera',Camera,'Change camera (C) · Zoom with wheel or + / −')}
         ${action('pause',Pause,'Pause and settings (Esc)')}
       </div>
       <div class="gps">
@@ -123,6 +123,7 @@ export function setupHud(){
     const n=Math.round(velocity*3.6)
     if(n!==last||lastCar!==car){
       last=n;lastCar=car
+      byId('hud').classList.toggle('moving',Math.abs(n)>3)
       const f=Math.min(1,Math.abs(n)/(car?60:32))
       byId('speed').textContent=String(Math.abs(n)).padStart(2,'0')
       byId('velocity').setAttribute('stroke-dasharray',(13+f*396)+' 800')

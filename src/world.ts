@@ -136,9 +136,14 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     camera.rotation.set(pitch,-yaw,0,'YXZ')
     if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
   }
-  let lensSpeed=0,boom=Infinity,bank=0
+  let lensSpeed=0,boom=Infinity,bank=0,cameraScale=1
+  function zoom(delta:number){
+    if(cam===1||room)return false
+    cameraScale=clamp(cameraScale*Math.exp(delta),.76,2.15)
+    return true
+  }
   function reset(){
-    boom=Infinity;bank=0;lensSpeed=Math.abs(d.speed);shadowX=Infinity
+    boom=Infinity;bank=0;cameraScale=1;lensSpeed=Math.abs(d.speed);shadowX=Infinity
     lookX=0;lookY=0;follow=d.yaw
   }
   function setRoom(index:number){
@@ -220,22 +225,26 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       v.root.getObjectByName('cockpit')!.getWorldPosition(eye)
       aim(eye.x,eye.y,eye.z,heading,lookY-.122,73+narrow*24)
     }else{
-      const overhead=cam===2,angle=overhead?.82:car?.207:.175
+      // Tuck behind the tail at speed. At rest the view opens to show
+      // the whole gateway. The controls stay out of the driving sightline.
+      const chase=car?T.MathUtils.smoothstep(lensSpeed,.07,2.6):0
+      const overhead=cam===2,angle=overhead?.82:car?.194-.015*chase:.175
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?6.48:5.65)*(1+(car?.14:-.08)*narrow)
       const near=car?2.51:1.47
+      let dist=(overhead?20:car?6.18-1.76*chase:5.65)*(1+(car?.14:-.08)*narrow)
+      dist=Math.max(car?4.42:3.26,dist*cameraScale)+(overhead?0:.38*speedRatio)
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
           dist=Math.max(a-.23,near);break
         }
       }
       // Pull the camera in immediately at an obstruction, ease back as the road opens.
-      dist+=!overhead&&dist>5?.38*speedRatio:0
       boom=dist<boom?dist:damp(boom,dist,5.8,dt)
       dist=boom
       const back=dist*Math.cos(pitch)
-      const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.037:.096)+opening*.018,overhead?57:(car?68:65)+(car?3:1.25)*opening+lensSpeed*.4+narrow*27)
+      const y=(car?1.075-.07*chase:1.05)+narrow*.45+dist*Math.sin(pitch)
+      const lens=overhead?57:(car?68-7*chase:65)+(car?3:1.25)*opening+lensSpeed*.4+narrow*27
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.037:.096)+opening*.047,lens)
       if(!overhead)camera.rotateZ(bank)
     }
     const view=walker??d
@@ -261,6 +270,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     if(detail>=2)renderLit(scene,camera,detail,true)
     else renderer.render(scene,camera)
   }
-  return {camera,stride:()=>stride,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,zone,render,reset,setRoom,setQuality,
+  return {camera,stride:()=>stride,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,zoom,exitGuide,zone,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }
