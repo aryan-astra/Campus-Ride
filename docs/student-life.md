@@ -30,7 +30,7 @@ Coordinates are local metres. X increases east and Z increases south. These are 
 
 | Building | Door centre X, Z | Walk toward | Stair count, rise and run in metres |
 | --- | --- | --- | --- |
-| University Building library | −142.14, −48.81 | West, slightly south | 3 steps, 0.40 over 0.94 |
+| Central Library doors | −141.89, −45.86 | West, slightly south | 3 steps, 0.40 over 0.94 |
 | Tech Park | 144.37, −191.31 | North, slightly west | [30 steps with a landing](tech-geometry.md), 5.20 over 20.40 |
 | Paari | −74.53, 55.65 | East | 2 steps, 0.32 over 0.84 |
 | Kaari | −76.27, 93.39 | East | 2 steps, 0.32 over 0.84 |
@@ -38,7 +38,7 @@ Coordinates are local metres. X increases east and Z increases south. These are 
 | Adhiyaman | −70.58, 175.63 | East | 2 steps, 0.32 over 0.84 |
 | Nelson Mandela | −67.43, 220.23 | East | 2 steps, 0.32 over 0.84 |
 | Sannasi | 10.31, 123.60 | East | 3 steps, 0.42 over 1.02 |
-| Malligai F Block | 102.76, 300 | East | 2 steps, 0.32 over 0.84 |
+| Malligai F Block | 104.30, 253.76 | South | 2 steps, 0.32 over 0.84 |
 | N Block | 254.10, 260.50 | East | 2 steps, 0.30 over 0.84 |
 
-The library entrance sits on the opposite side of the tower from the ceremonial stair. At Tech Park, the two doors are 2.73 m either side of the centre line. Malligai has the least certain placement. Its building outline is estimated from the hostel views and official panorama 279. The separate N Block walkthrough at 0:42–0:56 informs the twenty-storey massing, peach panels, screens and tall steel canopy.
+The library entrance sits on the opposite side of the tower from the ceremonial stair. At Tech Park, the two doors are 2.73 m either side of the centre line. The north-facing entrance to Malligai is on the same paved avenue as three other hostel entrances. Its [outline and position](firstyear.md) are estimates based on the hostel recording and linked panoramas 268, 283, 271, 270, 273 and 279. The separate N Block walkthrough at 0:42–0:56 informs the twenty-storey massing, peach panels, screens and tall steel canopy.
