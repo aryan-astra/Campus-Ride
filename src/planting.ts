@@ -33,6 +33,8 @@ const entries = [
   [-93,-72,21,33], [-78,-68,38,113], // gates and Paari / Kaari canopies
   [-77,-62,115,151], [-76,-65,155,236], [-80,-68,251,266], // hostel doors
   [93,104,288,312], [242,256,248,273], [2,12,112,134], // Malligai, N and Sannasi
+  [216,228,180,219], [-265,-231,-52,-28], [-215,-175,-26,-14],
+  [-312,-263,-52,-21],
   [-322, -282, -24, 13.3], // Arch Gate forecourt
   [124, 161, -176, -142], [177, 217, -176, -148], // Tech Park entrances
   [-149, -130, -68, -38], [-235, -208, -64, -30], // Library and University Building
@@ -88,12 +90,9 @@ export function plantCampus(): Plant[] {
   }
 
   // Frame the arch from outside its paved apron and the MBA wing.
-  tree(-298.8, -25.5, 12.7, true)
-  tree(-300.5, 13.9, 12.1, true)
-  tree(-309.8, -28, 11.4)
   tree(-309.2, 16.4, 10.7)
   tree(-286.6, -25.5, 9.9)
-  tree(-284.8, 13.7, 10.5, true)
+  tree(-284.8, 13.7, 13.8)
 
   for (const [start, end, northId, southId] of avenues) {
     const north = lane(northId), south = lane(southId)
@@ -119,7 +118,7 @@ export function plantCampus(): Plant[] {
       const edge = side < 0 ? north : south
       for (let x = start + 2; x < end; x += 11) {
         const z = edge(x) + side * (5.8 + rand() * 0.65)
-        tree(x, z, 9.9 + rand() * 3.3)
+        tree(x, z, 12.2 + rand() * 3.8)
         if (rand() < 0.4) {
           for (let j = 1; j <= 4; j++) border(x + j * 1.32, edge(x + j * 1.32) + side * 5.2)
         }
@@ -183,6 +182,9 @@ export function plantCampus(): Plant[] {
       plants.push({x,z,kind:i%4===0?'palm':'tree',height:9.6+garden()*2.3})
     }
     if (i % 4 === 1) plants.push({x:125+garden()*8,z,kind:'tree',height:10.1+garden()*2})
+  }
+  for (const [i,z] of [283,292,308,317].entries()) {
+    plants.push({x:96.92,z,kind:'tree',height:4.7+(i%3)*.38})
   }
   for (const [x,z] of beds) for (let i=-1;i<=1;i++) {
     plants.push({x,z:z+i*.79,kind:'bush',height:1.03+garden()*.16,width:.8,depth:.91})

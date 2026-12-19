@@ -21,8 +21,6 @@ export function createAvenue(){
     }
   }
   const west=-Math.PI/2
-  sign(-294,-20.64,west+.23,'SRMIST','KATTANKULATHUR',3.9)
-  sign(-305,10.14,west-.52,'SRM UNIVERSITY','VISITORS   ↑',3.37)
   sign(-249,-16.46,west+.19,'UNIVERSITY BUILDING','LIBRARY    ↑')
   sign(-159,-11.86,west+.16,'←   LIBRARY','TECH PARK   ↑')
   sign(-100,17.04,west-.35,'HOSTELS   →','JAVA   ↑')
