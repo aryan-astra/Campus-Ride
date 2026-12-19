@@ -41,8 +41,32 @@ const seen=new Uint32Array(count),closed=new Uint32Array(count)
 let generation=0
 const impassable=new Uint8Array(count)
 
-// A pole or trunk can fit between two otherwise clear 2 m grid points.
-// Check the chosen path and remember those edges for subsequent searches.
+// A pole or handrail can fit between clear grid points. Check each used
+// edge once in both directions. If a crossing is blocked, test the nearby
+// edges too, so the next search can go around the entire rail.
+const checked=new Uint8Array(count)
+function crossesObstacle(i:number,j:number){
+  const mask=1<<j
+  if(checked[i]&mask)return !!(impassable[i]&mask)
+  const k=i+offsets[j],reverse=1<<offsets.indexOf(-offsets[j])
+  checked[i]|=mask
+  checked[k]|=reverse
+  const x=X(i),z=Z(i),dx=X(k)-x,dz=Z(k)-z
+  for(let step=1;step<10;step++){
+    if(onFoot(x+dx*step/10,z+dz*step/10,undefined,.28))continue
+    impassable[i]|=mask
+    impassable[k]|=reverse
+    return true
+  }
+  return false
+}
+function inspectNearby(i:number){
+  for(let row=-2;row<=2;row++)for(let col=-2;col<=2;col++){
+    const n=i+col+row*width
+    if(terrain(n)===255)continue
+    for(let j=0;j<8;j++)if(terrain(n+offsets[j])!==255)crossesObstacle(n,j)
+  }
+}
 export function route(start:Position,goal:Position,parked?:Driver):Point[]{
   const first=closest(start),last=closest(goal)
   let points:Point[]=[]
@@ -105,13 +129,10 @@ function search(first:number,last:number,goal:Position){
   const points:Point[]=[[goal.x,goal.z]]
   let retry=false
   for(let i=nearest;i!==first;i=via[i]){
-    const from=via[i],x=X(i),z=Z(i),dx=X(from)-x,dz=Z(from)-z
-    points.push([x,z])
-    for(let j=1;j<6;j++)if(!onFoot(x+dx*j/6,z+dz*j/6)){
-      impassable[i]|=1<<offsets.indexOf(from-i)
-      impassable[from]|=1<<offsets.indexOf(i-from)
+    points.push([X(i),Z(i)])
+    if(crossesObstacle(i,offsets.indexOf(via[i]-i))){
+      inspectNearby(i)
       retry=true
-      break
     }
   }
   return {points:points.reverse(),retry}
