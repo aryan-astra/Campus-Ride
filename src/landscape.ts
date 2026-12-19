@@ -150,6 +150,13 @@ export function createLandscape(): T.Group {
     const h=.23+rand()*.43
     p.ball(j%2?'#b7b5a8':'#dddacc',x+rand()*1.83,h*.17,z+rand()*2.1,h*1.6,h,h*1.38,.3)
   }
+  // Asymmetrical upright sculpture in the middle of the park at 03:59.
+  p.box('#a7a297',132,.16,-80,6.3,.39,3.8)
+  for(const [i,x] of [130.25,132.08,133.64].entries()){
+    const color=['#956752','#898580','#d3d0c9'][i], h=5.3+i*.56
+    p.box(color,x,h*.5,-80-i*.4,.71,h,.91)
+    p.box(color,x+.84,h,-80-i*.4,2.39,.73,.91)
+  }
   lettering(p,107.3,-78,-Math.PI/2,false)
   lettering(p,149.24,-163.83,.078,true)
   function bins(x:number,z:number,yaw=0){

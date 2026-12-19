@@ -57,6 +57,7 @@ export function createAvenue(){
         const d=(r.width/2+.83)*side
         const ax=x+tx*u-d*tz,az=z+tz*u+d*tx
         if((ax<-280&&ax>-330&&Math.abs(az)<30)||Math.abs(ax)>615||Math.abs(az)>320||blocked(ax,az,.53)||roadClearance(ax,az)<.31)continue
+        if(ax>126&&ax<161&&az>-176&&az< -162)continue
         lamp(ax,az,a-side*Math.PI/2)
       }
       if(main)for(let u=2;u<l-2;u+=5.8){

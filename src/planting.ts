@@ -1,4 +1,4 @@
-import { campus, distanceSq, mainRoads, randomSequence, walkOnly, within, type Point } from './data.ts'
+import { campus, destinations, distanceSq, mainRoads, randomSequence, walkOnly, within, type Point } from './data.ts'
 import { blocked, roadClearance, solid } from './motion.ts'
 import type { Plant } from './vegetation.ts'
 
@@ -32,9 +32,9 @@ const entries = [
   [164, 171, -149, -17], // Vendhar shopfronts
   [-77, -62, 115, 151], [-76, -65, 155, 236], // keep hostel doors open
   [-322, -282, -24, 13.3], // Arch Gate forecourt
-  [124, 161, -176, -163], [177, 217, -176, -159], // Tech Park entrances
+  [124, 161, -176, -142], [177, 217, -176, -148], // Tech Park entrances
   [-149, -135, -68, -38], [-235, -208, -64, -30], // Library and University Building
-  [271, 318, -179, -154], // Auditorium steps
+  [271, 318, -179, -143], // Auditorium steps
   [30, 73, -19, -9], [-120, -90, -21, -6], // Java and temple
 ]
 const areas = campus.areas.map(a => {
@@ -43,6 +43,7 @@ const areas = campus.areas.map(a => {
 })
 const clearings = areas.filter(a => ['pitch', 'playground', 'parking'].includes(a.kind))
 function reserved(x: number, z: number) {
+  if (destinations.some(p => (p.x-x)**2 + (p.z-z)**2 < 3.3**2)) return true
   if ((x + 133.4) ** 2 + (z - 3.54) ** 2 < 19 ** 2 || (x - 89.3) ** 2 + (z - 6.36) ** 2 < 19 ** 2) return true
   for (const [l, r, t, b] of entries) if (x >= l && x <= r && z >= t && z <= b) return true
   for (const a of clearings) {
