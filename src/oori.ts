@@ -1,3 +1,5 @@
+import { curtainMaterial, cushion, hangCurtain } from './roomTextiles.ts'
+import { Reflector } from 'three/addons/objects/Reflector.js'
 import * as T from 'three'
 import { paint, Parts } from './geometry.ts'
 import { randomSequence } from './data.ts'
@@ -43,9 +45,9 @@ export function createOori() {
     face(shadow,x,y+.006,z,w,d,0,-half)
   }
 
-  const cream='#f8eacb',brown='#744028',red='#7d3123',metal='#abb6b5',ink='#273236',green='#125135',oak='#bf8444'
+  const cream='#f3e9cd',brown='#744028',red='#7d3123',metal='#abb6b5',ink='#273236',green='#125135',oak='#a9703d'
   for(const [x,z] of [[0,4],[-5.8,-5],[5.6,-7],[0,-9.7]]){
-    const light=new T.PointLight(x<0?0xffe7be:0xeaffff,15,7)
+    const light=new T.PointLight(x<0?0xfff9e1:0xeaffff,15,7)
     light.position.set(x,2.87,z)
     scene.add(light)
   }
@@ -179,25 +181,67 @@ export function createOori() {
   }
   solid(oak,-2.126,1.103,-4.592,1.045,2.206,.069)
   face(wood,-2.126,1.103,-4.629,1.045,2.206,pi);bolt(-2.49,1.18,-4.65)
+  // The blue and ochre print at 02:23 and the grey bed across the
+  // aisle at 02:25 are only partly visible. Repeat those two colourways.
+  const covers=['#477bab','#808782'].map((color,index)=>paint(768,384,c=>{
+    c.fillStyle=color;c.fillRect(0,0,768,384)
+    for(let i=-4;i<13;i++){
+      for(const side of [-1,1]){
+        c.beginPath();c.moveTo(i*95,0)
+        for(let j=1;j<=384;j+=3)c.lineTo(i*95+side*j+.85*Math.sin(j*.11),j)
+        c.strokeStyle='#f1f0de98';c.lineWidth=index?3:1;c.stroke()
+      }
+      for(let j=-1;j<6;j++){
+        const x=i*128+64*(j%2),y=j*92
+        c.save();c.translate(x,y)
+        if(index){
+          for(const a of [-1,1]){
+            c.rotate(Math.PI/2)
+            c.beginPath(); c.ellipse(0,0,22,8,.785,0,2*pi);c.strokeStyle='#ffffff55'; c.stroke()
+          }
+        }else{
+          for(let k=0;k<10;k++){
+            c.rotate(Math.PI/5);c.beginPath();c.ellipse(0,24,8,19,.34,0,2*pi)
+            c.fillStyle=k%2?'#b9532c':'#ebad59';c.fill()
+            c.strokeStyle='#87371f';c.stroke()
+          }
+        }
+        c.restore()
+      }
+    }
+    for(let i=0;i<768;i+=3){
+      c.fillStyle='#28263e15';c.fillRect(i,0,1,384)
+      c.fillStyle='#fffdea19';c.fillRect(0,i,768,1)
+    }
+  }))
   // Four cots and study places in two pairs on each side of the centre aisle.
   for(const side of [-1,1])for(let j=0;j<2;j++){
     const z=-5.15+side*1.589,x=-3.01-j*2.98
     const dx=x-1.47
     solid(green,x,.372,z,1.972,.098,.946)
-    p.box('#efdfbc',x,.492,z,1.911,.153,.908)
-    p.box(j?'#c1caca':'#98aebd',x,.565,z,1.9,.033,.916)
-    p.ball('#ede8db',x-.703,.61,z,.185,.067,.331)
+    cushion(scene,covers[side<0?1:0],x,.486,z,1.857,.134,.91)
     for(const a of [-1,1]){
       const b=x+a*.946
-      for(const t of [-1,1])p.box(green,b,.401,z+t*.438,.046,.80,.046)
-      p.box(green,b,.775,z,.055,.061,.928)
-      for(let i=-2;i<=2;i++)p.box(green,b,.583,z+i*.146,.023,.343,.023)
+      const tall=a===(j?-1:1),h=tall?.813:.441
+      for(const t of [-1,1]){
+        p.box(green,b,h/2,z+t*.438,.046,h,.046)
+        p.box(ink,b,.021,z+t*.438,.052,.042,.052)
+        p.box('#175236',b,h+.003,z+t*.438,.05,.012,.05)
+      }
+      p.box(green,b,h-.026,z,.055,.055,.928)
+      if(tall)for(let i=-2;i<=2;i++)p.box(green,b,.583,z+i*.146,.023,.343,.023)
     }
     solid(oak,dx,.78,z,.866,.049,.864)
+    face(wood,dx,.806,z,.862,.857,0,-half)
     for(const t of [-1,1]){
       p.box(oak,dx+t*.401,.383,z,.046,.766,.834)
-      p.box(cream,dx+t*.345,1.22,-5.15+side*2.114,.135,.13,.042)
-      p.box(metal,dx+t*.345,1.227,-5.15+side*2.089,.052,.061,.023)
+      face(wood,dx+t*.425,.385,z,.831,.744,t*half)
+      const sx=dx+t*.517,sz=-5.15+side*2.126
+      p.box('#f5edd7',sx,1.22,sz,.156,.106,.038)
+      p.box('#c0b39e',sx-.039,1.225,sz-side*.022,.034,.054,.009)
+      p.box('#e3d6c6',sx-.039,1.227,sz-side*.028,.03,.048,.01)
+      for(const q of [0,-.017,.017])
+        p.ball(ink,sx+.029+q,1.22+(q?-.012:.018),sz-side*.021,.006,.007,.004)
     }
     p.box('#72471e',dx,.59,z+side*.352,.813,.375,.05)
     const cz=z-side*.457
@@ -205,31 +249,51 @@ export function createOori() {
     for(const a of [-1,1])for(const t of [-1,1])p.box(ink,dx+a*.171,.221,cz+t*.175,.026,.44,.026)
     p.box(ink,dx,.703,cz-side*.18,.37,.487,.031)
   }
-  const curtain=painted(512,512,c=>{
-    c.fillStyle='#ab463d';c.fillRect(0,0,512,512)
-    c.strokeStyle='#f4ac87';c.lineWidth=1
-    for(let i=-512;i<1024;i+=24)for(const s of [-1,1]){
-      c.beginPath();c.moveTo(i,0);c.lineTo(i+s*512,512);c.stroke()
-    }
-    for(let i=0;i<512;i++) {
-      c.fillStyle='rgba(50,11,24,'+(.225+.22*Math.sin(i*.145))+')';c.fillRect(i,0,1,512)
-    }
-  },true)
   grille(-8.535,-4.18,1.74,half)
-  face(curtain,-8.45,1.82,-4.18,1.9,1.96,half)
-  p.box(ink,-8.42,2.811,-4.18,.038,.038,2.1)
+  p.box(ink,-8.398,2.921,-4.18,.025,.025,2.053)
+  hangCurtain(scene,curtainMaterial('coral'),-8.398,2.921,-4.18,half,1.884,2.014,8)
+  // Wardrobe shown at 02:36–02:41. Full-depth shelves with a real
+  // reveal and hinge plates. Keep the leaf clear of the study desk.
   for(let j=0;j<4;j++){
     const z=-5.48-j*.475
-    solid('#936432',-8.34,1.147,z,.51,2.294,.466)
     if(j===0){
-      p.box('#b69c6b',-8.075,1.14,z,.036,2.23,.46)
-      for(const y of [.105,.826,1.541,2.249])p.box(cream,-7.943,y,z,.319,.064,.455)
-      p.box(oak,-7.876,1.15,z+.223,.457,2.256,.029)
+      block(-8.34,z,.51,.466)
+      p.box('#94754c',-8.562,1.147,z,.044,2.294,.466)
+      for(const t of [-1,1])p.box('#d0b992',-8.324,1.147,z+t*.223,.486,2.294,.022)
+      for(const y of [.105,.826,1.541,2.249]){
+        p.box('#d6c299',-8.309,y,z,.459,.034,.455)
+        p.box('#f3e1bf',-8.075,y,z,.016,.038,.457)
+        if(y<2)shade(-8.36,y+.012,z,.632,.565)
+      }
+      solid(oak,-7.849,1.15,z+.223,.468,2.25,.029)
+      face(wood,-7.849,1.15,z+.24,.466,2.249)
+      p.box('#efe1bf',-7.849,1.15,z+.205,.459,2.23,.013)
+      for(const y of [.315,1.109,2.045]){
+        p.box('#907e65',-8.084,y,z+.19,.105,.056,.023)
+        p.box(metal,-8.081,y,z+.187,.042,.08,.031)
+      }
+      p.cyl(metal,-7.678,1.21,z+.281,.011,.187)
+      for(const y of [1.118,1.302])p.box(metal,-7.678,y,z+.259,.019,.019,.053)
     }else{
+      solid('#83512f',-8.34,1.147,z,.51,2.294,.466)
       face(wood,-8.082,1.148,z,.46,2.245,half)
-      p.box(metal,-8.046,1.22,z+.13,.045,.231,.023)
-      p.box(ink,-8.049,.978,z+.109,.067,.053,.123)
+      const pull=z+(j%2?.166:-.166)
+      p.cyl(metal,-8.032,1.21,pull,.011,.187)
+      for(const y of [1.118,1.302])p.box(metal,-8.057,y,pull,.053,.019,.019)
+      p.box('#625849',-8.074,.978,pull,.016,.064,.104)
+      p.box(ink,-8.057,.979,pull,.026,.017,.03)
+      for(const dz of [-.037,.037])p.ball(metal,-8.063,.979,pull+dz,.004,.005,.005)
     }
+  }
+  // The camera pans from the open cupboard to the compact metal-framed
+  // wall mirror and hanging hooks at 02:43–02:45.
+  p.box(metal,-3.742,1.633,-3.045,.684,.836,.049)
+  const glassPanel=new Reflector(new T.PlaneGeometry(.62,.769),{textureWidth:256,textureHeight:320,multisample:0,color:0x98938b})
+  glassPanel.position.set(-3.742,1.633,-3.072);glassPanel.rotation.y=pi;scene.add(glassPanel)
+  for(const s of [-1,1])for(const t of [-1,1])p.ball('#696e68',-3.742+s*.324,1.633+t*.394,-3.073,.008,.008,.005)
+  for(const x of [-4.399,-4.589,-5.989,-6.205]){
+    p.box(metal,x,1.946,-3.064,.022,.016,.092)
+    p.cyl(metal,x,1.967,-3.107,.009,.055)
   }
   p.box('#fffae8',-5.3,2.721,-7.135,1.027,.343,.259)
   for(let i=0;i<4;i++)p.box(ink,-5.3,2.588+.014*i,-6.997,.945,.007,.024)

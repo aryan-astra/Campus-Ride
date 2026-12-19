@@ -1,3 +1,4 @@
+import { curtainMaterial, cushion, hangCurtain } from './roomTextiles.ts'
 import * as T from 'three'
 import { Parts, paint } from './geometry.ts'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -409,6 +410,11 @@ export function createNelson() {
   panel(mirror,1.491,1.388,-17.789,.688,1.799,-half)
   box(white,1.497,1.592,-18.461,.074,.154,.174)
   box(dark,1.452,1.61,-18.461,.022,.091,.117)
+  for(const z of [-18.502,-18.464,-18.426])box(ash,1.455,1.542,z,.018,.018,.024)
+  // Small white wall unit to the left of the air grille seen at 02:56.
+  box(white,1.43,2.575,-19.121,.177,.236,.071)
+  for(let j=0;j<5;j++)box(ash,1.43,2.498+j*.013,-19.158,.12,.004,.005)
+  box('#49ad82',1.434,2.614,-19.158,.013,.012,.004)
   box(dark,1.502,1.914,-16.678,.054,.054,.622)
   for(let i=0;i<6;i++)box(dark,1.456,1.951,-16.422-i*.106,.033,.094,.024,0,-.366)
   outlets(1.518,1.238,-17.19,-1)
@@ -472,26 +478,8 @@ export function createNelson() {
   slab(granite,0,.867,-23.657,5.078,.068,.678)
   obstacle(0,-23.657,5.078,.681)
   box(steel,0,2.842,-23.66,4.964,.04,.038)
-  const cloth=paint(256,512,c=>{
-    c.fillStyle='#877161';c.fillRect(0,0,256,512)
-    for(let i=0;i<256;i++){
-      c.fillStyle='rgba(23,12,4,'+random()*.081+')';c.fillRect(i,0,1,512)
-    }
-    c.fillStyle='#544230';c.fillRect(0,17,256,3);c.fillRect(0,501,256,2)
-    grain(c,256,512,14)
-  })
-  for(const s of [-1,1]){
-    const geo=new T.PlaneGeometry(1.367,1.897,144,16)
-    const pos=geo.attributes.position
-    for(let i=0;i<pos.count;i++) {
-      const x=pos.getX(i),y=pos.getY(i)
-      pos.setXYZ(i,x+.033*(1-y)*Math.cos(x*7),y+.012*Math.cos(x*46),.074*Math.sin(x*48+y*.66)+.026*Math.cos(x*22))
-    }
-    geo.computeVertexNormals()
-    const curtain=new T.Mesh(geo,new T.MeshLambertMaterial({map:cloth,side:T.DoubleSide}))
-    curtain.position.set(1.606*s,1.892,-23.617)
-    scene.add(curtain)
-  }
+  const taupe=curtainMaterial('taupe')
+  for(const s of [-1,1])hangCurtain(scene,taupe,1.606*s,2.842,-23.66,0,1.364,1.894,10)
 
   // The headboard wall has faint paint marks and two double sockets.
   const yellow=paint(960,600,c=>{
@@ -548,7 +536,13 @@ export function createNelson() {
     slab(birch,x-.977,.715,z,.046,.491,.894)
     box('#484b56',x-.977,.978,z,.054,.051,.966)
     box('#57545a',x,.437,z,1.944,.049,.873)
-    slab(bedding(!i),x,.547,z,1.898,.168,.912,0,.044)
+    cushion(scene,bedding(!i),x,.547,z,1.898,.168,.912)
+    if(!i){
+      const cotton=paint(256,128,c=>{
+        c.fillStyle='#eee9de';c.fillRect(0,0,256,128);grain(c,256,128,14)
+      })
+      cushion(scene,cotton,x-.642,.685,z,.414,.108,.703,-.119,true)
+    }
     obstacle(x,z,2,.966)
     table(-2.146,z-.949,.672,.816,true)
     chair(-1.418,z-.949,half)
@@ -602,20 +596,50 @@ export function createNelson() {
     box(white,x+.79,1.242,-12.104,.251,.09,.022)
     for(const d of [-.03,.03])cyl(ash,x+.79+d,1.242,-12.085,.013,.033)
   }
+  // A pair of doors is open at 03:53. The divider separates a tall
+  // hanging bay from a smaller drawer and shelf stack.
   for(let i=0;i<6;i++) {
     const x=3.805+i*.564
-    box('#f2f0e7',x,1.204,-8.208,.556,2.371,.727)
-    box(dark,x+(i%2?-.232:.232),1.09,-8.579,.041,.196,.029)
+    const cream='#f2f0e7'
+    if(i===2||i===3){
+      const side=i===2?-1:1
+      box('#bdbca9',x,1.204,-7.884,.564,2.371,.048)
+      for(const t of [-1,1])box(cream,x+t*.272,1.204,-8.208,.02,2.371,.654)
+      for(const y of i===2?[.087,2.34]:[.087,.432,.801,1.154,1.926,2.34]){
+        box('#deddd0',x,y,-8.208,.532,.032,.65)
+        box(cream,x,y,-8.532,.532,.032,.013)
+      }
+      if(i===2){
+        p.add(new T.CylinderGeometry(.013,.013,.522,12),steel,x,2.159,-8.241,1,1,1,0,half)
+      }else{
+        box(cream,x,1.047,-8.481,.506,.179,.086)
+        box(dark,x,1.029,-8.526,.151,.047,.017)
+        box('#b7ac96',x,1.029,-8.536,.128,.031,.007)
+        ball(steel,x,1.094,-8.53,.014,.014,.013)
+      }
+      const edge=x+side*.266
+      box(cream,edge,1.204,-8.822,.031,2.371,.555)
+      for(const y of [.281,1.16,2.105]){
+        box(steel,edge-side*.031,y,-8.557,.051,.064,.043)
+        box('#8b8278',edge-side*.022,y,-8.612,.021,.032,.087)
+      }
+      box(dark,edge+side*.018,1.09,-9.056,.015,.196,.039)
+      obstacle(edge,-8.822,.044,.563)
+    }else{
+      box(cream,x,1.204,-8.208,.556,2.371,.727)
+      const pull=x+(i%2?-.232:.232)
+      box(dark,pull,1.09,-8.579,.041,.196,.029)
+      box('#938e82',pull,1.09,-8.595,.026,.164,.007)
+      ball(steel,pull,.942,-8.577,.013,.013,.009)
+    }
   }
   obstacle(5.206,-8.204,3.372,.756)
   slab(glow,8.696,1.759,-10,.036,1.519,2.877)
   for(let i=-8;i<=8;i++)box(steel,8.667,1.769,-10+i*.18,.032,1.541,.023)
   for(let i=-4;i<=4;i++)box(steel,8.667,1.76+i*.19,-10,.032,.02,2.885)
   box(silver,8.539,2.67,-10,.04,.035,3.18)
-  for(const s of [-1,1])for(let i=0;i<23;i++){
-    const z=-10+s*(.304+i*.054)
-    box(i%2?'#253945':'#3f5462',8.546,1.761,z,.033,1.81,.112,i%2?1.06:-1.06)
-  }
+  const navy=curtainMaterial('teal')
+  for(const s of [-1,1])hangCurtain(scene,navy,8.539,2.67,-10+s*.903,-half,1.235,1.783,9)
   box(white,5.111,2.597,-8.016,1.044,.353,.348)
   box(steel,5.111,2.479,-8.201,.973,.084,.031)
   for(let i=0;i<4;i++)box(ash,5.111,2.448+i*.022,-8.223,.976,.011,.026)

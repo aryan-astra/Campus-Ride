@@ -1,3 +1,4 @@
+import { curtainMaterial, cushion, hangCurtain } from './roomTextiles.ts'
 import { Reflector } from "three/addons/objects/Reflector.js"
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -272,14 +273,11 @@ export function createAdhiyaman() {
       g.addColorStop(.8,'#240d2200');g.addColorStop(1,'#240d2238')
       c.fillStyle=g;c.fillRect(0,0,1024,512)
     })
-    return new T.MeshLambertMaterial({map:cloth})
+    return cloth
   }
   const textiles=[0,1,2,3,4].map(weave)
   function bedding(i:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0){
-    const geo=new RoundedBoxGeometry(w,h,d,3,h*.38)
-    const mesh=new T.Mesh(geo,textiles[i])
-    mesh.position.set(x,y,z);mesh.rotation.y=yaw
-    scene.add(mesh)
+    cushion(scene,textiles[i],x,y,z,w,h,d,yaw,i>2)
   }
   for(let i=0;i<3;i++){
     const z=-2.155-i*.954
@@ -307,13 +305,19 @@ export function createAdhiyaman() {
         p.setXYZ(k,.21*x,.085*y*(1-.085*Math.sin(17*v)*Math.abs(x))+.02*x*v,.36*v)
       }
       pillow.computeVertexNormals()
-      parts.add(pillow,col,.354,.678,z,1,1,1,(i-1)*.109)
+      const pillowX=i===2?.623:.354
+      parts.add(pillow,col,pillowX,.678,z,1,1,1,(i-1)*.109)
+      // Smaller matching red bolster against the head rail at 01:19.
+      if(i===2){
+        cushion(scene,textiles[2],.255,.762,z,.314,.308,.733,-.041,true)
+        shadow(.255,z,.616,1.074,.612)
+      }
       if(i===0)for(let j=0;j<29;j++){
         const a=rnd()*.302-.151,b=rnd()*.498-.249
         const h=.678+.086*Math.pow(1-a**4/.21**4-b**4/.36**4,.25)
         ball('#ebafa5',.354+a,h,z+b,.012,.004,.014)
       }
-      shadow(.353,z,.794,1.084,.607)
+      shadow(pillowX,z,.794,1.084,.607)
     }
     if(i<2){
       for(let j=0;j<2;j++)bedding(3+i,1.61,.637+j*.048,z,.576-.03*j,.057,.816,-.036)
@@ -383,11 +387,7 @@ export function createAdhiyaman() {
   for(let i=0;i<9;i++)box('#b7a686',2.169+i*.161,1.6,-6.845,i%4?.011:.044,1.48,.027)
   for(let i=0;i<11;i++)box('#ceb995',2.815,.88+i*.144,-6.821,1.326,i%10?.011:.046,.023)
   box('#504634',2.818,2.374,-6.697,1.443,.022,.024)
-  for(let j=0;j<24;j++){
-    const x=2.129+j*.038
-    const a=Math.sin(j*1.315),b=Math.cos(j*1.315)
-    box(['#702338','#792030','#631425','#581830'][j%4],x,1.519,-6.68+b*.034,.071,1.69+.016*a,.023,a*.762)
-  }
+  hangCurtain(scene,curtainMaterial('maroon'),2.567,2.374,-6.697,0,.933,1.661,6)
   cyl('#282925',2.34,.168,-6.487,.144,.33,1.124)
   cyl('#484842',2.34,.344,-6.487,.171,.026)
   obstacle(2.34,-6.487,.322,.322)

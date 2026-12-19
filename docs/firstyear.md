@@ -18,12 +18,12 @@ Enter through the wooden doors and follow the centre of the reception hall. The 
 | 4:43–4:56 | He counts four basins per slab, two slabs and three urinals. The camera shows oval cream basins in grey counters, metal taps, framed mirrors and fluorescent strips. |
 | 4:56–5:21 | A central blue floor strip runs past brown side tiles and dark dividers. A stair landing has an iron grille and views across trees. |
 | 5:21–6:49 | Views from the stair glazing show a hostel lane, covered gate, square tree planters, parked two-wheelers, neighbouring white buildings and distant water. The narrator describes the route toward Clock Tower and Tech Park. |
-| 6:51–7:20 | Through the blue door, parallel beds flank a central aisle. Brown diamond-pattern curtains surround a barred window. Two narrow desks stand beneath it between tall cream cupboards. The left bed has dark floral bedding and the right has lavender bedding. |
-| 7:20–7:52 | The presenter describes extra furniture and opens a built-in cupboard. The camera shows the latch, lower shelves and hanging rail. |
+| 6:51–7:20 | Through the blue door, parallel beds flank a central aisle. Brown diamond-pattern curtains surround a barred window. Two narrow desks stand beneath it between tall cream cupboards. The left bed has dark floral bedding and an ochre printed pillow. The right bed has lavender bedding with a patterned border and folded covers near the head. |
+| 7:20–7:52 | The presenter describes two beds, study tables, chairs and cupboards, with a possible third bed. He opens a built-in cupboard. The camera shows the latch, lower shelves and hanging rail. |
 | 7:52–8:11 | The closing remarks and outro add no further measured floor-plan information. |
 
 ## Reconstruction limits
 
 The video has cuts and no scale drawing. The model uses an estimated 3.2 m storey height, a roughly 4.3 × 3.8 m bedroom and a 13.2 m washroom run. The ground-floor lobby connects directly to a representative fifth-floor gallery so the entire route can be walked in one scene. The lift is decorative. The stairs, secondary light well, court and service rooms are outside the playable footprint. The view through the entrance, window scenery and mirror reflections are illustrative.
 
-Cubicle order, switch placement, distances between doors and the particular stall fittings are estimates. Two stalls are open to illustrate the fixture types. The bedroom shows a baseline two-bed arrangement. One cupboard is open to show the interior. Small wayfinding signs and sequential WC numbers help navigation. The recording's occupants, photographs, private notes, room numbers and personal effects are omitted.
+Cubicle order, switch placement, distances between doors and the particular stall fittings are estimates. Two stalls are open to illustrate the fixture types. The bedroom shows the two-bed arrangement with a dark chair tucked at each table. The chair style and the fabric repeats are approximations. One cupboard is open to show the interior. Small wayfinding signs and sequential WC numbers help navigation. The recording's occupants, photographs, private notes, room numbers and personal effects are omitted.

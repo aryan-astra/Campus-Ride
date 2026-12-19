@@ -1,3 +1,4 @@
+import { curtainMaterial, cushion, hangCurtain } from './roomTextiles.ts'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -89,7 +90,7 @@ export function createFirstYear() {
   const shadow=(x:number,z:number,w:number,d:number,y=.008) => face(shade,x,y,z,w,d,0,-half)
 
   // Project grain and grout in metres across differently sized parts of the same surface.
-  function finish(color:string, style:'oak'|'stone'|'tile'|'cotton'|'plaster'|'curtain', scale=1) {
+  function finish(color:string, style:'oak'|'stone'|'tile'|'plaster', scale=1) {
     const map=texture(384,384,c=>{
       c.fillStyle=color
       c.fillRect(0,0,384,384)
@@ -100,29 +101,6 @@ export function createFirstYear() {
           const x=roll()*384,y=roll()*384
           c.beginPath(); c.moveTo(x,y)
           c.lineTo(x+17,y+15); c.lineTo(x+19,y+25); c.lineTo(x+40,y+45); c.stroke()
-        }
-      }
-      if(style==='curtain'||style==='cotton'){
-        c.save()
-        c.translate(192,192)
-        c.rotate(Math.PI/4)
-        for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++){
-          c.strokeStyle=style==='cotton'?'#ffe9d888':'#3d1a19cf'
-          c.lineWidth=style==='cotton'?2:4
-          const px=x*54.306,py=y*54.306
-          c.strokeRect(px,py,54.306,54.306)
-          c.beginPath()
-          for(let k=0;k<6;k++){
-            const angle=Math.PI*k/3
-            const ox=px+27+7*Math.cos(angle),oy=py+27+7*Math.sin(angle)
-            c.moveTo(ox+5,oy); c.arc(ox,oy,5,0,2*Math.PI)
-          }
-          c.fillStyle=style==='cotton'?'#ffdd9d88':'#bc6f4c99'; c.fill()
-        }
-        c.restore()
-        if(style==='curtain')for(let i=0;i<384;i++){
-          c.fillStyle='rgba(20,5,10,'+(.24+.23*Math.sin(i*Math.PI/24))+')'
-          c.fillRect(i,0,1,384)
         }
       }
       for(let i=0;i<10000;i++){
@@ -450,15 +428,47 @@ export function createFirstYear() {
   slab(wall,-5.72,1.6,roomZ,.17,3.2,3.84,true)
   windowBars(-5.59,roomZ,2.184)
   box(paint,-5.488,.786,roomZ,.245,.069,2.233)
-  const curtain=finish('#925333','curtain',.634)
-  tube(steel,-5.459,2.418,roomZ,.024,2.28,half)
-  for(const s of [-1,1]){
-    slab(curtain,-5.452,1.659,roomZ+s*.794,.049,1.484,.52)
-    for(let i=-2;i<=2;i++){
-      const z=roomZ+s*.794+i*.107
-      box(curtain,-5.418,1.674,z,.042,1.469,.08)
-      place(new THREE.TorusGeometry(.041,.006,5,16),ebony,-5.459,2.409,z)
-    }
+  const curtain=curtainMaterial('diamond')
+  tube(steel,-5.459,2.418,roomZ,.016,2.28,half)
+  for(const s of [-1,1])hangCurtain(scene,curtain,-5.459,2.418,roomZ+s*.788,half,.557,1.49,4)
+  // 06:59 and 07:11, dark floral print, ochre pillow, and lavender on
+  // the opposite cot. The colour fields and repeats are estimates.
+  function cotton(kind:'floral'|'lilac'|'pillow'|'fold'){
+    return texture(768,384,c=>{
+      const lilac=kind==='lilac'
+      c.fillStyle={floral:'#4b202c',lilac:'#947ab6',pillow:'#a35c23',fold:'#d99072'}[kind]
+      c.fillRect(0,0,768,384)
+      const step=lilac?131:kind==='pillow'?272:88
+      if(lilac){
+        c.strokeStyle='#675193';c.lineWidth=3
+        for(let x=-512;x<1024;x+=33)for(const s of [-1,1]){
+          c.beginPath(); c.moveTo(x,0);c.lineTo(x+s*384,384);c.stroke()
+        }
+      }
+      for(let j=-1;j<7;j++)for(let i=-1;i<11;i++){
+        c.save()
+        c.translate(step*(i+.3+.45*(j%2)),step*(j+.4))
+        const tone=lilac?'#edc67d':kind==='pillow'?(i%2?'#fff7c9':'#ea6980'):i%2?'#d78d73':'#f4c79c'
+        c.rotate(roll()*6)
+        for(let k=0;k<11;k++){
+          c.rotate(2*Math.PI/11)
+          c.beginPath();c.ellipse(0,step*.214,step*.079,step*.161,.22,0,2*Math.PI)
+          c.fillStyle=tone;c.fill();c.strokeStyle='#6d2a5588';c.lineWidth=1.7;c.stroke()
+          c.beginPath();c.ellipse(0,step*.192,step*.022,step*.088,.29,0,2*Math.PI)
+          c.fillStyle='#fff2eca6';c.fill()
+        }
+        c.beginPath();c.arc(0,0,.11*step,0,2*Math.PI);c.fillStyle='#b45e52';c.fill()
+        c.restore()
+      }
+      if(lilac)for(const v of [48,310]){
+        c.fillStyle='#e3c995';c.fillRect(0,v,768,26)
+        c.fillStyle='#674681';c.fillRect(0,v+9,768,8)
+      }
+      for(let i=0;i<768;i+=3){
+        c.fillStyle='#2c163720';c.fillRect(i,0,1,384)
+        c.fillStyle='#fff6db24';c.fillRect(0,i,768,1)
+      }
+    })
   }
   fan(-3.49,roomZ)
   slab(blue,-2.012,1.138,-6.079,1.03,2.276,.071,true)
@@ -483,7 +493,7 @@ export function createFirstYear() {
       block(-4.69,z,.432,.83)
     }
     const bedZ=roomZ+s*1.333
-    const cover=finish(s<0?'#9a82bd':'#813932','cotton',1.341)
+    const cover=cotton(s<0?'lilac':'floral')
     const mattressX=s<0?-3.388:-3.653
     box(frame,mattressX,.397,bedZ,1.969,.064,.866)
     for(const t of [-1,1]){
@@ -491,17 +501,33 @@ export function createFirstYear() {
       for(const q of [-1,1])tube(frame,x,t<0?.352:.244,bedZ+q*.412,.022,t<0?.704:.488)
       tube(frame,x,t<0?.704:.488,bedZ,.022,.845,half)
     }
-    slab(cover,mattressX,.502,bedZ,1.93,.152,.862)
-    for(const t of [-1,1])box('#d6b78e',mattressX,.578,bedZ+t*.394,1.9,.008,.061)
-    box(s<0?'#ebd4ba':'#d29d55',mattressX-.698,.621,bedZ,.479,.142,.741,.059)
+    cushion(scene,cover,mattressX,.502,bedZ,1.93,.152,.862)
+    const pillowX=mattressX-.714
+    cushion(scene,cotton(s<0?'lilac':'pillow'),pillowX,.637,bedZ,.436,.133,.729,-.042,true)
+    if(s<0){
+      const fold=cotton('fold')
+      for(let i=0;i<2;i++)cushion(scene,fold,pillowX,.733+.042*i,bedZ,.434,.051,.676,.025+i*.051)
+    }
+    shadow(pillowX,bedZ,.715,1.13,.59)
     shadow(mattressX,bedZ,2.79,1.53)
     block(mattressX,bedZ,1.997,.873)
     const p=roomZ+s*.52
     slab(oak,-5.039,.754,p,.77,.054,1.029,true)
     for(const t of [-1,1])for(const q of [-1,1])box(frame,-5.039+t*.328,.368,p+q*.459,.036,.736,.036)
     shadow(-5.039,p,1.51,2.33)
+    chair(-4.464,p,1)
+    block(-4.464,p,.471,.458)
+    // Unoccupied hanging pegs above each bed.
+    const wallZ=roomZ+s*1.827
+    for(const x of [-3.28,-3.127,-2.974]){
+      tube(steel,x,1.939,wallZ,.015,.086,half)
+      tube(steel,x,1.956,wallZ-s*.04,.011,.054)
+    }
   }
   outlet(-3.245,-7.41)
+  box('#eee6d4',-3.82,1.23,-3.755,.173,.102,.035)
+  for(const dx of [-.043,-.006])box(white,-3.82+dx,1.23,-3.775,.026,.051,.015)
+  for(const dx of [-.016,.016,0])box(ebony,-3.776+dx,1.23+(dx?-.01:.015),-3.775,.008,.01,.005)
   // Twelve labelled cubicles, two ranks of four basins and three urinals.
   const end=-25.2
   slab(blueTile,-.29,-.06,-18.6,5.02,.12,13.2)
