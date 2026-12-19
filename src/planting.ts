@@ -27,6 +27,9 @@ export const beds = [
   [-69.3,231],
 ] as const
 
+export const fanPalms = [[114,-36,1.1],[119,-54,.78],[121,-101,1.17],[144,-119,.92]] as const
+export const limestone = [[110,-29],[113,-44],[112,-83],[133,-116]] as const
+
 const entries = [
   [99, 155, -148, -15], // landscaped lawn facing the School of Architecture
   [164, 171, -149, -17], // Vendhar shopfronts
@@ -209,6 +212,20 @@ export function plantCampus(): Plant[] {
   }
   for (const [x,z] of [[109,-35],[112,-42],[113,-87],[114,-107],[114,-127],[137,-130],[148,-47]]) {
     for (let j=0;j<14;j++) plants.push({x:x+garden()*3,z:z+garden()*3,kind:'grass',height:.3+garden()*.42})
+  }
+
+  // Short ground cover under the silver palms and between the limestone.
+  // Keep these last so the existing trees retain their seeded variants.
+  for (const [x,z,h] of fanPalms) {
+    for (let i=0;i<15;i++) {
+      const a=i*2.4, r=(.68+garden()*.94)*h
+      plants.push({x:x+Math.cos(a)*r, z:z+Math.sin(a)*r*.8,
+        height:h*(.24+garden()*.18), kind:i%3===0?'bush':'grass'})
+    }
+  }
+  for (const [x,z] of limestone) {
+    for (let i=0;i<7;i++) plants.push({x:x+garden()*2.2,z:z+garden()*2.4,
+      kind:i%3===1?'bush':'grass',height:.28+garden()*.26})
   }
 
   for (const p of plants) {

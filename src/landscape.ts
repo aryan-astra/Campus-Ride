@@ -2,7 +2,8 @@ import * as T from 'three'
 import { randomSequence } from './data.ts'
 import { Parts, paint } from './geometry.ts'
 import { blockedForPlanting as blocked, roadClearance } from './motion.ts'
-import { beds } from './planting.ts'
+import { beds, fanPalms, limestone } from './planting.ts'
+import { garden, gardenWalk, wallX } from './garden.ts'
 
 const cream = '#efe9da', steel = '#505659', cap = '#b3afa4'
 
@@ -78,14 +79,14 @@ function fans(p: Parts) {
     const normal=out.clone().multiplyScalar(-Math.sin(tilt)).setY(Math.cos(tilt))
     const dir=out.clone().multiplyScalar(Math.cos(tilt)).setY(Math.sin(tilt))
     const root=v(0,1.58,0), base=root.clone().addScaledVector(dir,.88)
-    const tint=new T.Color(i<6 ? '#789077' : '#a4b9a1').multiplyScalar(.76+.49*rand())
+    const tint=new T.Color(i<6 ? '#4c695c' : '#8da99c').multiplyScalar(.71+.46*rand())
     tri(root,base.clone().addScaledVector(side,.065),base.clone().addScaledVector(side,-.065),tint)
     const ray=(angle:number,len:number,d:number)=>base.clone().addScaledVector(dir,len*Math.cos(angle))
       .addScaledVector(side,len*Math.sin(angle)).addScaledVector(normal,d)
     for (let j=0;j<22;j++) {
       const u=(j-11)*.117, t=(1.47-.38*Math.abs(u))*(.87+.19*rand())
-      const tip=ray(u+.058,t,-.11)
-      const l=ray(u,t*.72,0), r=ray(u+.117,t*.72,0), mid=ray(u+.058,t*.8,.069)
+      const tip=ray(u+.058,t,-.14-.10*Math.cos(j*3.3+i))
+      const l=ray(u,t*.55,0), r=ray(u+.117,t*.55,0), mid=ray(u+.058,t*.66,.059)
       tri(base,l,mid,tint); tri(l,tip,mid,tint)
       const dark=tint.clone().multiplyScalar(.76)
       tri(base,mid,r,dark); tri(mid,tip,r,dark)
@@ -95,11 +96,16 @@ function fans(p: Parts) {
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   geo.computeVertexNormals()
-  const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),4)
-  for(const [i,[x,z,h]] of [[114,-36,1.1],[119,-54,.78],[121,-101,1.17],[144,-119,.92]].entries()) {
+  const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),fanPalms.length)
+  for(const [i,[x,z,h]] of fanPalms.entries()) {
     mesh.setMatrixAt(i,new T.Matrix4().makeRotationY(i).scale(v(h,h,h)).setPosition(x,0,z))
-    p.cyl('#89664b',x,.8*h,z,.28*h,1.72*h,.85,10)
-    for(let j=0;j<14;j++)p.box(j%2?'#675337':'#9f8868',x,(.08+j*.107)*h,z,.52*h,.14*h,.52*h,j*1.7,.09)
+    p.cyl('#453527',x,.8*h,z,.236*h,1.72*h,.85,10)
+    // Remnants of the cut, overlapping fan stems spiral up the trunk.
+    for(let j=0;j<52;j++){
+      const a=j*2.4, r=(.2-.029*Math.sin(j*.062))*h
+      p.box(['#70543c','#80634a','#503e32'][j%3],x+r*Math.sin(a),(.057+j*.029)*h,
+        z+r*Math.cos(a),.198*h,.232*h,.128*h,a,.55,.48)
+    }
   }
   mesh.receiveShadow=mesh.castShadow=true
   p.root.add(mesh)
@@ -107,15 +113,7 @@ function fans(p: Parts) {
 
 export function createLandscape(): T.Group {
   const p=new Parts(100), rand=randomSequence(783252)
-  const grass=paint(512,512,c=>{
-    const pixels=c.createImageData(512,512)
-    for(let i=0;i<pixels.data.length;i+=4){
-      const x=(i>>2)%512, y=i>>11
-      const v=(rand()+rand()-1)*54+9*Math.sin(x*.0491+Math.sin(y*.06136))+5*Math.sin(y*.0368)
-      pixels.data.set([133+v,154+v,70+v*.82,255],i)
-    }
-    c.putImageData(pixels,0,0)
-  })
+  garden(p,rand)
   const brick=paving()
   function plane(map:T.Texture,x:number,z:number,w:number,d:number,scale:number,y:number,angle=0){
     map.wrapS=map.wrapT=T.RepeatWrapping
@@ -126,27 +124,28 @@ export function createLandscape(): T.Group {
     mesh.position.set(x,y,z);mesh.rotation.y=angle
     mesh.receiveShadow=true;p.root.add(mesh)
   }
-  plane(grass,130,-81.5,49,131,12,-.013,-.01)
-  plane(brick,102.5,-81,6.4,132,4,.003,-.01)
+  plane(brick,127.17,-152,55.5,11.0,4,-.018)
+  plane(gardenWalk(),102.5,-81,6.4,132,6.4,.003,-.01)
   plane(brick,167.89,-84,7.18,128,4,.003,-.009)
   plane(brick,53,-11.69,44,8.86,4,.003,-.026)
   // Pavers are set just above the local ground so kerb edges stay visible.
   for(const [a,b] of [[-147,-69],[-64,-41],[-34,-16]]){
-    const z=(a+b)/2,x=105.73+(z+81)*.01
+    const z=(a+b)/2,x=wallX(z)
     p.box(cream,x,.105,z,.29,.34,b-a,-.01)
     p.box('#8c8c83',x,.296,z,.34,.052,b-a,-.01)
     p.box('#b3a999',x,.012,z,.33,.084,b-a,-.01)
-    for(let i=a;i<b;i+=2) p.box('#b9b4a9',105.73+(i+81)*.01,.13,i,.297,.29,.018)
+    for(let i=a;i<b;i+=2) p.box('#b9b4a9',wallX(i),.13,i,.297,.29,.018)
+    for(let i=a+3;i<b;i+=7.5) p.box('#3b3935',wallX(i),.148,i,.343,.353,.139,-.01)
   }
   for(const z of [-41,-34,-69,-64]) {
-    const x=105.73+(z+81)*.01
+    const x=wallX(z)
     p.box(cream,x,.875,z,.59,1.81,.59)
     for(const h of [.12,.73,1.25,1.65])p.box('#c0baae',x,h,z,.603,.034,.603)
     p.box(cream,x,1.78,z,.73,.144,.73)
     p.box(cream,x,1.9,z,.59,.136,.59)
   }
   fans(p)
-  for(const [x,z] of [[110,-29],[113,-44],[112,-83],[133,-116]]) for(let j=0;j<4;j++){
+  for(const [x,z] of limestone) for(let j=0;j<4;j++){
     const h=.23+rand()*.43
     p.ball(j%2?'#b7b5a8':'#dddacc',x+rand()*1.83,h*.17,z+rand()*2.1,h*1.6,h,h*1.38,.3)
   }
