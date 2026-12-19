@@ -52,8 +52,8 @@ test('forward movement enters each doorway without reopening it on exit',()=>{
   }
 })
 test('University Building routes through the west entrance and Java stays outdoors',()=>{
-  assert.equal(entrances.length,10)
-  assert.equal(doors.length,9)
+  assert.equal(entrances.length,12)
+  assert.equal(doors.length,11)
   assert.equal(entrances[7],java)
   assert.equal(doorFor(destinations[6]),7)
   assert.equal(doorFor(destinations[1]),8)

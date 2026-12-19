@@ -20,12 +20,12 @@ export const entrances:Door[]=[
   {name:'T. P. Ganesan Auditorium',description:'Right of the globe · main hall',stop:10,x:314.324,z:-177.455,yaw:-.000948},
   // Fifth shop bay from the north end of the restaurant wing, facing the plaza.
   {name:'Vendhar Square',description:'Food gallery and upstairs dining',stop:24,x:171.510,z:-127.606,yaw:1.57943},
-  {name:'Nalan Block',description:'Hostel dining hall',stop:25,x:80,z:175,yaw:-1.557}
+  {name:'Nalan Block',description:'Hostel dining hall',stop:25,x:36.445,z:177.332,yaw:1.58986}
 ]
 // Only enclosed destinations have room slots in the world.
 export const doors=entrances.filter(d=>d!==java)
 // Academic buildings use their full stair and terrace profiles in motion.ts.
-const lowSteps=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8&&d.stop!==10)
+const lowSteps=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8&&d.stop!==10&&d.stop!==25)
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){
   return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}

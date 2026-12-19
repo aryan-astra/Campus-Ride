@@ -7,12 +7,14 @@ const ub={x:-211.965,z:-44.855,yaw:1.724875676}
 const library={x:-144.325,z:-48.62,yaw:-1.656489038}
 const tech={x:144.18,z:-173.78,yaw:-.077984883}
 const tp2={x:204.34,z:-168.34,yaw:-.001171646}
+const nalan={x:36.625,z:177.335,yaw:1.58986}
 const hall={x:302.82,z:-177.86,yaw:-.000948316}
 for(const [name,wall,side,top,run,rise,count] of [
   ['University Building',ub,0,6.82,4.5,1.63,10],
   ['Library',library,0,2.06,.94,.4,3],
   ['Tech Park',tech,-2.73,3.43,6.52,3.5,20],
   ['Tech Park 2',tp2,0,.16,4.16,1.94,12],
+  ['Nalan Block',nalan,0,2.34,1.36,.68,4],
   ['Auditorium',hall,8,7.56,2.75,1.16,7]
 ] as const){
   test(name+' matches the centre of every tread and climbs smoothly',()=>{
@@ -34,10 +36,19 @@ for(const [name,wall,side,top,run,rise,count] of [
   })
 }
 
+test('both dining hall ramps clear their railings and meet the top step',()=>{
+  for(const sign of [-1,1])for(let i=0;i<=16;i++){
+    const p=approach(nalan,1.38,sign*(6.5+i/2))
+    assert.ok(onFoot(p.x,p.z))
+    assert.ok(Math.abs(elevation(p)-(.68-.66*i/16))<.001)
+  }
+})
+
 test('stair edges, columns, handrails and the globe cannot be walked through',()=>{
   for(const [wall,d,u] of [
     [ub,9,13],[ub,5.33,-6],[ub,3,18.34],[library,7.15,5.86],
     [library,3.55,-10.49],[library,5.41,-8.09],[library,4.09,-6.992],[tech,6,-12.97],[tp2,3,10.43],[tp2,1,-11.68],
+    [nalan,3.1,3.2],[nalan,2.34,-10],[nalan,.42,8],
     [hall,9,15.13],[hall,5.62,0],[hall,5.62,3.48],[hall,7,-19.75]
   ] as const){
     const p=approach(wall,d,u)

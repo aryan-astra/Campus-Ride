@@ -1,7 +1,7 @@
 import { campus, destinations, distanceSq, within, walkOnly, type Point, type Road } from './data.ts'
 
 import { javaSolids } from './javaLayout.ts'
-import { dynamics, type Driver, type Mode, type Surface } from './physics.ts'
+import { clamp, dynamics, type Driver, type Mode, type Surface } from './physics.ts'
 export { clamp, damp, type Driver, type Mode, type Surface } from './physics.ts'
 export const start = (): Driver => ({...destinations[0], speed:0, steer:0, mode:'bike',trip:0,
   yawRate:0,lateralSpeed:0,braking:false,surface:'pavers'})
@@ -130,10 +130,10 @@ function stairs(d:number,top:number,run:number,rise:number,count:number){
   return rise*(i+a*a*(3-2*a))/count
 }
 
-const sannasi=facade(1447068325,-1,true)
+const sannasi=facade(1447068325,-1,true),nalan=facade(1443283733,0)
 // The south end of the library terrace stops at the bend in MG Road.
 const libraryReach=(u:number)=>u<0?15.7:23.75
-const fronts=[university,bank,library,tech,extension,auditorium,sannasi]
+const fronts=[university,bank,library,tech,extension,auditorium,sannasi,nalan]
 export function terraceHeight(x:number,z:number){
   for(const f of fronts){
     const a=x-f.x,b=z-f.z
@@ -157,6 +157,10 @@ export function terraceHeight(x:number,z:number){
       if(w<=14&&d<10.13)return stairs(d,3.43,6.52,3.5,20)
     }else if(f===extension){
       if(w<=10.75&&d<4.5)return stairs(d,.16,4.16,1.94,12)
+    }else if(f===nalan){
+      if(w<=6.5&&d<=2.34)return .68
+      if(w<=14.51&&d>=.42&&d<=2.34)return .68-clamp(w-6.5,0,8)*.66/8
+      if(w<=3.2&&d>2.34&&d<3.87)return stairs(d,2.34,1.36,.68,4)
     }else if(f===sannasi){
       if(u>=3.1&&u<=9.39&&d>=2.36&&d<=3.8)return .42-.40*Math.max(0,u-4.34)/5.05
       if(w<4.35&&d<3.53)return stairs(d,2.34,1.02,.42,3)
@@ -205,6 +209,11 @@ export function terraceBarrier(x:number,z:number,r:number){
       if(w<10.75+r&&d<.18+r)return true
       if(w>10.35-r&&w<10.75+r&&d<4.32+r)return true
       if(Math.abs(w-11.68)<.98+r&&d<2.21+r)return true
+    }else if(f===nalan){
+      if(w<14.5+r&&d<.18+r)return true
+      if(w>3.2-r&&w<14.5+r&&Math.abs(d-2.34)<.045+r)return true
+      if(w>6.5-r&&w<14.5+r&&Math.abs(d-.42)<.045+r)return true
+      if(Math.abs(w-3.2)<.045+r&&d>=2.34-r&&d<=3.7+r)return true
     }else if(f===sannasi){
       if(w<4.35+r&&d<1.12+r)return true
       if(Math.abs(w-3.79)<.37+r&&Math.abs(d-1.90)<.37+r)return true
