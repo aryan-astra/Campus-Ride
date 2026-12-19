@@ -177,10 +177,12 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     renderer.shadowMap.enabled=detail>0
   }
   const eye=new T.Vector3()
+  let stride=0
   function render(dt:number,t:number,brake:boolean,dragging:boolean,move:number,turn:number,strafe:number,walker?:Pose,step=0){
     const narrow=Math.max(0,1-camera.aspect)
     if(room){
-      phase+=advance(local,dt,move,turn,strafe,2.36,room.canMove)*4.7
+      stride=advance(local,dt,move,turn,strafe,2.36,room.canMove)
+      phase+=stride*4.7
       const {x,z,yaw}=local
       room.update(dt,x,z)
       aim(x,(room.eyeHeight?.(x,z)??1.625)+.016*Math.sin(phase),z,yaw,lookY,73+narrow*21)
@@ -251,6 +253,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     if(detail>=2)renderLit(scene,camera,detail,true)
     else renderer.render(scene,camera)
   }
-  return {camera,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
+  return {camera,stride:()=>stride,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }
