@@ -45,8 +45,12 @@ export function createOori() {
     face(shadow,x,y+.006,z,w,d,0,-half)
   }
 
+  // The uncut view down the wet aisle continues beyond the mirror to
+  // exposed taps and then the screened fixtures. Keep the entry in place.
+  const pitch=1.345,stalls=8,wetEnd=8.6+(stalls-4)*pitch
+  const wetWidth=wetEnd-1.6,wetCentre=1.6+wetWidth/2
   const cream='#f3e9cd',brown='#744028',red='#7d3123',metal='#abb6b5',ink='#273236',green='#125135',oak='#a9703d'
-  for(const [x,z] of [[0,4],[-5.8,-5],[5.6,-7],[0,-9.7]]){
+  for(const [x,z] of [[0,4],[-5.8,-5],[5.6,-7],[11.5,-7.46],[0,-9.7]]){
     const light=new T.PointLight(x<0?0xfff9e1:0xeaffff,15,7)
     light.position.set(x,2.87,z)
     scene.add(light)
@@ -97,8 +101,11 @@ export function createOori() {
   for(const [x,z,w,d] of [[0,-8.96,1.65,3.85],[-3.615,3.41,2.408,3.4],[3.815,3.41,2.01,3.4],[0,6.514,1.4,2.01]]){
     face(gleam,x,.004,z,w,d,0,-half)
   }
-  const marble=surface('marble'),wood=surface('wood')
-  for(const [x,z,w,d,mat] of [[0,3.75,10,7.5,marble],[0,-5.5,3.2,11,marble],[-5.1,-5.15,7,4.3,surface('stone')],[5.1,-7.15,7,4.3,surface('tile')]] as const){
+  const marble=surface('marble'),wood=surface('wood'),wet=surface('tile')
+  const tileSize=4.3/12
+  wet.map!.wrapS=T.RepeatWrapping
+  wet.map!.repeat.x=wetWidth/4.3
+  for(const [x,z,w,d,mat] of [[0,3.75,10,7.5,marble],[0,-5.5,3.2,11,marble],[-5.1,-5.15,7,4.3,surface('stone')],[wetCentre,-7.15,wetWidth,4.3,wet]] as const){
     face(mat,x,0,z,w,d,0,-half)
     p.box('#f5efdf',x,3.25,z,w,.12,d)
     for(const delta of [-.235,.235]){
@@ -112,15 +119,16 @@ export function createOori() {
     p.box(c,x,y,z,w,h,d);block(x,z,w,d)
     shade(x,0,z,w+.45,d+.45)
   }
+  const wetStripe=1.053
   function wall(x:number,z:number,w:number,d:number,plain=false){
     solid(cream,x,1.60,z,w,3.2,d)
     p.box(ink,x,.068,z,w+.02,.136,d+.02)
     if(plain)return
-    const h=x<1.7?1.6:2.7
+    const h=x>1.7&&z<0?2.7:1.6
     for(let y=.15;y<h;y+=.301)p.box('#efe2c9',x,y+.147,z,w+.009,.294,d+.009)
-    p.box(red,x,1.38,z,w+.013,.096,d+.013)
+    p.box(red,x,x>1.7&&z<0?wetStripe:1.38,z,w+.013,.096,d+.013)
     for(let t=.38;t<Math.max(w,d);t+=.38)
-      p.box('#d7c9b3',x+(w>d?t-w/2:0),.706,z+(w>d?0:t-d/2),w>d?.005:w+.011,1.2,w>d?d+.011:.005)
+      p.box('#d7c9b3',x+(w>d?t-w/2:0),h/2,z+(w>d?0:t-d/2),w>d?.005:w+.011,h,w>d?d+.011:.005)
   }
   const glass=painted(256,256,c=>{
     const g=c.createLinearGradient(0,0,0,256)
@@ -157,10 +165,10 @@ export function createOori() {
     p.box(brown,s*1.6,2.29,z,.158,.086,1.25)
     for(const side of [-1,1]){
       solid(brown,s*1.6,1.15,z+.58*side,.15,2.3,.083)
-      wall(s*5.15,z+side*2.2,7,.11,s<0)
+      wall(s<0?-5.15:wetCentre+.05,z+side*2.2,s<0?7:wetWidth,.11,s<0)
     }
-    wall(s*8.65,z,.11,4.41,s<0)
-    label(s<0?'OORI   •   4 BED':'WASHROOM',1.04,.253,s*1.529,2.555,z,-s*half)
+    wall(s<0?-8.65:wetEnd+.05,z,.11,4.41,s<0)
+    label(s<0?'OORI   •   4 BED':'COMMON BATHROOM',s<0?1.04:1.29,.253,s*1.529,2.555,z,-s*half)
     for(const y of [3.01,3.105])p.box(metal,s*1.44,y,-5.5,.046,.046,11)
   }
   // Through-bolts with a hanging hasp and keeper rings.
@@ -298,21 +306,24 @@ export function createOori() {
   p.box('#fffae8',-5.3,2.721,-7.135,1.027,.343,.259)
   for(let i=0;i<4;i++)p.box(ink,-5.3,2.588+.014*i,-6.997,.945,.007,.024)
   p.box('#5bc49a',-4.916,2.713,-6.993,.04,.013,.02)
-  // The full mirror shows the row of stall doors on the opposite wall.
-  const reflection=painted(768,216,c=>{
-    c.fillStyle='#dacfb3';c.fillRect(0,0,768,216)
-    c.fillStyle='#7c3322';c.fillRect(0,151,768,14)
-    for(let i=0;i<6;i++){
-      c.fillStyle='#71432f';c.fillRect(i*141+14,5,105,211)
-      c.fillStyle=i%2?'#a56a46':'#81786a';c.fillRect(i*141+23,15,88,201)
-      c.fillStyle='#c8cfcd';c.fillRect(i*141+34,188,35,4)
-    }
-    const g=c.createLinearGradient(0,0,768,100)
-    g.addColorStop(0,'#b6caca73');g.addColorStop(.4,'#deecec40');g.addColorStop(1,'#e7f2e688')
-    c.fillStyle=g;c.fillRect(0,0,768,216)
-  })
+  // Across the aisle the timber cubicles are visible in this mirror (04:28).
+  // The bedroom and washroom never face the player simultaneously.
   p.box(ink,5.49,1.733,-9.239,4.72,1.034,.064)
-  face(reflection,5.49,1.733,-9.202,4.636,.962)
+  const washMirror=new Reflector(new T.PlaneGeometry(4.636,.962),{
+    textureWidth:768,textureHeight:192,multisample:0,color:0x989a98
+  })
+  washMirror.position.set(5.49,1.733,-9.202)
+  scene.add(washMirror)
+  function tap(x:number,y:number,z:number,side=1){
+    p.ball('#908d83',x,y,z,.049,.049,.016)
+    p.box(metal,x,y,z+side*.074,.031,.037,.157)
+    p.cyl(metal,x,y-.021,z+side*.144,.021,.054)
+    p.cyl(ink,x,y-.05,z+side*.144,.016,.005)
+    p.cyl(metal,x,y+.043,z+side*.065,.013,.061)
+    p.box('#d3d6d0',x,y+.078,z+side*.065,.083,.018,.027)
+    p.cyl('#526880',x,y+.089,z+side*.065,.012,.007)
+    block(x,z+side*.075,.12,.165)
+  }
   // Section through the ceramic foot, outer wall, rolled rim and inset bowl.
   const basin=new T.LatheGeometry([
     [.09,-.181],[.48,-.158],[.88,-.094],[1,-.019],[1,.022],[.93,.036],[.8,.023],[.724,-.022],[.55,-.069],[.12,-.103],[0,-.104]
@@ -330,25 +341,102 @@ export function createOori() {
     p.box(metal,x,1.06,-9.093,.031,.023,.114)
     p.cyl(metal,x,.952,-8.957,.026,.054)
   }
-  for(let j=0;j<3;j++)for(let i=0;i<27;i++)p.box('#817c68',3.044+i*.2,2.438+.169*j,-9.236,.128,.063,.029)
-  for(let i=0;i<5;i++){
-    const x=2.51+1.345*i
+  // The upper ventilation bricks and taps between the mirror and the
+  // stone dividers are clearest when the camera turns back at 04:25–04:29.
+  for(let j=0;j<3;j++)for(let i=0;i<51;i++){
+    const x=3.04+i*.2,y=2.438+.169*j
+    p.box('#807866',x,y,-9.236,.129,.069,.029)
+    p.box('#c6be9d',x,y-.028,-9.218,.117,.009,.019)
+  }
+  for(const x of [8.46,9.53,10.60])tap(x,.766,-9.282)
+  for(const x of [3.02,7.97,11.06]){
+    p.box('#eee5ca',x,2.983,-7.15,.271,.4,4.277)
+    p.box('#eee5ca',x,1.404,-9.19,.27,2.808,.176)
+    p.box(red,x,wetStripe,-9.195,.274,.096,.189)
+    block(x,-9.19,.27,.176)
+  }
+  // 04:23.58–04:24.55. Three wall fixtures on a low run of ochre tile.
+  // The basin mouth is taller at the back, with its lower lip projecting
+  // further into the aisle. Reuse a single mould and divider profile.
+  const ceramic=new T.LatheGeometry([
+    [0,.002],[.76,.002],[.96,.044],[1,.098],[.973,.15],
+    [.925,.167],[.841,.159],[.768,.099],[.615,.058],[0,.039]
+  ].map(([r,y])=>new T.Vector2(r,y)),28)
+  ceramic.rotateX(half)
+  const rim=ceramic.attributes.position
+  for(let i=0;i<rim.count;i++){
+    const y=rim.getY(i),reach=rim.getZ(i)
+    rim.setXYZ(i,rim.getX(i)*.201,y*.326,reach*(1+.93*Math.max(0,-y)**2))
+  }
+  ceramic.computeVertexNormals()
+  const profile=new T.Shape()
+  profile.moveTo(0,0);profile.lineTo(.56,0);profile.lineTo(.56,1.245)
+  profile.lineTo(.394,1.46);profile.lineTo(0,1.46);profile.closePath()
+  const slab=new T.ExtrudeGeometry(profile,{depth:.033,bevelSegments:1,bevelThickness:.003,bevelSize:.004})
+  slab.rotateY(-half)
+  const firstScreen=11.2,spacing=.851,riser=.075
+  const ledge=firstScreen+spacing*1.5,run=spacing*3+.145
+  p.box('#b17a4e',ledge,riser*.5,-8.922,run,riser,.743)
+  const tread=wet.clone()
+  tread.map=wet.map!.clone()
+  tread.map.repeat.set(run/4.3,.743/4.3)
+  tread.map.needsUpdate=true
+  face(tread,ledge,riser+.001,-8.922,run,.743,0,-half)
+  for(let i=0;i*tileSize<run;i++)p.box('#80583b',ledge-run/2+i*tileSize,.037,-8.549,.006,riser,.006)
+  for(let i=0;i<=3;i++){
+    const x=firstScreen+i*spacing
+    p.add(slab,'#515550',x+.0165,riser,-9.28)
+    block(x,-9,.043,.57)
+    p.box('#777a72',x,.691,-8.714,.036,1.229,.006)
+    for(const h of [.338,1.338])p.box(ink,x,h,-9.265,.086,.062,.044)
+    if(i===3)break
+    const u=x+spacing/2
+    p.add(ceramic,'#fffdf8',u,.896,-9.281)
+    p.cyl(metal,u,1.287,-9.215,.014,.169)
+    p.box(metal,u,1.353,-9.238,.033,.034,.096)
+    p.cyl(metal,u,1.238,-9.211,.031,.047)
+    p.ball('#8c938b',u,.654,-9.205,.034,.016,.028)
+    p.cyl('#d6d2c6',u,.349,-9.183,.035,.548)
+    p.cyl('#887e70',u,.098,-9.183,.047,.036)
+    shade(u,riser,-8.957,.645,.559)
+    block(u,-9.124,.416,.349)
+  }
+  for(let i=0;i<=stalls;i++){
+    const x=2.51+pitch*i
     wall(x,-5.862,.1,1.623)
-    if(i===4)break
+    if(i===stalls)break
     const m=x+.677
     for(const a of [-1,1]){
       solid('#f3e7cf',m+a*.543,1.303,-6.654,.205,2.606,.116)
-      p.box(red,m+a*.543,1.38,-6.654,.206,.105,.132)
+      p.box(red,m+a*.543,wetStripe,-6.654,.206,.105,.132)
       p.box(brown,m+a*.434,1.154,-6.654,.065,2.309,.14)
     }
     p.box(brown,m,2.287,-6.654,.912,.059,.129)
-    if(i===1){
+    const shut=i===1||i===6
+    if(shut){
       p.box(metal,m+.33,1.136,-6.719,.027,.206,.025)
       bolt(m+.186,.905,-6.711)
-    }else p.box(metal,m-.358,1.172,-5.897,.028,.198,.027)
-    if(i===1)solid(oak,m,1.15,-6.656,.824,2.26,.056)
-    else solid('#965329',m-.424,1.15,-6.199,.047,2.26,.843)
-    if(i<2){
+      solid(oak,m,1.15,-6.656,.824,2.26,.056)
+      face(wood,m,1.15,-6.687,.819,2.254,pi)
+    }else{
+      p.box(metal,m-.358,1.172,-5.897,.028,.198,.027)
+      solid('#965329',m-.424,1.15,-6.199,.047,2.26,.843)
+      face(wood,m-.397,1.15,-6.199,.836,2.255,half)
+    }
+    for(let r=0;r<3;r++)for(let c=0;c<4;c++)
+      p.box('#8b816c',m+.181*c-.266,2.376+r*.159,-5.019,.118,.065,.019)
+    if(i>=4){
+      // White floor-level pan visible at 04:12, with tiled clearance around it.
+      p.box('#fffaf0',m,.01,-5.791,.528,.019,.636)
+      p.ball('#c1b9ab',m,.021,-5.81,.148,.009,.261)
+      p.ball('#564f49',m,.032,-5.921,.083,.006,.086)
+      for(const s of [-1,1]){
+        p.box('#efe9de',m+s*.198,.027,-5.806,.111,.021,.419)
+        for(let j=0;j<10;j++)p.box('#faf8f2',m+s*.198,.04,-5.974+.036*j,.106,.007,.012)
+      }
+      p.box('#fdf9ed',m,.048,-5.496,.269,.074,.045)
+      tap(m+.414,.562,-5.014,-1)
+    }else if(i<2){
       solid('#fffbee',m,.19,-5.576,.421,.373,.644)
       p.ball('#fbfcf1',m,.348,-5.632,.241,.072,.344)
       p.ball('#b0b8b4',m,.414,-5.642,.167,.009,.229)
@@ -364,10 +452,16 @@ export function createOori() {
       p.box(ink,m,.005,-5.616,.12,.009,.12)
     }
   }
-  grille(8.526,-7.877,1.98,-half)
-  p.box(ink,8.429,2.301,-7.77,.078,.667,.667)
-  p.ball('#d5dcd5',8.392,2.301,-7.77,.02,.291,.291)
-  for(let i=0;i<4;i++)p.box(ink,8.364,2.301,-7.77,.038,.088,.574,0,0,i*pi/4)
+  // A perforated high vent surrounds the exhaust, above the tiled end wall.
+  for(let k=-5;k<=5;k++)for(let j=0;j<5;j++){
+    const z=-7.688+k*.198,y=2.154+j*.147
+    p.box('#514a40',wetEnd-.022,y,z,.027,.084,.135)
+    face(glow,wetEnd-.038,y-.012,z,.094,.039,-half)
+  }
+  p.box(ink,wetEnd-.086,2.44,-7.688,.108,.758,.758)
+  p.ball('#d5dcd5',wetEnd-.142,2.44,-7.688,.02,.317,.317)
+  for(let i=0;i<4;i++)p.box(ink,wetEnd-.17,2.44,-7.688,.038,.087,.596,0,0,i*pi/4)
+  p.ball('#666861',wetEnd-.198,2.44,-7.688,.063,.084,.084)
   for(const z of [-2.103,-7.963]){
     p.box('#d4d1c5',0,3.073,z,1.303,.103,.128)
     face(glow,0,3.013,z,1.255,.099,0,-half)
@@ -445,6 +539,21 @@ export function createOori() {
   p.box(ink,-1.171,1.077,-10.136,.031,.49,.563)
   p.box(metal,-1.05,.822,-10.136,.268,.068,.575)
   for(const a of [-1,1])p.box(metal,-1.114,1.206,-10.136+a*.133,.136,.044,.069)
+  // The hot water insert (03:37–03:40) shows a compact heater, hose
+  // and surface plumbing. Its precise position along this wing is unknown.
+  p.box('#e0e2d8',-1.412,2.412,-10.387,.27,.498,.383)
+  p.box('#157c83',-1.272,2.412,-10.387,.028,.493,.376)
+  p.box('#eef1e6',-1.254,2.421,-10.397,.032,.465,.334)
+  p.ball('#748486',-1.234,2.318,-10.393,.014,.051,.051)
+  p.ball('#ea662b',-1.217,2.433,-10.393,.006,.009,.009)
+  p.cyl('#ae8863',-1.502,1.834,-10.68,.014,.722)
+  p.box('#ae8863',-1.502,2.173,-10.483,.026,.026,.41)
+  p.box('#c4cabf',-1.513,2.396,-9.909,.05,.198,.149)
+  const hose=new T.CatmullRomCurve3([
+    new T.Vector3(-1.351,2.173,-10.34),new T.Vector3(-1.285,2.049,-10.31),
+    new T.Vector3(-1.303,1.986,-10.136),new T.Vector3(-1.369,1.623,-10.136)
+  ])
+  p.add(new T.TubeGeometry(hose,16,.011,6,false),'#bfc5ba',0,0,0)
   for(let j=0;j<2;j++){
     const z=-2.344-.454*j
     p.cyl(j?'#289d97':'#246ccb',1.205,.318,z,.169,.632,1.14)
@@ -473,10 +582,22 @@ export function createOori() {
   }
   function canMove(x:number,z:number){
     const inside=(z>=0&&z<7.5&&Math.abs(x)<5)||(z<=0&&z>-11&&Math.abs(x)<1.65)||
-      (x>=1.6&&x<8.6&&Math.abs(z+7.15)<2.15)||(x<=-1.6&&x>-8.6&&Math.abs(z+5.15)<2.15)
+      (x>=1.6&&x<wetEnd&&Math.abs(z+7.15)<2.15)||(x<=-1.6&&x>-8.6&&Math.abs(z+5.15)<2.15)
     return inside&&!obstacles.some(([a,b,c,d])=>x>a-.158&&z>b-.158&&x<c+.158&&z<d+.158)
   }
-  function update(dt:number,_x:number,_z:number){for(const fan of fans)fan.rotation.y-=dt*4.9}
+  function eyeHeight(x:number,z:number){
+    const inset=Math.min(run/2-Math.abs(x-ledge),-8.55-z,z+9.3)
+    return 1.625+riser*T.MathUtils.smoothstep(inset,-.07,.07)
+  }
+  function update(dt:number,x:number,z:number){
+    // A second reflector would render another full scene while drawing
+    // the first. In the corridor select by the nearest room entrance.
+    const wetSide=x>1.6||(x>=-1.6&&z< -6.15)
+    glassPanel.visible=!wetSide
+    washMirror.visible=wetSide
+    for(const fan of fans)fan.rotation.y-=dt*4.9
+  }
+  washMirror.visible=false
   const spawn:[number,number]=[0,5.37],exit:[number,number]=[0,6.986]
-  return {scene,spawn,exit,yaw:0,canMove,update}
+  return {scene,spawn,exit,yaw:0,canMove,eyeHeight,update}
 }
