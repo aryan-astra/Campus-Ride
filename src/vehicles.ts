@@ -92,11 +92,15 @@ class Parts {
     this.add(geo, tint, [0, 0, 0])
   }
 
-  bake(parent: THREE.Group, metalness = .06, roughness = .68) {
+  bake(parent: THREE.Group, metalness = .06, roughness = .68, clearcoat = 0) {
     const geo = mergeGeometries(this.geometries)
     for (const g of this.geometries) g.dispose()
     this.geometries.length = 0
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, metalness, roughness }))
+    const finish = {vertexColors:true, metalness, roughness}
+    const mat = clearcoat
+      ? new THREE.MeshPhysicalMaterial({...finish, clearcoat, clearcoatRoughness:.19})
+      : new THREE.MeshStandardMaterial(finish)
+    const mesh = new THREE.Mesh(geo, mat)
     mesh.castShadow = mesh.receiveShadow = true
     parent.add(mesh)
     return mesh
@@ -195,7 +199,7 @@ function bicycleFrame(parent: THREE.Group) {
   // Bright reflective paint on the down tube.
   frame.rod(ice,[0,.495,-.134],[0,.581,-.242],.034,.032,14)
   frame.rod(rubber,[0,.586,-.248],[0,.598,-.263],.032,.031,14)
-  frame.bake(parent, .22,.36)
+  frame.bake(parent, .31,.315,.62)
   return emitter.material
 }
 
@@ -398,6 +402,9 @@ function backpack(parent: THREE.Group) {
     [.167,.124,.029,.276],[.223,.122,.026,.274],[.236,.116,.023,.275],
     [.247,.085,.014,.272],[.25,.001,.001,.272]
   ],.58,24)
+  // Bound pocket seam, piping and the tiny woven pull at the top of the zip.
+  bag.wire(0xad6518, [[-.122,.144,.286],[-.098,.122,.299],[0,.121,.301],[.098,.122,.299],[.122,.144,.286]],.0024)
+  bag.wire(0xf4b348, [[-.119,.226,.289],[-.09,.237,.301],[0,.239,.302],[.09,.237,.301],[.119,.226,.289]],.0018)
   bag.wire(trim,[[-.12,.223,.288],[-.092,.234,.3],[0,.235,.3],[.092,.234,.3],[.12,.223,.288]],.004)
   bag.box(trim,[0,.157,.303],[.204,.02,.009],.004)
   bag.box(0xdedccc,[0,.157,.309],[.137,.009,.004])
@@ -524,7 +531,7 @@ function riderHead(parent: THREE.Group) {
   }
   shell.box(rubber,[0,-.006,.144],[.068,.026,.014],.006,[-.13,0,0])
   shell.box(0xdd2f22,[0,-.005,.152],[.052,.011,.006],.003,[-.13,0,0])
-  shell.bake(head,.13,.36)
+  shell.bake(head,.17,.32,.51)
   return head
 }
 
@@ -543,7 +550,7 @@ function createBike(): Vehicle {
   // Chest-mounted first-person view keeps the rider’s hands and controls in frame.
   const cockpit = pivot(bike,0,1.355,.018)
   cockpit.name = 'cockpit'
-  let phase = .65, lean = 0, steering = 0, posed = false
+  let phase = .65, lean = 0, steering = 0, posed = false, cadence = 0
   function update(dt: number, speed: number, input: number, braking: boolean, firstPerson = false, parked = false) {
     person.visible = hands.visible = !parked
     head.visible = body.visible = !firstPerson
@@ -552,12 +559,16 @@ function createBike(): Vehicle {
     const previousPhase = phase, previousSteering = steering
     const pitch = body.rotation.x, roll = body.rotation.z
     rear.rotation.x = front.rotation.x = (rear.rotation.x-spin)%tau
-    if (!braking) phase = (phase + THREE.MathUtils.clamp(spin/2.95,-11*dt,11*dt))%tau
+    // A freewheel lets the rider stop pedalling before the wheels come to rest.
+    const rate = braking || parked ? 0 : THREE.MathUtils.clamp(speed/(.348*2.95),-11,11)
+    cadence = THREE.MathUtils.damp(cadence,rate,rate ? 16 : 11,dt)
+    if (Math.abs(cadence)<.012) cadence=0
+    phase = (phase + cadence*dt)%tau
     lean = THREE.MathUtils.damp(lean,-input*moving*.275,7,dt)
     steering = THREE.MathUtils.damp(steering,-input*(.275-.16*moving),13,dt)
     bike.rotation.z = parked ? -.105 : lean
     steer.rotation.y = steering
-    lamp.emissiveIntensity = braking ? 3 : .37
+    lamp.emissiveIntensity = parked ? 0 : braking ? 3 : .37
     body.rotation.set(-.557 + .009*moving*Math.cos(phase*2),steering*.27,.028*moving*Math.sin(phase)-lean*.14)
     head.rotation.set(-.03,steering*.64,-lean*.36)
     head.position.y = 1.631+.004*moving*Math.cos(phase*2)
@@ -577,19 +588,20 @@ function createBike(): Vehicle {
 // Add localized occlusion beneath each contact patch. This also grounds the
 // vehicles on devices running with shadow maps disabled.
 function contactShadow(car: boolean) {
-  const width = car ? 3.08 : 1.58, length = car ? 5.6 : 2.7
+  const width = car ? 3.68 : 1.78, length = car ? 6.2 : 2.8
   const pixels = new Uint8Array(96*192*4)
   for (let row=0; row<192; row++) {
     const z = Math.abs((row-95.5)*length/192)
     for (let col=0; col<96; col++) {
       const x = Math.abs((col-47.5)*width/96)
+      // Broad penumbra, dark sill, then the four small tyre contact patches.
       const body = car
-        ? .64*Math.exp(-((x/.95)**4+(z/1.99)**6))
-        : .23*Math.exp(-((x/.36)**2+(z/.78)**4))
+        ? .33*Math.exp(-((x/1.18)**3+(z/2.30)**4)) + .48*Math.exp(-((x/.93)**6+(z/1.98)**8))
+        : .19*Math.exp(-((x/.44)**2+(z/.79)**4)) + .14*Math.exp(-((x/.182)**2+(z/.71)**4))
       const tread = car
-        ? .58*Math.exp(-(((x-.784)/.15)**2+((z-1.3)/.21)**2))
-        : .64*Math.exp(-((x/.08)**2+((z-.53)/.17)**2))
-      pixels[(row*96+col)*4+3] = 255*Math.min(.92,body+tread)
+        ? .51*Math.exp(-(((x-.784)/.195)**2+((z-1.3)/.24)**2))
+        : .72*Math.exp(-((x/.083)**2+((z-.53)/.181)**2))
+      pixels[(row*96+col)*4+3] = 255*Math.min(.95,body+tread)
     }
   }
   const map = new THREE.DataTexture(pixels,96,192)
@@ -619,16 +631,21 @@ function createCar() {
   type Material = THREE.Material
   const {sin, cos, PI, abs, sqrt, exp} = Math
   const mix = THREE.MathUtils.lerp
-  const paint = new THREE.MeshStandardMaterial({vertexColors:true, metalness:.26, roughness:.235})
+  // A satin pearl base under a thin glossy lacquer gives two different
+  // highlight widths. The glazing reflects independently of the painted shell.
+  const paint = new THREE.MeshPhysicalMaterial({
+    vertexColors:true, metalness:.35, roughness:.305, clearcoat:.92, clearcoatRoughness:.138
+  })
   const satin = new THREE.MeshStandardMaterial({vertexColors:true, metalness:.09, roughness:.58})
-  const chrome = new THREE.MeshStandardMaterial({vertexColors:true, metalness:.78, roughness:.18})
-  const glass = new THREE.MeshStandardMaterial({
-    vertexColors:true, metalness:.2, roughness:.13, transparent:true, opacity:.7, depthWrite:false
+  const chrome = new THREE.MeshStandardMaterial({vertexColors:true, metalness:.83, roughness:.151})
+  const glass = new THREE.MeshPhysicalMaterial({
+    vertexColors:true, metalness:.28, roughness:.118, transparent:true, opacity:.77, depthWrite:false,
+    ior:1.55, specularIntensity:1, clearcoat:.63, clearcoatRoughness:.091
   })
   const light = new THREE.MeshBasicMaterial({vertexColors:true})
   const tail = new THREE.MeshBasicMaterial({vertexColors:true})
   const stop = new THREE.MeshBasicMaterial({vertexColors:true})
-  const pearl = 0xfffdf3, black = 0x12181e, grey = 0x3b434a, alloy = 0xf4f6ff
+  const pearl = 0xeeeae1, black = 0x12181e, grey = 0x3b434a, alloy = 0xf4f6ff
 
   // Bake all rigid trim and panels into one draw per finish. Moving assemblies
   // (the wheel, steering knuckles, etc.) have their own local coordinates.
@@ -640,7 +657,25 @@ function createCar() {
     geo.deleteAttribute('uv')
     const color = new THREE.Color(tint)
     const colors = new Float32Array(3*count)
-    for(let i=0;i<count;i++) color.toArray(colors,3*i)
+    const pos=geo.getAttribute('position')
+    const normal=geo.getAttribute('normal')
+    for(let i=0;i<count;i++) {
+      const y=pos.getY(i), z=pos.getZ(i)
+      let tone=1
+      if (mat===paint && tint===pearl) {
+        // Local ambient occlusion beneath the sills, rear lip and wheel flares.
+        const arch=abs(Math.hypot(abs(z)-1.3,y-.335)-.382)
+        const archShade=abs(pos.getX(i))>.77 ? .31*exp(-arch*29) : 0
+        const lipShade=z>1.84 ? .27*exp(-abs(y-.848)*23) : 0
+        const under=.34*exp(-Math.max(0,y-.168)*5.6)
+        tone=(1-under)*(1-archShade)*(1-lipShade)*(1+.115*normal.getY(i))
+      } else if (mat===glass) {
+        tone=.48+.58*sin(PI*THREE.MathUtils.clamp((y-.858)/.66,0,1))
+      }
+      colors[i*3]=color.r*tone
+      colors[i*3+1]=color.g*tone
+      colors[i*3+2]=color.b*tone
+    }
     geo.setAttribute('color',new THREE.BufferAttribute(colors,3))
     if(!parts.has(parent)) parts.set(parent,new Map())
     const batch = parts.get(parent)!
@@ -719,6 +754,7 @@ function createCar() {
       panel((u,v)=>arch(u,.382+.019*v),paint,pearl,32,2,s>0)
       panel((u,v)=>arch(u,.382).add(V(-s*.292*v,0,0)),satin,black,32,1,s<0)
       edge(t=>arch(t,.381),.009,satin,black,32)
+      edge(t=>arch(t,.397),.0032,paint,0xf4f5fc,32)
       for(const dir of [-1,1]) {
         const a = arch(dir<0?0:1,.382), b = side(s,z+dir*.398,.17)
         line([a,b],.009,satin,black)
@@ -801,6 +837,7 @@ function createCar() {
     pillar(.052,.872,0,.065,satin,black)
     pillar(.052,.872,.942,1,satin,black)
     edge(t=>windowSide(s,.037+.86*t,.012),.007,chrome,alloy)
+    edge(t=>side(s,mix(-.863,1.557,t),belt(mix(-.863,1.557,t))-.061,.002),.0031,paint,0xfcfcf7,48)
     edge(t=>windowSide(s,.037+.86*t,.977),.008,satin,black)
     edge(t=>windowSide(s,.389,t),.004,paint,grey)
 
@@ -814,7 +851,31 @@ function createCar() {
 
   // Recessed rear lamps, continuous light bar, roof spoiler and wiper.
   strip(1,-.978,.978,t=>.871-.008*(2*t-1)**2,t=>.968+.022*(2*t-1)**2,.009,paint,black,68)
-  strip(1,-.951,.951,t=>.928+.021*(2*t-1)**2,t=>.939+.021*(2*t-1)**2,.018,tail,0xff675c,68)
+  strip(1,-.951,.951,t=>.925+.021*(2*t-1)**2,t=>.942+.021*(2*t-1)**2,.018,tail,0xff3520,68)
+  strip(1,-.951,.951,t=>.934+.021*(2*t-1)**2,t=>.938+.021*(2*t-1)**2,.019,tail,0xff876d,68)
+  // A soft lens halo follows the curved light bar. Keep it on the lamp itself
+  // so it cannot shine through the vehicle in the driver's view.
+  const haloPixels=new Uint8Array(64*64*4)
+  for(let j=0;j<64;j++)for(let i=0;i<64;i++){
+    const u=(i-31.5)/32, v=(j-31.5)/32
+    const core=.53*exp(-v*v*35), fringe=.47*exp(-v*v*3.8)
+    haloPixels.set([255,255,255,255*(core+fringe)*(1-u**18)*(.54+.46*u*u)],4*(j*64+i))
+  }
+  const haloMap=new THREE.DataTexture(haloPixels,64,64)
+  haloMap.magFilter=haloMap.minFilter=THREE.LinearFilter
+  haloMap.needsUpdate=true
+  const haloMat=new THREE.MeshBasicMaterial({
+    map:haloMap,color:0xff2511,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+  })
+  const haloGeo=new THREE.PlaneGeometry(1,1,40,6)
+  const pts=haloGeo.getAttribute('position')
+  for(let i=0;i<pts.count;i++){
+    const u=2*pts.getX(i)
+    const p=bumper(1,u,.935+.018*u*u+.27*pts.getY(i),.031)
+    pts.setXYZ(i,p.x,p.y,p.z)
+  }
+  const halo = new THREE.Mesh(haloGeo,haloMat)
+  shell.add(halo)
   for(const s of [-1,1]) {
     strip(1,.49*s,.99*s,t=>.866-.086*t,t=>.98+.013*t,.014,paint,0x570b19)
     strip(1,.49*s,.99*s,t=>.872-.056*t,t=>.971+.013*t,.019,paint,black)
@@ -836,6 +897,17 @@ function createCar() {
     edge(t=>bumper(1,s*.728*t,.52+.021*t*t,.004),.004,satin,grey)
     edge(t=>bumper(1,s*.997*t,.49+.024*t*t,.006),.008,paint,0xc6c8c5,40)
     edge(t=>screen(1,.888*s,t,.005),.004,satin,grey)
+  }
+  // Tiny recessed parking sensors, edge of the hatch and two plate lamps.
+  for(const s of sides){
+    for(const x of [.47,.838]){
+      const p=bumper(1,x*s,.474,.008)
+      oval(p,.016,.016,.006,satin,grey)
+      oval(p.clone().add(V(0,0,.004)),.012,.012,.005,paint,pearl)
+    }
+    box(V(s*.191,.708,2.069),.071,.01,.021,satin,grey)
+    box(V(s*.191,.704,2.077),.048,.005,.014,light,0xfff2d4)
+    edge(t=>bumper(1,.895*s*t,.858-.007*t,.009),.0029,chrome,0xacb3bc)
   }
   panel((u,v)=>{
     u=2*u-1
@@ -1023,7 +1095,51 @@ function createCar() {
   }
   box(V(-.049,.838,-.692),.271,.154,.044,satin,black)
   box(V(-.049,.838,-.667),.241,.124,.014,paint,0x1c2a39)
-  for(let j=0;j<5;j++) box(V(-.128,.795+j*.015,-.659),.05,.005,.002,light,j===3?0x64b8fc:0x909daa)
+  // One backlit atlas for the two analogue dial faces and centre display.
+  const instruments=document.createElement('canvas')
+  instruments.width=1024
+  instruments.height=256
+  const screenCtx=instruments.getContext('2d')!
+  screenCtx.fillStyle='#0c141e'
+  screenCtx.fillRect(0,0,1024,256)
+  screenCtx.textAlign='center'
+  for(let k=0;k<2;k++){
+    const x=k*256+128
+    for(let j=0;j<=12;j+=2){
+      const a=PI+.687-j*PI/8
+      screenCtx.fillStyle=k&&j>=10?'#ff7863':'#d8effb'
+      screenCtx.font='bold 22px Arial'
+      screenCtx.fillText(String(k?j/2:j*12),x+78*cos(a),135-78*sin(a))
+    }
+    screenCtx.font='bold 16px Arial'
+    screenCtx.fillStyle='#71cae7'
+    screenCtx.fillText(k?'×1000':'km/h',x,183)
+  }
+  screenCtx.textAlign='left'
+  screenCtx.fillStyle='#182838'
+  screenCtx.fillRect(522,10,492,236)
+  screenCtx.fillStyle='#86dfed'
+  screenCtx.font='700 29px Arial'
+  screenCtx.fillText('SRM   /   KTR',550,58)
+  screenCtx.fillStyle='#ffffff'
+  screenCtx.font='700 52px Arial'
+  screenCtx.fillText('Campus Ride',550,139)
+  screenCtx.fillStyle='#8bafbf'
+  screenCtx.font='28px Arial'
+  screenCtx.fillText('Kattankulathur',550,194)
+  const dialMap=new THREE.CanvasTexture(instruments)
+  dialMap.colorSpace=THREE.SRGBColorSpace
+  dialMap.anisotropy=4
+  const dialFaces=[0,1,2].map(i=>{
+    const geo=i===2?new THREE.PlaneGeometry(.232,.117):new THREE.CircleGeometry(.067,32)
+    const uv=geo.getAttribute('uv')
+    for(let j=0;j<uv.count;j++)uv.setX(j,(i+uv.getX(j)*(i===2?2:1))*.25)
+    if(!geo.index)geo.setIndex([0,1,2,0,2,3])
+    return i===2 ? geo.translate(-.049,.838,-.658) : geo.translate(.274+i*.182,.911,-.621)
+  })
+  const displays=new THREE.Mesh(mergeGeometries(dialFaces),new THREE.MeshBasicMaterial({map:dialMap}))
+  shell.add(displays)
+  for(const g of dialFaces)g.dispose()
   const steering = new THREE.Group()
   steering.position.set(.365,.892,-.561)
   shell.add(steering)
@@ -1119,24 +1235,39 @@ function createCar() {
     root.add(hub)
     wheels.push({hub,disc,side:s,front:z<0})
   }
+  let lastSpeed=0, rack=0, load=0, pedal=0
   function update(dt:number,speed:number,steer:number,braking:boolean,firstPerson=false,parked=false) {
+    displays.visible=firstPerson&&!parked
     seat.visible=parked||!firstPerson
     occupant.visible=!parked&&!firstPerson
     fingers.visible=sleeves.visible=!parked
+    const target=parked ? 0 : steer*.55/(1+.007*speed*speed)
+    rack=THREE.MathUtils.damp(rack,target,23,dt)
+    // Ackermann steering: the inside wheel follows a tighter circle.
+    const curve=Math.tan(rack)/(2*axle)
     for(const w of wheels) {
-      w.disc.rotation.x-=dt*speed*w.side/.337
-      if(w.front) w.hub.rotation.y=-steer*.405
+      const ratio=1-w.side*.784*curve
+      const turn=w.front ? Math.atan(2*axle*curve/ratio) : 0
+      w.disc.rotation.x=(w.disc.rotation.x-dt*speed*w.side*ratio/(.337*cos(turn)))%tau
+      w.hub.rotation.y=-turn
     }
-    const angle = -steer*1.1
+    const angle = -rack*2.0
     if (steering.rotation.z !== angle || !dt) {
       steering.rotation.z = angle
       for (const pose of driverArms) pose()
     }
-    const response=1-exp(-dt*7)
-    shell.rotation.z+=(steer*.038*Math.min(1,abs(speed)/8)-shell.rotation.z)*response
-    shell.rotation.x+=((braking ? -.019*Math.min(1,abs(speed)/4) : 0)-shell.rotation.x)*response
-    tail.color.setScalar(braking?3.9:.72)
-    stop.color.setScalar(braking?3:.125)
+    // Load transfer follows acceleration, so releasing the throttle or braking
+    // in reverse pitches the body in the appropriate direction.
+    const acceleration=dt>0 ? THREE.MathUtils.clamp((speed-lastSpeed)/dt,-11,11) : 0
+    lastSpeed=speed
+    load=THREE.MathUtils.damp(load,parked?0:acceleration,10,dt)
+    shell.rotation.z=THREE.MathUtils.damp(shell.rotation.z,.038*Math.tanh(curve*speed*speed/9),8,dt)
+    shell.rotation.x=THREE.MathUtils.damp(shell.rotation.x,.0024*load,11,dt)
+    pedal=THREE.MathUtils.damp(pedal,braking&&!parked?1:0,26,dt)
+    tail.color.setScalar(parked?.24:1.09+2.79*pedal)
+    stop.color.setScalar(.11+2.9*pedal)
+    halo.visible=!parked&&!firstPerson
+    haloMat.opacity=.39+.56*pedal
     dials[0].rotation.z=-Math.min(4.58,abs(speed)*.12)
     dials[1].rotation.z=-.44-Math.min(3.85,abs(speed)*.169)
   }
