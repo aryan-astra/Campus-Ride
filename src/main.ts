@@ -113,6 +113,9 @@ async function run(){
     closeMenus()
     const door=entrances[index]
     entry=index
+    // Retire the old distance and pointer immediately. The next frame
+    // publishes the new name, trail, distance and bearing together.
+    byId('guide').hidden=true
     goal=door?{...entranceTarget(door),name:door.name}:place
     trail.line=[];dirty=true
   }

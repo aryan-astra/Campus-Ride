@@ -5,11 +5,14 @@ import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 
+// INPUT_ONLY=1 keeps the controller, DOM, models, photo viewer and real
+// collision maps, skipping only GPU submission and image capture.
+const inputOnly=process.env.INPUT_ONLY==='1'
 await mkdir('artifacts',{recursive:true})
 const server=await createServer({server:{host:'127.0.0.1',port:5188,hmr:false,watch:null}})
 await server.listen()
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',
-  args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+  args:inputOnly?['--disable-gpu','--disable-webgl']:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
   const page=await browser.newPage({viewport:{width:720,height:440}})
   page.setDefaultTimeout(360000)
@@ -17,7 +20,21 @@ try{
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
   await page.route('**/src/main.ts*',async req=>{
     const res=await req.fetch()
-    const code=await res.text()
+    let code=await res.text()
+    if(inputOnly){
+      const head=code.indexOf('const gl = document.createElement(')
+      const tail=code.indexOf('const driver = start()', head)
+      assert.ok(head>0&&tail>head,'Renderer setup moved')
+      code=code.slice(0,head)+`
+        const software=true,renderer={
+          domElement:canvas, shadowMap:{}, extensions:{has:()=>false},
+          getContext:()=>({getInternalformatParameter:()=>null}),
+          getDrawingBufferSize:v=>v.set(innerWidth,innerHeight),
+          setRenderTarget(){},getRenderTarget:()=>null,render(){},
+          setPixelRatio(){},setSize(){}
+        }
+      `+code.slice(tail)
+    }
     const body=code.replace('function loop(now)',`
       window.fixture=(i)=>{
         if(roomIndex>=0)throw Error("Still inside")
@@ -45,6 +62,18 @@ try{
   })
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#loading',{state:'hidden'})
+  if(inputOnly){
+    for(const index of [9,0,9,0]){
+      await page.keyboard.press('i')
+      const option=page.locator('[data-room="'+index+'"]')
+      const name=await option.locator('strong').textContent()
+      await option.click()
+      await page.waitForSelector('#guide:visible')
+      assert.equal(await page.textContent('#goal'),name)
+      assert.equal(await page.textContent('#place'),'Arch Gate')
+    }
+    await page.locator('#cancelGuide').click()
+  }
   const count=await page.locator('[data-room]').count()-1 // Java remains outdoors
   assert.equal(count,11)
   for(let i=Number(process.env.FIRST_DOOR||0);i<count;i++){
@@ -56,7 +85,7 @@ try{
     await page.keyboard.up('w')
     const expected=i===2||i===3?'Tech Park lobby':i===1?'Central Library lobby':name
     assert.equal(await page.textContent('#roomName'),expected)
-    await page.screenshot({path:'artifacts/door-'+i+'.jpg',quality:90})
+    if(!inputOnly)await page.screenshot({path:'artifacts/door-'+i+'.jpg',quality:90})
     if(i===1||i===6||i===7){
       // Keep the current room, even at N Block where no source panorama exists.
       await page.keyboard.press('p')
