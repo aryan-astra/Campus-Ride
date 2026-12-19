@@ -13,7 +13,7 @@ import { campus } from './data.ts'
 import { blocked, clamp, damp, type Driver } from './motion.ts'
 import skyUrl from './art/sky.jpg'
 
-export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
+export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=false) {
   const camera=new T.PerspectiveCamera(57,1,.075,830)
   const scene=new T.Scene(),loader=new T.TextureLoader()
   scene.fog=new T.FogExp2(0xc8e1ec,.00355)
@@ -26,23 +26,40 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
   sun.castShadow=true
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.enabled=true
+  renderer.shadowMap.autoUpdate=false
+  let shadowX=Infinity,shadowZ=Infinity
   const sc=sun.shadow.camera
   sc.left=-37;sc.right=37;sc.top=37;sc.bottom=-37;sc.near=2;sc.far=180;sc.updateProjectionMatrix()
   sun.shadow.bias=-.00019;sun.shadow.normalBias=.034;sun.shadow.radius=1.35
   const gate=createGate(),architecture=createArchitecture(campus.buildings)
-  const circles=createCircles()
-  scene.add(createGround(loader),gate.root,architecture.root,circles,createAvenue(),createStreet())
+  const circles=createCircles(),street=createStreet(),avenue=createAvenue(),ground=createGround(loader)
+  scene.add(ground,gate.root,architecture.root,circles,avenue,street)
   const flora=createVegetation(plantCampus())
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
   let room:ReturnType<typeof createHostel>|undefined
   let rx=0,rz=0,indoor=false,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
+  const tiles:{mesh:T.Mesh,box:T.Box3,range:number}[]=[]
+  function indexTiles(group:T.Group,range:number){
+    for(const item of group.children)if(item instanceof T.Mesh){
+      const box=new T.Box3().setFromObject(item)
+      tiles.push({mesh:item,box,range})
+    }
+  }
+  indexTiles(street,94)
+  indexTiles(avenue,149)
+  for(const g of ground.children)if(g instanceof T.Group)indexTiles(g,159)
   const tex=await sky
   await assets
   tex.colorSpace=T.SRGBColorSpace;
   const skyGeometry=new T.SphereGeometry(715,48,24)
   skyGeometry.scale(-1,1,1)
   const skydome=new T.Mesh(skyGeometry,new T.MeshBasicMaterial({map:tex,fog:false}))
+  if(software){
+    scene.traverse(item=>{
+      if(item instanceof T.Mesh&&item.material.map)item.material.map.anisotropy=2
+    })
+  }
   skydome.material.color.setRGB(1.08,1.38,1.82)
   skydome.rotation.y=1.55;scene.add(skydome)
   // Smaller source for filtered reflections on paint, metal, glazing and vehicles.
@@ -80,6 +97,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
   function setQuality(level:number){
     if(detail===level)return
     detail=level
+    shadowX=Infinity
     scene.environment=detail>0?env:null
     const size=[512,1024,2048,3072][detail]
     sun.shadow.mapSize.set(size,size)
@@ -115,9 +133,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
       v.root.getObjectByName('cockpit')!.getWorldPosition(eye)
       aim(eye.x,eye.y,eye.z,heading,lookY-.122,73+narrow*24)
     }else{
-      const overhead=cam===2,angle=overhead?.82:car?.161:.146
+      const overhead=cam===2,angle=overhead?.82:car?.177:.162
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?7.88:6.07)*(1+.44*narrow)
+      let dist=(overhead?20:car?7.63:5.84)*(1+(car?.04:-.18)*narrow)
       const near=car?2.51:1.47
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
@@ -125,15 +143,24 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
         }
       }
       const back=dist*Math.cos(pitch)
-      const y=(car?1.11:1.05)+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.106:.091),overhead?57:(car?65:66)+Math.abs(d.speed)*.37+narrow*35)
+      const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.144:.128),overhead?57:(car?65:66)+Math.abs(d.speed)*.37+narrow*27)
     }
     const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4
+    if(Math.abs(d.x-shadowX)+Math.abs(d.z-shadowZ)>.012||x!==sun.target.position.x||z!==sun.target.position.z){
+      renderer.shadowMap.needsUpdate=true
+      shadowX=d.x;shadowZ=d.z
+    }
     sun.position.set(x-56,84,z-37)
     sun.target.position.set(x,0,z)
-    gate.root.visible=Math.hypot(d.x+290,d.z+5)<300
+    for(const {mesh,box,range} of tiles){
+      const dx=Math.max(0,box.min.x-d.x,d.x-box.max.x)
+      const dz=Math.max(0,box.min.z-d.z,d.z-box.max.z)
+      mesh.visible=dx*dx+dz*dz<(range*(.85+detail*.36))**2
+    }
+    gate.root.visible=Math.hypot(d.x+290,d.z+5)<(detail===0?156:270)
     if(gate.root.visible)gate.wave(t)
-    for(const child of circles.children)child.visible=Math.hypot(child.position.x-d.x,child.position.z-d.z)<221
+    for(const child of circles.children)child.visible=Math.hypot(child.position.x-d.x,child.position.z-d.z)<(detail===0?120:221)
     architecture.update(d.x,d.z,detail)
     flora.update(d.x,d.z,detail,camera)
     skydome.position.copy(camera.position)

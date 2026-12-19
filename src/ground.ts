@@ -63,7 +63,7 @@ export function createGround(loader:T.TextureLoader) {
   surface([[[[-1500,-1300],[1500,-1300],[1500,1300],[-1500,1300]]]],-.06,25,groundMat(loader.load(soil),0xe5ffe8))
   surface(shapes.paving,0,8,groundMat(loader.load(pavement),0xceced1))
   surface(shapes.paths,-.004,6,groundMat(loader.load(walk),0xe2dbd0))
-  surface([[[[-322,-24],[-281,-24],[-281,13.3],[-322,13.3]]]],.009,7,groundMat(cobbles()))
+  surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,7,groundMat(cobbles()))
   for(const a of campus.areas) {
     const water=a.kind==='water',sport=a.kind==='pitch'||a.kind==='playground'
     if(!water&&!sport&&a.kind!=='parking')continue

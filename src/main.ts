@@ -14,12 +14,13 @@ function fail(text:string){
   byId('loading').querySelector('span')!.textContent=text
 }
 async function run(){
-  const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
+  const gl=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'})
   if(!gl){fail('WebGL 2 is unavailable. Enable hardware acceleration and reload the page.');return}
   const debug=gl.getExtension('WEBGL_debug_renderer_info')
   const software=!!debug&&/swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
-  const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
-  const driver=start(),world=await createWorld(renderer,driver),hud=setupHud(),audio=makeSound()
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  const renderer=new T.WebGLRenderer({canvas,antialias:!software,powerPreference:'high-performance'})
+  const driver=start(),world=await createWorld(renderer,driver,software),hud=setupHud(),audio=makeSound()
   const mini=byId<HTMLCanvasElement>('mini'),large=byId<HTMLCanvasElement>('large')
   const atlas=byId<HTMLDialogElement>('atlas'),settings=byId<HTMLDialogElement>('settings')
   const tour=createTour(byId('tour'),renderer,leavePhotos)
@@ -35,7 +36,7 @@ async function run(){
   const level=()=>quality===-1?adaptive:quality
   function resize(){
     const w=innerWidth,h=innerHeight,q=level()
-    const pixels=quality===-1&&software?480000:[750000,1320000,2280000,4670000][q]
+    const pixels=quality===-1&&software?930000:[750000,1320000,2280000,4670000][q]
     const ratio=Math.min(devicePixelRatio,[1,1.25,1.75,2][q],Math.sqrt(pixels/(w*h)))
     world.setQuality(q);world.resize(w,h,ratio*(quality===-1?resolution:1))
     if(atlas.open)plotMap(large,driver,false)
@@ -111,7 +112,7 @@ async function run(){
   click('camera',()=>{hud.toast(world.cycle());dirty=true})
   click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})
   click('reset',()=>jump(lastStop))
-  for(const name of ['pause'])click(name,()=>openMenu(settings))
+  click('pause',()=>openMenu(settings))
   for(const name of ['map','location','browse'])click(name,()=>openMenu(atlas))
   for(const name of ['dismiss','resume','closemap'])click(name,closeMenus)
   for(const name of ['photos','gallery'])click(name,()=>photo())
@@ -126,7 +127,7 @@ async function run(){
     menu.oncancel=e=>{e.preventDefault();closeMenus()}
     menu.onclick=e=>{
       const box=menu.getBoundingClientRect()
-      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeMenus()
+      if(e.detail>0&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))closeMenus()
     }
   }
   byId('levels').onclick=e=>{
