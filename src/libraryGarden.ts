@@ -3,6 +3,7 @@ import { randomSequence } from './data.ts'
 import { paint } from './geometry.ts'
 
 declare const __LIBRARY_TILE__:string
+declare const __LIBRARY_PAVERS__:string
 
 // Terrace coordinates follow the University Building's east face. +z marks
 // distance from the facade, +x runs north. Scenes 067, 220 and 253.
@@ -30,6 +31,16 @@ export function libraryGarden(loader:T.TextureLoader){
     }
   })
   const darkStone=shingle.clone()
+  const blocks=typeof __LIBRARY_PAVERS__==='string'&&__LIBRARY_PAVERS__
+  const pavers=blocks?loader.load(blocks):paint(512,512,g=>{
+    g.fillStyle='#827468';g.fillRect(0,0,512,512)
+    for(let j=0;j<16;j++)for(let i=-1;i<8;i++){
+      const x=64*i+32*(j%2),y=32*j
+      g.fillStyle='hsl(36,16%,'+(65+14*rng())+'%)'
+      g.fillRect(x,y,62,30)
+      g.fillStyle='#fff8';g.fillRect(x,y+1,61,1)
+    }
+  })
   const paintMark=paint(512,512,g=>{
     g.strokeStyle='#d2a145';g.lineWidth=8;g.strokeRect(7,7,498,498)
     g.globalCompositeOperation='destination-out'
@@ -37,7 +48,7 @@ export function libraryGarden(loader:T.TextureLoader){
       g.fillStyle='rgba(0,0,0,'+rng()+')';g.fillRect(rng()*512,rng()*512,2+5*rng(),3)
     }
   })
-  for(const tex of [cotta,shingle,darkStone,paintMark]){
+  for(const tex of [cotta,shingle,darkStone,paintMark,pavers]){
     tex.wrapS=tex.wrapT=T.RepeatWrapping
     tex.anisotropy=8
     tex.colorSpace=T.SRGBColorSpace
@@ -56,6 +67,21 @@ export function libraryGarden(loader:T.TextureLoader){
       b.uv.push(u*w/repeat,v*d/repeat)
     }
     b.tri.push(i,i+1,i+2,i,i+2,i+3)
+  }
+  // Follow the edge of MG Road. Its bearing differs from the wall's
+  // by 12 degrees. A rectangle here leaves soil at the crossing or
+  // sticks out into the traffic lane at the southern end.
+  const apron=new T.MeshLambertMaterial({map:pavers,color:0xf4eadc})
+  const path={xyz:[] as number[],uv:[] as number[],tri:[] as number[]}
+  planes.set(apron,path)
+  for(let i=0;i<=12;i++){
+    const dx=-15.72+39.48*i/12
+    for(const dz of [9.25,14.02+.211*dx]){
+      path.xyz.push(-144.325+cos*dx+sin*dz,.012,-48.62-sin*dx+cos*dz)
+      path.uv.push(dx/2.25,(dz-9.25)/2.25)
+    }
+    const a=i*2
+    if(i>0)path.tri.push(a-2,a-1,a+1,a-2,a+1,a)
   }
   rect(red,0,6.31,.127,26.8,6.61,1.05)
   for(const lane of [-3,-.14,2.72])for(let j=0;j<4;j++)rect(outline,lane,3.96+1.54*j,.139,.68,.68,.68)

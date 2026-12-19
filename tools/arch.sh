@@ -53,6 +53,25 @@ PY
 fi
 magick 220d.jpg -crop 549x571+151+531 +repage -resize 512x512! \
   -unsharp 1.2x1+1.4+.008 -quality 95 "$output/terrace.webp"
+# Keystoned interlocking block apron at the library, from the square
+# to the right of the barriers in 253r. Avoid the stands and tyres.
+if [ ! -f 253r.jpg ]; then
+  if [ -s "$output/../hd/253/r.jpg" ]; then
+    cp "$output/../hd/253/r.jpg" 253r.jpg
+  else
+    python3 - "$OLDPWD" <<'PY'
+import runpy, sys
+from pathlib import Path
+tour = runpy.run_path(str(Path(sys.argv[1]) / 'tools' / 'cache-tour.py'))
+url = tour['tour_index']()[0][252].split('{face}')[0] + 'r/vr2gen/0.jpg'
+Path('253r.jpg').write_bytes(tour['read_public'](url))
+PY
+  fi
+fi
+magick 253r.jpg -crop 720x248+650+1040 +repage -virtual-pixel edge \
+  -define distort:viewport=512x512+0+0 \
+  -distort Perspective '182,97 0,0 550,97 512,0 626,242 512,512 113,242 0,512' +repage \
+  -unsharp 1.5x1+1+.02 -quality 95 "$output/paving.webp"
 # Keep the tree and library skyline above head height for car-paint lighting.
 # Fill the lower hemisphere with diffuse pavement light.
 magick "$cubes"/241/{r,l,u,d,f,b}.jpg +append cubemap.jpg

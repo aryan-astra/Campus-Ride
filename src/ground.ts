@@ -101,7 +101,6 @@ export function createGround(loader:T.TextureLoader) {
   root.add(libraryGarden(loader))
   const paving=groundMat(loader.load(pavement),0xe5e3db)
   surface([
-    [[[-139.7,-70.5],[-127.3,-70.5],[-131.9,-29.5],[-136.3,-29.5]]],
     [[[-280.2,-44],[-268.9,-44],[-263,-32.95],[-242,-32.7],[-242,-15.5],[-280,-17.1]]]
   ],-.006,6.8,paving)
   for(const a of campus.areas) {
