@@ -106,7 +106,7 @@ async function run(){
     if(!to){trail.line=[];return}
     const g=guidance(p,to,trail.line)
     trail.line=g.points
-    byId('pointer').style.transform='rotate('+(g.bearing-p.yaw-Math.PI/4)+'rad)'
+    byId('pointer').style.transform='rotate('+(g.bearing-p.yaw)+'rad)'
     byId('goal').textContent=to.name
     byId('metres').textContent=Math.ceil(g.metres)+' m'
     byId('cancelGuide').hidden=!goal
@@ -327,7 +327,7 @@ async function run(){
       const {distance,angle}=world.exitGuide()
       byId('exitLabel').hidden=distance<=1.28
       byId('leave').hidden=distance>1.28
-      byId('exitArrow').style.transform='rotate('+(angle-Math.PI/4)+'rad)'
+      byId('exitArrow').style.transform='rotate('+(angle)+'rad)'
       byId('exitDist').textContent='Exit · '+Math.ceil(distance)+' m'
     }
     if(!byId('loading').hidden)byId('loading').hidden=true
