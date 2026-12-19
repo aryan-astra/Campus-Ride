@@ -44,6 +44,15 @@ export function onFoot(x:number,z:number,d:Driver){
   const side=dx*Math.cos(d.yaw)+dz*Math.sin(d.yaw)
   const forward=dx*Math.sin(d.yaw)-dz*Math.cos(d.yaw)
   if(Math.abs(side)<(d.mode==='car'?1.14:.48)&&Math.abs(forward)<(d.mode==='car'?2.41:1.19))return false
+  // Façade geometry projects in front of the simplified map footprint.
+  // Hold the walker at the threshold until they use the door.
+  for(const d of doors){
+    const a=x-d.x,b=z-d.z
+    if(Math.abs(a)>16||Math.abs(b)>16)continue
+    const out=b*Math.cos(d.yaw)-a*Math.sin(d.yaw)
+    const halfWidth=d.stop===8?10.5:d.stop===3?5:d.stop===23?5.1:3.2
+    if(out<.23&&out> -3&&Math.abs(a*Math.cos(d.yaw)+b*Math.sin(d.yaw))<halfWidth)return false
+  }
   // The Tech Park staircase has a high retaining wall along each edge.
   const u=x-144.373,v=z+171.308
   const across=Math.abs(u*.99696-v*.0779),out=u*.0779+v*.99696

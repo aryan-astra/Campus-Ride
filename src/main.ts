@@ -110,7 +110,8 @@ async function run(){
     byId('goal').textContent=to.name
     byId('metres').textContent=Math.ceil(g.metres)+' m'
     byId('cancelGuide').hidden=!goal
-    if(goal&&near(p,goal)<(doors.some(d=>d.name===goal?.name)?1.8:6)){
+    const entry=doors.findIndex(d=>d.name===goal?.name)
+    if(goal&&(entry<0?near(p,goal)<6:walker&&nearbyDoor(walker)===entry)){
       hud.toast('Reached '+goal.name);goal=undefined;trail.line=[];dirty=true
     }
   }
