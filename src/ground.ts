@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { createKerbs } from './kerbs.ts'
 import { Parts, paint } from './geometry.ts'
 import shapes from './surfaces.json'
 import { campus, randomSequence, type Point } from './data.ts'
@@ -63,8 +64,8 @@ export function createGround(loader:T.TextureLoader) {
     const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true;root.add(mesh)
   }
   // Large near-clipped triangles can lose depth precision and cover the
-  // road on some GPUs. Keep the soil in 25 m cells, still in one draw.
-  const base=new T.PlaneGeometry(3000,2600,120,104).rotateX(-Math.PI/2).translate(0,-.06,0)
+  // road on some GPUs. Keep the soil in 48 m cells, still in one draw.
+  const base=new T.PlaneGeometry(3000,2600,64,56).rotateX(-Math.PI/2).translate(0,-.06,0)
   const {uv,position}=base.attributes
   for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)/25,position.getZ(i)/25)
   const terrain=new T.Mesh(base,groundMat(loader.load(soil),0xe5ffe8))
@@ -136,28 +137,7 @@ export function createGround(loader:T.TextureLoader) {
       }
     }
   }
-  let n=0
-  for(const r of shapes.curb as Point[][]){
-    for(let i=1;i<r.length;i++){
-      const [x,z]=r[i-1],dx=r[i][0]-x,dz=r[i][1]-z
-      const l=Math.hypot(dx,dz),steps=Math.ceil(l/1.6),angle=-Math.atan2(dz,dx)
-      p.line('#3d3a34',r[i-1],r[i],.003,.015,.415)
-      for(let j=0;j<steps;j++){
-        const k=(j+.5)/steps,xx=x+k*dx,zz=z+k*dz
-        // The very narrow Kaari forecourt meets the lane directly.
-        if(xx>-77.76&&xx< -75&&zz>75&&zz<111)continue
-        if(xx>-138&&xx< -128&&zz> -56&&zz< -41)continue
-        const main=xx<365&&xx>-299&&Math.abs(zz)<20
-        const white='#edece4',black='#252728',band=main&&n%5===0
-        const color=main?(band?black:white):(n%2?black:white)
-        p.box(color,xx,.092,zz,l/steps+.01,.22,.3,angle)
-        if(band&&l/steps>.26)for(const d of [-.5,.5]){
-          p.box('#e3a82d',xx+d*dx/steps,.092,zz+d*dz/steps,.09,.225,.307,angle)
-        }
-        n++
-      }
-    }
-  }
+  root.add(createKerbs(shapes.curb as Point[][]))
   for(const r of campus.railways){
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1],b=r.points[i],angle=Math.atan2(b[1]-a[1],b[0]-a[0])
