@@ -28,6 +28,7 @@ export default defineConfig({
   define:{
     __TOUR_HD__:localTourHD(),
     __ARCHITECTURE_PHOTOS__:localMap('facades/architecture.webp'),
+    __HOSTEL_SHOP__:localMap('facades/hostel-shop.webp'),
     __JAVA_PHOTOS__:localMap('java/details.jpg'),
     __GATE_PHOTOS__:localMap('arch/arch.webp'),
     __FORECOURT_PHOTOS__:localMap('arch/stone.webp'),

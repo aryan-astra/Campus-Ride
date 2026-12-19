@@ -63,6 +63,8 @@ for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]
 // The south-facing steps project from the short end of the gym into
 // the hostel lane. The public approach remains open past the lowest tread.
 solidBox(100.5,234.56,3.7,1.12)
+// Kiosk counters and service area between the hostel wings in scene 270.
+solidBox(48,254.96,7.64,4.28)
 // The Java building outline encloses an open courtyard with individual stalls.
 for (const [x,z,w,d] of javaSolids) solidBox(x,z,w,d)
 function solidBox(x:number,z:number,w:number,d:number){

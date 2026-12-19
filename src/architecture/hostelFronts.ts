@@ -181,7 +181,7 @@ function banana(f:Face,u:number,z:number,scale:number,phase:number){
   }
 }
 
-// Malligai faces the shops across a lane. White recessed window galleries
+// Malligai faces the gym across a lane. White recessed window galleries
 // are separated by broad, flush wall piers with no ochre ribs or canopy.
 function malligai(f:Face,d:Face,h:number,levels:number){
   const w=f.width,m=w*.5,floor=h/levels

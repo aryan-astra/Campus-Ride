@@ -396,6 +396,64 @@ function westVerge(p:Parts) {
   }
 }
 
+declare const __HOSTEL_SHOP__:string
+
+// The kiosk on the lane, seen looking between the two white wings
+// in scene 270. Reduce the shop's depth to keep the rear passage clear.
+function snackShop(p:Parts){
+  const f=new Front(p,48,253,Math.PI)
+  const rand=randomSequence(2700)
+  f.box('#81755f',0,.074,-2.03,7.64,.14,4.14)
+  f.box('#433531',0,1.44,-3.96,7.61,2.78,.16)
+  f.box('#bec1ad',0,2.858,-1.94,7.78,.136,4.67)
+  f.box('#11678c',0,2.873,.47,7.8,.096,.15)
+  for(let j=-30;j<=30;j++)f.box(j%2?'#3388a8':'#297491',j*.129,2.917,-1.94,.072,.072,4.89)
+  for(const s of [-1,1]){
+    const x=s*2.59,shutter=s===1?'#4e372b':'#116589'
+    f.box(s===1?'#e3dec8':'#b7881f',x,1.415,-2,2.46,2.83,4)
+    f.box(s===1?'#2687a4':'#bde0de',x,.522,.023,1.57,.77,.05)
+    f.box('#33302d',x,1.72,.04,1.6,1.55,.088)
+    for(let j=0;j<28;j++)f.box(shutter,x,1.02+j*.052,.088,1.51,.047,.06)
+    f.box('#342b22',x,2.52,.103,1.67,.12,.18)
+    f.box('#b7aea0',x,.936,.135,1.72,.051,.29)
+    f.tube('#522a1f',[s*1.02,2.76,-.14],[s*1.02,3.51,-.14],.038)
+  }
+  f.box('#b91c34',0,3.25,-.11,2.21,.62,.086)
+  f.box('#942824',0,2.476,.036,2.72,.625,.114)
+  f.box('#2d2621',0,.444,-1.72,2.71,.7,1.1)
+  f.box('#857464',0,.815,-1.72,2.73,.053,1.17)
+  f.box('#e5c896',0,1.641,-3.51,2.65,1.97,.032)
+  const packs=['#932024','#345a75','#db9f27','#396842','#c24f1d','#bdb291']
+  for(let shelf=0;shelf<4;shelf++){
+    f.box('#6e4936',0,.84+.425*shelf,-3.28,2.69,.041,.53)
+    for(let j=-8;j<=8;j++){
+      const h=.172+rand()*.178
+      f.box(packs[Math.floor(rand()*packs.length)],j*.15,.864+.425*shelf+h*.5,-3.14,.135,h,.17)
+    }
+  }
+  for(let i=0;i<5;i++)for(let j=0;j<8;j++) {
+    f.box(packs[(i+j*2)%packs.length],.43+i*.17,1+j*.154,-.19,.145,.15,.058,.062*(i-2))
+  }
+  if(typeof __HOSTEL_SHOP__==='string'&&__HOSTEL_SHOP__){
+    // Draw just the boards and menu panels onto this one texture. The
+    // person in front of the original shop is outside all five crops.
+    const sheet=new T.TextureLoader().load(__HOSTEL_SHOP__)
+    sheet.colorSpace=T.SRGBColorSpace
+    sheet.anisotropy=4
+    const board=(x:number,y:number,z:number,w:number,h:number,u:number,v:number,du:number,dv:number)=>{
+      const point=f.pt(x,y,z), mesh=p.panel(sheet,point.x,y,point.z,w,h,Math.PI)
+      const uv=mesh.geometry.attributes.uv
+      for(let i=0;i<uv.count;i++)uv.setXY(i,u+.004+uv.getX(i)*(du-.008),1-v-dv+.004+uv.getY(i)*(dv-.008))
+    }
+    board(0,3.25,-.059,2.2,.6,0,0,1,.25)
+    board(0,2.476,.106,2.704,.606,0,.25,1,.25)
+    board(-2.59,.522,.063,1.562,.762,0,.5,2/3,.5)
+    for(const i of [0,1])board(-3.56+i*1.94,1.59,.111,.341,1.23,(4+i)/6,.5,1/6,.5)
+  }else{
+    f.sign(plate('PRINCESS','#ae1b29','COLLECTIONS'),0,3.25,-.059,2.2,.6)
+  }
+}
+
 // The same strip of interlocking pavers runs past all four entrances
 // in scenes 268, 283, 271, 270, 273 and 279. It continues between the
 // buildings. Only the mapped service road takes vehicles.
@@ -444,6 +502,7 @@ export function createResidences():T.Group{
   sideGate(p,m)
   westVerge(p)
   hostelLane(p)
+  snackShop(p)
   for(const [id,depth] of [
     [1216059333,4.4],[241765449,2.09],[1443234346,11.95],
     [1443234347,6.75],[1443234348,8.53],[1443234349,7.1],

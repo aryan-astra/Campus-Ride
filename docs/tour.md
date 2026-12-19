@@ -48,6 +48,7 @@ Run these commands after caching the tour and before starting Vite. The first us
 
 ```sh
 bash tools/arch.sh
+bash tools/hostel-shop.sh
 python3 tools/facades/build.py
 python3 tools/java/generate.py --fetch
 ```
