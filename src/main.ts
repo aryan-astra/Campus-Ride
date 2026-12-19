@@ -125,7 +125,7 @@ async function run(){
   function photo(n=lastStop.pano){
     closeMenus();mode='tour'
     byId('hud').hidden=true;byId('tour').hidden=false
-    tour.open(n)
+    tour.open(n||79)
   }
   function leavePhotos(){
     tour.close();byId('tour').hidden=true;byId('hud').hidden=false
@@ -317,7 +317,10 @@ async function run(){
         for(let i=0;i<n;i++)if(!integrate(driver,dt/n,pedal,turn,brake))break
       }
       const p=position(),{best}=closestPlace(p.x,p.z)
-      if(lastStop!==best){lastStop=best;byId('place').textContent=best.name}
+      if(lastStop!==best){
+        lastStop=best;byId('place').textContent=best.name
+        byId('photos').title=best.pano?'View campus photos (P)':'No N Block photo · Open tour at Arch Gate (P)'
+      }
       const index=walker?nearbyDoor(walker):-1
       const park=byId('park'),enter=byId('enter')
       const label=walker?(canBoard()?'Board':'Find vehicle'):'Walk'

@@ -52,7 +52,7 @@ export const destinations = [
   ['Main Block',-536,256,Math.PI,231],
   ['SRM Hotel',-312,-83,0,234],
   ['Malligai F Block',101,300,east,279],
-  ['N Block',252,260.5,1.607,60],
+  ['N Block',252,260.5,1.607,0],
 ].map(([name,x,z,yaw,pano])=>({name:String(name),x:+x,z:+z,yaw:+yaw,pano:+pano}))
 export type Place = typeof destinations[number]
 export function closestPlace(x:number,z:number) {

@@ -102,7 +102,7 @@ export function setupHud(){
         <div class="mapextras">${action('hostel',Footprints,'Get directions to an entrance','Find interiors')}${action('gallery',Rotate3D,'View campus photos','360° photos')}</div>
       </div>
       <section class="places"><h2>${icon(LocateFixed)} Set destination</h2>
-        <div id="stops">${destinations.map((p,i)=>`<div><button data-go="${i}">${p.name}</button><button data-scene="${i}" aria-label="${p.name} panorama" title="${p.name} panorama">360°</button></div>`).join('')}</div>
+        <div id="stops">${destinations.map((p,i)=>`<div><button data-go="${i}">${p.name}</button>${p.pano?`<button data-scene="${i}" aria-label="${p.name} panorama" title="${p.name} panorama">360°</button>`:""}</div>`).join('')}</div>
       </section></div>
     </dialog>
     <dialog id="interiors">
