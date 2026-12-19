@@ -13,17 +13,35 @@ export const doors:Door[]=[
   {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
   {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607}
 ]
+// Java is part of the outdoor world. Walk through the gate into the courtyard.
+export const java:Door={name:'Java Food Court',description:'Open courtyard and food stalls',stop:6,x:53,z:-13,yaw:0}
+export const entrances=[...doors,java]
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){
   return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}
 }
-export function doorFor(stop:typeof destinations[number]){return doors.findIndex(d=>destinations[d.stop]===stop)}
+export function doorFor(stop:typeof destinations[number]){return entrances.findIndex(d=>destinations[d.stop]===stop)}
+export function entranceTarget(d:Door){
+  return d===java?approach(d,-9):approach(d)
+}
+export function doorway(p:Pose,d:Door){
+  const x=p.x-d.x,z=p.z-d.z
+  return {front:z*Math.cos(d.yaw)-x*Math.sin(d.yaw),side:x*Math.cos(d.yaw)+z*Math.sin(d.yaw)}
+}
 export function nearbyDoor(p:Pose){
   return doors.findIndex(d=>{
-    const x=p.x-d.x,z=p.z-d.z
-    const front=z*Math.cos(d.yaw)-x*Math.sin(d.yaw)
-    return front>=-.12&&front<2.09&&Math.abs(x*Math.cos(d.yaw)+z*Math.sin(d.yaw))<1.77
+    const {front,side}=doorway(p,d)
+    return front>=-.12&&front<2.65&&Math.abs(side)<1.96
   })
+}
+// Forward intent prevents walking past a doorway, backing up or leaving a
+// room from immediately opening it again.
+export function walkThrough(p:Pose,forward:number){
+  if(forward<=0)return -1
+  const i=nearbyDoor(p)
+  if(i<0||Math.cos(p.yaw-doors[i].yaw)<.36)return -1
+  const {front,side}=doorway(p,doors[i])
+  return front<=.64&&Math.abs(side)<1.65?i:-1
 }
 export function elevation(p:Pose){
   for(const d of doors){
@@ -38,12 +56,14 @@ export function elevation(p:Pose){
   }
   return 0
 }
-export function onFoot(x:number,z:number,d:Driver){
-  if(blocked(x,z,.24))return false
+function clearOfVehicle(x:number,z:number,d:Driver){
   const dx=x-d.x,dz=z-d.z
   const side=dx*Math.cos(d.yaw)+dz*Math.sin(d.yaw)
   const forward=dx*Math.sin(d.yaw)-dz*Math.cos(d.yaw)
-  if(Math.abs(side)<(d.mode==='car'?1.14:.48)&&Math.abs(forward)<(d.mode==='car'?2.41:1.19))return false
+  return Math.abs(side)>=(d.mode==='car'?1.14:.48)||Math.abs(forward)>=(d.mode==='car'?2.41:1.19)
+}
+export function onFoot(x:number,z:number,d?:Driver,radius=.24){
+  if(blocked(x,z,radius)||(d&&!clearOfVehicle(x,z,d)))return false
   // Façade geometry projects in front of the simplified map footprint.
   // Hold the walker at the threshold until they use the door.
   for(const d of doors){

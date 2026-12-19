@@ -23,8 +23,8 @@ try{
         if(roomIndex>=0)throw Error("Still inside")
         if (!walker) board()
         const d=doors[i]
-        walker=approach(d,2.95)
-        const target=approach(d,1.15)
+        const target=entranceTarget(d)
+        walker={...target,x:target.x-1.8*Math.sin(d.yaw),z:target.z+1.8*Math.cos(d.yaw)}
         advance(walker,.8,1,0,0,2.25,walkable)
         if(near(walker,target)>.15||nearbyDoor(walker)!==i)throw Error("Entrance blocked "+i+" "+JSON.stringify(walker))
         dirty=true
@@ -48,8 +48,10 @@ try{
   for(let i=0;i<7;i++){
     const name=await page.evaluate(i=>window.fixture(i),i)
     await page.waitForSelector('#enter:visible')
-    await page.keyboard.press('e')
+    if(i===0)await page.keyboard.press('e')
+    else await page.keyboard.down('w')
     await page.waitForSelector('#walk:visible')
+    await page.keyboard.up('w')
     assert.equal(await page.textContent('#roomName'),name)
     await page.screenshot({path:'artifacts/door-'+i+'.jpg',quality:90})
     const {distance}=await page.evaluate(()=>window.exitFixture())

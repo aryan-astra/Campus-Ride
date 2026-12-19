@@ -229,3 +229,57 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 #sunlight svg{width:17px;height:17px}
 .inside #sunlight{display:none}
 @media(max-width:520px){#sunlight button{font-size:11px;gap:4px}}
+
+/* The entrance button is available in both riding and walking modes. */
+#markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#findDoors{position:absolute;top:calc(var(--pad) + clamp(66px,5.6vw,96px));left:var(--pad);padding:8px 15px 8px 9px;border:1px solid var(--rim);background:var(--glass);box-shadow:var(--shadow);backdrop-filter:var(--blur);text-align:left;font-size:14px;font-weight:900;border-radius:15px}
+#findDoors>span:first-child{display:grid;place-items:center;width:33px;height:33px;color:var(--gold);background:#ffca3619;border-radius:10px}
+#findDoors:hover{border-color:var(--gold)}
+#entryTip,#instruction{display:block;font-size:11px;line-height:1.25;margin-top:2px;color:#d2dde9;font-weight:700}
+.guide-copy{min-width:0}
+#goal,#instruction{overflow:hidden;text-overflow:ellipsis;display:block}
+#guide{max-width:calc(100% - 24px)}
+#guide strong{font-weight:900}
+#metres{min-width:43px;text-align:right;font-variant-numeric:tabular-nums}
+#goMap{margin-top:12px}
+#interiors header{margin-bottom:6px}
+#interiors .notes{margin-top:4px}
+.room-distance{border-radius:5px;font-size:10px;font-weight:900;margin-bottom:auto;color:#fff;background:#09121ecf;padding:3px 6px}
+#roomOptions button{padding:11px}
+#roomOptions button:last-child{grid-column:auto}
+#stops button .admit{display:grid;place-items:center;color:var(--gold);flex:none}
+#stops .admit svg{width:16px;height:16px}
+#hostel{color:var(--gold);background:#ffca3614}
+#enter{white-space:nowrap;top:calc(var(--pad) + 74px);background:var(--gold);color:#111f2b;box-shadow:0 2px 14px #0005}
+#hud.foot #enter{top:var(--pad)}
+@media(max-width:1110px){
+  #findDoors{padding:7px 10px;gap:7px;border-radius:12px}
+  #entryTip{display:none}
+  #findDoors>span:first-child{width:auto;height:auto;background:none}
+  #enter{top:calc(var(--pad) + 125px)}
+  #hud.foot #enter{top:calc(var(--pad) + 64px)}
+}
+@media(max-width:720px),(max-height:520px){
+  #findDoors{top:calc(var(--pad) + 46px);font-size:12px}
+  #findDoors svg{width:17px;height:17px}
+  #guide{padding:6px 10px;gap:6px}
+  #instruction{font-size:10px}
+  #roomOptions button{padding:9px;min-height:95px}
+  #enter{top:calc(var(--pad) + 103px);font-size:12px;padding:9px 12px}
+  #hud.foot #enter{top:calc(var(--pad) + 47px)}
+}
+@media(max-width:940px){
+  #findDoors{top:calc(var(--pad) + 62px)}
+  #outdoor:has(#guide:not([hidden]),#enter:not([hidden])) #findDoors{padding:8px}
+  #outdoor:has(#guide:not([hidden]),#enter:not([hidden])) #findDoors>span:last-child{display:none}
+}
+@media(max-width:720px){
+  #findDoors{top:calc(var(--pad) + 45px)}
+  #guide{left:calc(50% + 19px);max-width:calc(100% - 73px)}
+  #hud.foot #enter{left:calc(50% + 19px)}
+}
+@media(max-height:520px) and (min-width:711px){
+  #findDoors{top:calc(var(--pad) + 45px)}
+  #enter{top:calc(var(--pad) + 56px)}
+  #hud.foot #enter{top:var(--pad)}
+}

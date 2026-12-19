@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,approach,dismount,doors,near,nearbyDoor,onFoot,elevation} from '../src/foot.ts'
+import {advance,approach,dismount,doors,near,nearbyDoor,onFoot,elevation,walkThrough,entranceTarget,java,entrances} from '../src/foot.ts'
 import {start} from '../src/motion.ts'
 import {route,guidance} from '../src/route.ts'
 
@@ -34,4 +34,42 @@ test('manual movement is independent of frame duration',()=>{
   advance(p,1,1,0,0,5,()=>true)
   for(let n=0;n<90;n++)advance(q,1/90,1,0,0,5,()=>true)
   assert.ok(near(p,q)<.00001)
+})
+
+
+test('forward movement enters each doorway without reopening it on exit',()=>{
+  for(const [index,door] of doors.entries()){
+    const p=approach(door)
+    assert.equal(nearbyDoor(p),index)
+    assert.equal(walkThrough(p,1),-1)
+    advance(p,.35,1,0,0,2.68,onFoot)
+    assert.equal(walkThrough(p,1),index)
+    assert.equal(walkThrough(p,0),-1)
+    assert.equal(walkThrough(p,-1),-1)
+    p.yaw+=Math.PI
+    assert.equal(walkThrough(p,1),-1)
+  }
+})
+test('Java is a continuous walk from the road through the gate',()=>{
+  const p=approach(java,7)
+  advance(p,4,1,0,0,4,onFoot)
+  assert.ok(near(p,entranceTarget(java))<.01)
+  assert.equal(nearbyDoor(p),-1)
+})
+test('entrance guidance points around the parked vehicle and switches from ride to walk',()=>{
+  for(const mode of ['bike','car'] as const){
+    const driver=start()
+    driver.mode=mode
+    const p=dismount(driver)!
+    for(const door of entrances){
+      const target=entranceTarget(door)
+      const g=guidance(p,target,[],driver)
+      const q={...p,yaw:g.bearing}
+      const [x,z]=g.points[1],distance=Math.hypot(x-q.x,z-q.z)
+      advance(q,distance,1,0,0,1,(x,z)=>onFoot(x,z,driver))
+      assert.ok(near(q,{x,z})<.01,mode+' / '+door.name)
+      const drive=guidance(driver,target,[])
+      assert.ok(drive.roadEnd<=drive.metres)
+    }
+  }
 })

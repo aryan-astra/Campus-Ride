@@ -1,6 +1,6 @@
 import { campus, type Point } from './data.ts'
-import { blocked,paved,roadClearance } from './motion.ts'
-import { near,type Pose } from './foot.ts'
+import { blocked,paved,roadClearance,type Driver } from './motion.ts'
+import { near,onFoot,type Pose } from './foot.ts'
 
 type Position=Pick<Pose,'x'|'z'>
 const spacing=2
@@ -12,11 +12,19 @@ const X=(n:number)=>west+n%width*spacing
 const Z=(n:number)=>north+Math.floor(n/width)*spacing
 const index=(p:Position)=>Math.round((p.x-west)/spacing)+width*Math.round((p.z-north)/spacing)
 const offsets=[1,-1,width,-width,width+1,width-1,-width+1,-width-1]
+// The Tech Park steps project past the mapped footprint. Show the last
+// vehicle length before them as part of the walk, including the landing.
+const atSteps=(x:number,z:number)=>x>=128&&x<=161&&z<=-162&&z>=-174
+export const walkingLeg=(x:number,z:number)=>atSteps(x,z)||!paved(x,z)
+
 function terrain(n:number){
   if(cost[n])return cost[n]
   const x=X(n),z=Z(n)
-  if(blocked(x,z,.46))return cost[n]=255
-  return cost[n]=paved(x,z,-.45)?1:paved(x,z,.04)?2:roadClearance(x,z)<.34?3:7
+  if(!onFoot(x,z,undefined,.46))return cost[n]=255
+  // Leave enough lateral space for cars on the riding leg.
+  if(atSteps(x,z))return cost[n]=7
+  if(paved(x,z,-.45))return cost[n]=blocked(x,z,1.55)?3:1
+  return cost[n]=paved(x,z,.04)?2:roadClearance(x,z)<.34?3:7
 }
 function closest(p:Position){
   const a=index(p)
@@ -27,13 +35,28 @@ function closest(p:Position){
   }
   return a
 }
-// A* over the same measured grid used by the world. Amber segments suggest roads,
-// dotted segments are approaches on foot. The route never moves the player.
+// A* over the collision grid. Guidance never moves the player.
 const scores=new Float32Array(count),via=new Int32Array(count)
 const seen=new Uint32Array(count),closed=new Uint32Array(count)
 let generation=0
-export function route(start:Position,goal:Position):Point[]{
-  const first=closest(start),last=closest(goal),tx=X(last),tz=Z(last)
+const impassable=new Uint8Array(count)
+
+// A pole or trunk can fit between two otherwise clear 2 m grid points.
+// Check the chosen path and remember those edges for subsequent searches.
+export function route(start:Position,goal:Position,parked?:Driver):Point[]{
+  const first=closest(start),last=closest(goal)
+  let points:Point[]=[]
+  for(let pass=0;pass<4;pass++){
+    const result=search(first,last,goal)
+    points=result.points
+    if(!result.retry)break
+  }
+  points.unshift([start.x,start.z])
+  return parked?leaveVehicle(points,parked):points
+}
+
+function search(first:number,last:number,goal:Position){
+  const tx=X(last),tz=Z(last)
   const heap:number[]=[],priorities:number[]=[]
   function enqueue(node:number,key:number){
     let i=heap.length
@@ -70,7 +93,7 @@ export function route(start:Position,goal:Position):Point[]{
     if(n===last)break
     for(let j=0;j<8;j++){
       const k=n+offsets[j]
-      if(closed[k]===generation||terrain(k)===255)continue
+      if(closed[k]===generation||terrain(k)===255||(impassable[n]&(1<<j)))continue
       if(j>=4&&(terrain(n+offsets[j%2])===255||terrain(n+offsets[j<6?2:3])===255))continue
       const score=scores[n]+(j<4?1:Math.SQRT2)*terrain(k)
       if(seen[k]===generation&&scores[k]<=score)continue
@@ -80,22 +103,74 @@ export function route(start:Position,goal:Position):Point[]{
     }
   }
   const points:Point[]=[[goal.x,goal.z]]
-  for(let i=nearest;i!==first;i=via[i])points.push([X(i),Z(i)])
-  points.push([start.x,start.z])
-  return points.reverse()
+  let retry=false
+  for(let i=nearest;i!==first;i=via[i]){
+    const from=via[i],x=X(i),z=Z(i),dx=X(from)-x,dz=Z(from)-z
+    points.push([x,z])
+    for(let j=1;j<6;j++)if(!onFoot(x+dx*j/6,z+dz*j/6)){
+      impassable[i]|=1<<offsets.indexOf(from-i)
+      impassable[from]|=1<<offsets.indexOf(i-from)
+      retry=true
+      break
+    }
+  }
+  return {points:points.reverse(),retry}
 }
 
-export function guidance(start:Position,goal:Position,points:Point[]){
+// The parked vehicle stays solid when walking. Connect the first clear
+// waypoint to the dismount position around its corners, on either side.
+function leaveVehicle(points:Point[],d:Driver){
+  const [x,z]=points[0]
+  if(Math.hypot(x-d.x,z-d.z)>4||points.length<3)return points
+  const clear=([a,b]:Point,[u,v]:Point)=>{
+    const n=Math.ceil(Math.hypot(u-a,v-b)/.14)
+    for(let j=1;j<=n;j++)if(!onFoot(a+(u-a)*j/n,b+(v-b)*j/n,d))return false
+    return true
+  }
+  const r=d.mode==='car'?1.4:.78,h=d.mode==='car'?2.72:1.48
+  const sin=Math.sin(d.yaw),cos=Math.cos(d.yaw)
+  const corners:Point[]=[[r,h],[-r,h],[-r,-h],[r,-h]].map(([u,v])=>[d.x+u*cos-v*sin,d.z+u*sin+v*cos])
+  for(let i=1;i<Math.min(6,points.length);i++){
+    const target=points[i]
+    if(Math.hypot(target[0]-d.x,target[1]-d.z)<h+.75)continue
+    const options:Point[][]=[[]]
+    for(let a=0;a<4;a++){
+      options.push([corners[a]])
+      for(const b of [-1,1])options.push([corners[a],corners[(a+b+4)%4]])
+    }
+    let length=Infinity,link:Point[]|undefined
+    for(const via of options){
+      let prev=points[0],dist=0
+      for(const p of [...via,target]){
+        if(!clear(prev,p)){dist=Infinity;break}
+        dist+=Math.hypot(p[0]-prev[0],p[1]-prev[1])
+        prev=p
+      }
+      if(dist<length){length=dist;link=via}
+    }
+    if(link){points.splice(1,i-1,...link);break}
+  }
+  return points
+}
+
+export function guidance(start:Position,goal:Position,points:Point[],parked?:Driver){
   let best=Infinity,next=0
   for(let i=0;i<Math.min(18,points.length);i++){
     const d=Math.hypot(points[i][0]-start.x,points[i][1]-start.z)
     if(d<best){best=d;next=i}
   }
   if(next)points.splice(0,next)
-  if(best>6)points=route(start,goal)
-  const target=points[Math.min(points.length-1,5)]
-  let metres=0,x=start.x,z=start.z
-  for(const p of points){metres+=Math.hypot(p[0]-x,p[1]-z);[x,z]=p}
+  if(best>(parked?3.5:6))points=route(start,goal,parked)
+  const atVehicle=parked&&near(parked,start)<4
+  const target=points[Math.min(points.length-1,atVehicle&&near(start,goal)>6?1:parked?2:5)]
+  let metres=0,x=start.x,z=start.z,roadEnd=Infinity
+  for(let i=0;i<points.length;i++){
+    const [a,b]=points[i]
+    metres+=Math.hypot(a-x,b-z)
+    if(!parked&&roadEnd===Infinity&&walkingLeg(a,b)&&
+       (i+1===points.length||walkingLeg(...points[i+1])))roadEnd=metres
+    x=a;z=b
+  }
   if(near(start,goal)<6)metres=near(start,goal)
-  return {points,metres,bearing:Math.atan2(target[0]-start.x,start.z-target[1])}
+  return {points,metres,roadEnd,bearing:Math.atan2(target[0]-start.x,start.z-target[1])}
 }

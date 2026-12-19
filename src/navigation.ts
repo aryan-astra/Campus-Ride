@@ -1,6 +1,6 @@
 import { campus, destinations, mainRoads, walkOnly, type Place, type Point } from './data.ts'
-import type { Pose as Driver } from './foot.ts'
-import { paved } from './motion.ts'
+import {doorFor, entrances, type Pose as Driver} from './foot.ts'
+import { walkingLeg } from './route.ts'
 
 type Context = CanvasRenderingContext2D
 type Rect = {left:number,right:number,top:number,bottom:number}
@@ -133,10 +133,10 @@ function trace(c:Context,trail:Trail,scale:number){
   if(line.length>1){
     c.lineCap='round';c.lineJoin='round'
     c.beginPath();path(c,line);c.strokeStyle='#493613';c.lineWidth=6/scale;c.stroke()
-    c.beginPath();path(c,line);c.strokeStyle=gold;c.lineWidth=3.5/scale;c.stroke()
+    c.beginPath();path(c,line);c.strokeStyle=parked?'#b3ffe6':gold;c.lineWidth=3.5/scale;c.stroke()
     c.beginPath()
     for(let i=1;i<line.length;i++){
-      if(!paved(...line[i])){c.moveTo(...line[i-1]);c.lineTo(...line[i])}
+      if(walkingLeg(...line[i])){c.moveTo(...line[i-1]);c.lineTo(...line[i])}
     }
     c.strokeStyle='#b3ffe6';c.stroke()
     const end=line[line.length-1]
@@ -160,6 +160,11 @@ function compass(c:Context,d:Driver,w:number,h:number,trail:Trail) {
   const u=(d.x-radius-campus.bounds[0])*density,v=(d.z-radius-campus.bounds[1])*density
   c.drawImage(image,u,v,2*radius*density,2*radius*density,d.x-radius,d.z-radius,2*radius,2*radius)
   trace(c,trail,scale)
+  for(const door of entrances){
+    if(Math.hypot(door.x-d.x,door.z-d.z)>r/scale-5)continue
+    dot(c,door.x,door.z,4.6/scale,ink)
+    dot(c,door.x,door.z,3.1/scale,gold)
+  }
   c.restore()
   const shade=c.createRadialGradient(x,y,r*.55,x,y,r)
   shade.addColorStop(0,'rgba(8,21,28,0)')
@@ -238,7 +243,7 @@ function overview(c:Context,d:Driver,w:number,h:number,trail:Trail):Marker[] {
       if(m.label)break
     }
   }
-  for(const {x,y,label,text} of markers){
+  for(const {x,y,label,text,place} of markers){
     if(!label||!text)continue
     const tx=(label.left+label.right)/2,ty=(label.top+label.bottom)/2
     const lx=Math.max(label.left,Math.min(label.right,x))
@@ -256,13 +261,13 @@ function overview(c:Context,d:Driver,w:number,h:number,trail:Trail):Marker[] {
     c.strokeStyle='#12262c'
     c.lineWidth=3.3
     c.strokeText(text,tx,ty)
-    c.fillStyle='#f9fbf9'
+    c.fillStyle=doorFor(place)>=0?'#ffe395':'#f9fbf9'
     c.fillText(text,tx,ty)
   }
   for(const m of markers){
     dot(c,m.x,m.y,rad+1.5,ink)
-    dot(c,m.x,m.y,rad,'#f4fffc')
-    dot(c,m.x,m.y,rad*.59,'#158878')
+    dot(c,m.x,m.y,rad,doorFor(m.place)>=0?gold:'#f4fffc')
+    dot(c,m.x,m.y,rad*.59,doorFor(m.place)>=0?'#734f13':'#158878')
   }
   north(c,w-20,20)
   arrow(c,px,py,d.yaw,compact?8.5:10.5)
