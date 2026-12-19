@@ -33,6 +33,20 @@ export function roadClearance(x:number,z:number,skip=0){
   }
   return closest
 }
+const java = campus.buildings.find(b => b.id === 188582617)!
+function insideJava(x:number,z:number,radius:number) {
+  if (x<30-radius || x>77+radius || z< -63-radius || z> -15+radius) return false
+  if (within(x,z,java.points)) return true
+  for(let i=0,j=java.points.length-1;i<java.points.length;j=i++){
+    if(distanceSq(x,z,java.points[i],java.points[j])<radius*radius)return true
+  }
+  return false
+}
+// Keep trees, vehicles and street furniture out of the pedestrian courtyard.
+export function blockedForPlanting(x:number,z:number,radius:number) {
+  return insideJava(x,z,radius)||blocked(x,z,radius)
+}
+
 for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]){
   const xs=f.points.map(p=>p[0]), zs=f.points.map(p=>p[1])
   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs)

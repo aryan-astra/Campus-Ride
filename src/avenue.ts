@@ -1,6 +1,6 @@
 import {Parts,paint} from './geometry.ts'
 import {mainRoads,campus} from './data.ts'
-import {roadClearance,blocked,solid} from './motion.ts'
+import {roadClearance,blockedForPlanting as blocked,solid} from './motion.ts'
 const steel='#535d60',aluminum='#bdc6c7'
 
 export function createAvenue(){

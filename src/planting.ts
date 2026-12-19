@@ -1,5 +1,5 @@
 import { campus, destinations, distanceSq, mainRoads, randomSequence, walkOnly, within, type Point } from './data.ts'
-import { blocked, roadClearance, solid } from './motion.ts'
+import { blockedForPlanting as blocked, roadClearance, solid } from './motion.ts'
 import type { Plant } from './vegetation.ts'
 
 // Follow the two surveyed carriageways rather than projecting a straight

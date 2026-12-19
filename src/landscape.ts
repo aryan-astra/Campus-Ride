@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { randomSequence } from './data.ts'
 import { Parts, paint } from './geometry.ts'
-import { blocked, roadClearance } from './motion.ts'
+import { blockedForPlanting as blocked, roadClearance } from './motion.ts'
 import { beds } from './planting.ts'
 
 const cream = '#efe9da', steel = '#505659', cap = '#b3afa4'
