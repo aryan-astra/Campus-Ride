@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import type {Building,Point} from './data'
 import { Batch, Face, walls } from './architecture/geometry'
 import { Finish as F, Surfaces } from './architecture/material'
-import { auditorium, hostel, medical, portico, prayerHalls, school, shops, shrine, techPark, university } from './architecture/landmarks'
+import { auditorium, hostel, medical, portico, prayerHalls, school, shops, shrine, techPark, university, extension, vendhar, newHostel } from './architecture/landmarks'
 
+const MALLIGAI=-279, N_BLOCK=1428764543
 const UB=718914045, TP=188582618, TP2=676318049, AUDITORIUM=64399878
 const GENERAL=64400353, MEDICAL=740697947, HOTEL=64399872, IHM=64399865
 const BEL=616844036, JAVA=188582617, VENDHAR=1447067897
@@ -14,7 +15,7 @@ const fixedFloors:Record<number,number>={
   [BEL]:6,[ARCH]:6,[MBA]:6,[BIO]:8,[RAMAN]:10,[JAVA]:1,[VENDHAR]:1,
   64399867:11,64399882:5,64399874:6,64400116:8,676318048:9,
   1544044762:1,1447068326:1,188582608:4,188582621:7,
-  1428764542:7,1428764543:9,1428764544:9,1428764545:5,718914044:5,
+  1428764542:7,[N_BLOCK]:20,[MALLIGAI]:8,1428764544:9,1428764545:5,718914044:5,
 }
 const whiteStone=[0xf5eee0,0xf4f1e6,0xf8f7ed,0xe6e8e5,0xece2d2,0xeee7d8]
 const pinkStone=[0xf4dbcf,0xf1d4c5,0xe8ccc0]
@@ -24,9 +25,9 @@ function dimensions(b:Building){
   const guest=b.kind==='hostel'
   const temple=b.kind==='place_of_worship'
   const floors = fixedFloors[b.id]??b.levels??(guest?10:temple?1:hangar?2:b.kind==='university'?5:2+(b.id%4))
-  const h=b.height??(b.id===AUDITORIUM?13.5:b.id===UB?58.6:b.id===TP?57:b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
+  const h=b.height??(b.id===VENDHAR?9:b.id===AUDITORIUM?13.5:b.id===UB?58.6:b.id===TP?57:b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
   const palette=[BEL,IHM,HOTEL,64399874].includes(b.id)?pinkStone:whiteStone
-  const color=b.id===TP||b.id===TP2?porcelain:palette[b.id%palette.length]
+  const color=b.id===TP||b.id===TP2?porcelain:palette[Math.abs(b.id)%palette.length]
   return {hangar,guest,temple,floors,h,color}
 }
 
@@ -106,11 +107,14 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return score(f)>score(best)?f:best
   })
   far.roof(b,h,hangar?0x8baec9:0xbcbab4)
+  if(b.id===VENDHAR){vendhar(fs,near);return}
+  if(b.id===N_BLOCK){newHostel(fs,near,h);return}
   if(b.id===UB){university(fs,near,h);return}
   for(const hole of b.holes??[])for(const f of walls(b,far,hole,true))wallStyle(f,b,h,floors,color,true)
   for(let i=0;i<fs.length;i++){
     const f=fs[i]
     f.box(f.width/2,.055,0,f.width+.16,.31,.28,0x857e72)
+    if(b.id===TP2&&i===2)continue
     if(b.id===TP&&[2,4,7,8].includes(i))continue
     if(hangar){
       f.panel(f.width*.5,0,0,f.width,h,0xdee4dd,F.awning,f.width/4)
@@ -127,6 +131,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   }
 
   if(!temple&&!hangar&&b.kind!=='food_court')rooftop(longest,h,near)
+  if(b.id===TP2){extension(fs[2],near,h);return}
   if(b.id===TP){techPark(fs,near,h);return}
   if(b.id===AUDITORIUM){auditorium(fs,near,h);return}
   if(b.id===MEDICAL||b.id===GENERAL){medical(fs,near,h,b.id===GENERAL);return}
@@ -135,8 +140,9 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     school(bio?toward(0,1):toward(1,0),h,bio?'School of Bioengineering':b.id===MBA?'School of Management':'School of Architecture',bio)
     return
   }
-  if(b.id===JAVA||b.id===VENDHAR){
-    shops(b.id===JAVA?toward(0,1):toward(-1,0),near,b.id===JAVA)
+  if(b.id===JAVA){
+    shops(toward(0,1),near,true)
+    shops(toward(1,0),near,false)
     return
   }
   if(temple){
@@ -145,7 +151,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return
   }
   if(guest){
-    const west=b.points[0][0]<100
+    const west=b.id===MALLIGAI||b.points[0][0]<100
     const split=b.id===1443234347
     const f=split?new Face(far,[-69.32,158],b.points[7]):west?toward(-1,0):toward(0,-1)
     if(split)wallStyle(f,b,h,floors,color,false)

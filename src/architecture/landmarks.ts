@@ -35,8 +35,9 @@ export function portico(f:Face,u:number,w:number,depth:number,name:string,h=4,c=
   f.box(u,h+.21,depth*.5,w+1,.1,depth+.7,silver)
   f.box(u,h-.27,depth*.5,w+.45,.13,depth+.36,0x927f6c)
   const panes=Math.max(1,Math.round(w*.73/4.81))
-  f.box(u,h*.5,.22,w*.73,h-.68,.35,glass)
-  f.panel(u,.42,.412,w*.73,h-.74,white,F.door,panes)
+  const outset=name==='SANNASI C BLOCK'?.7:0
+  f.box(u,h*.5,.22+outset/2,w*.73,h-.68,.35+outset,glass)
+  f.panel(u,.42,.412+outset,w*.73,h-.74,white,F.door,panes)
   for(const s of [-1,1]){
     const x=u+s*(w*.5-.56)
     f.box(x,h*.5,depth-.44,.55,h,.55,c)
@@ -174,8 +175,17 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   c.box(m,14.45,4.13,18.77,.24,5.2,yellow)
   c.panel(m,3.52,2.39,15.68,10.1,0xf3d596,F.glass,2,1)
   c.panel(m,3.54,2.48,10.92,3.38,white,F.door,2,1)
+  c.sign('Computing Lab',m-2.73,7.37,2.65,4.65,.65)
+  c.sign('Lecture Hall',m+2.73,7.37,2.65,4.65,.65)
   c.sign('S R M',m,20.59,2.51,4.88,1.49,'#124f74')
   c.sign('Tech Park',m,19.29,2.52,7.78,1.34,'#124f74')
+  for(const off of [-7.75,-2.58,2.58,7.75]){
+    const left=d.pt(m+off-.043,0,2.38),right=d.pt(m+off+.043,0,2.38)
+    const anchor=new Face(near,[left[0],left[2]],[right[0],right[2]])
+    const a=anchor.pt(0,17.48,0),b=anchor.pt(.086,17.48,0),p=anchor.pt(0,14.48,4.08),q=anchor.pt(.086,14.48,4.08)
+    near.quad(p,q,b,a,[0,.81,.58],0x4a3031)
+    near.quad(a,b,q,p,[0,-.81,-.58],0x4a3031)
+  }
   for(let i=-3;i<=3;i++)d.box(m+i*2.52,8.81,2.53,.15,10.51,.13,gold)
   c.box(m,1.71,1.72,31,3.58,3.44,0xb2aaa3)
   c.stairs(m,3.43,28,3.5,6.52,0xb4b8b9,20,0xe3e4e1)
@@ -312,6 +322,14 @@ export function school(f:Face,h:number,name:string,bio=false) {
   f.sign('S R M',m,h*.705,.37,4.1,1.25,'#185364')
   f.sign(name,m,h*.64,.39,Math.min(center-.2,name.length*.76+2.21),1.3,'#185364')
   portico(f,m,Math.min(15,center),4.92,'',4.2,silver)
+  if(name==='School of Management')f.sign('SRM  FACULTY OF MANAGEMENT',m,4.22,5.33,14.17,.92,'#414753')
+  if(name==='School of Architecture'){
+    f.sign('SRM  SCHOOL OF ARCHITECTURE AND INTERIOR DESIGN',m,4.22,5.33,14.3,.95,'#414753')
+    for(const s of [-1,1]) {
+      f.drum(m+s*6.94,3.06,4.48,.45,.88,.78,chalk)
+      planter(f,m+s*5.8,.42,4.46,1.23)
+    }
+  }
 }
 
 export function medical(fs:Face[],near:Batch,h:number,clinic:boolean) {
@@ -367,7 +385,7 @@ function shelter(f:Face,near:Batch,w:number,c:number){
     f.geo.quad(p,q,r,s,[-nx,-(Z-z)/l,-nz],0xa19784,F.awning,w/2.78)
   }
   f.box(m,2.92,3.98,w,.095,.095,0x576c62)
-  const n=Math.max(1,Math.round(w/3.84))
+  const n=Math.max(1,Math.round(w/3.84))|1
   for(let i=0;i<=n;i++) {
     const x=a+.27+(w-.54)*i/n
     d.box(x,1.47,3.89,.069,3.05,.069,0x808687)
@@ -406,13 +424,13 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
     d.panel(m+s*w*.127,.32,.89,w*.08,h-.32,0xf2f6f5,F.stone,1,levels)
   }
   // Stone threshold, sheltered timber-framed doors and enamel nameboards.
-  shelter(f,near,w,0x7aa47c)
+  if(name!=='Malligai')shelter(f,near,w,0x7aa47c)
   const door=Math.min(w*.161,6.14)
-  f.box(m,1.72,.24,door+.38,3.38,.58,0xa47846)
-  f.panel(m,.31,.54,door,2.72,0xfffac7,F.door)
-  d.stairs(m,.51,door+.58,.32,.84,0x736868,2,0xa98a6c)
+  f.box(m,1.72,.59,door+.38,3.38,1.28,0xa47846)
+  f.panel(m,.31,1.24,door,2.72,0xfffac7,F.door)
+  d.stairs(m,1.21,door+.58,.32,.84,0x736868,2,0xa98a6c)
   for(const a of [-1,1]){
-    d.box(m+a*(door*.5+.23),1.52,.37,.23,3.16,.78,0xb2986d)
+    d.box(m+a*(door*.5+.23),1.52,.72,.23,3.16,1.48,0xb2986d)
     d.box(m+a*(door*.5+.35),1.47,.78,.14,.18,.07,0xdfb955)
     d.box(m+a*(door*.5+.74),2.4,.61,.47,.24,.39,0xfff1c3)
   }
@@ -420,6 +438,12 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
   const nameWidth=Math.max(4.2,title.length*.44+.81)
   f.box(m,4.3,1.17,nameWidth+.14,1.07,.19,white)
   f.sign(title,m,4.3,1.29,nameWidth,.97,'#115b70')
+  if(name==='Malligai'){
+    d.box(m,.045,4.71,6.56,.09,5.56,0xaf6243)
+    for(const s of [-1,1])planter(d,m+s*4.43,0,2.9,1.38)
+    d.sign('F BLOCK',m+4.4,2.24,.59,1.54,.4)
+    return
+  }
   d.box(m+door*.38,2.58,3.53,1.91,.35,.089,0x473927)
   d.sign(title,m+door*.38,2.58,3.59,1.89,.33,'#493b30')
   for(const s of [-1,1])d.box(m+door*.38+s*.85,2.84,3.53,.04,.21,.04,silver)
@@ -449,7 +473,7 @@ export function prayerHalls(f:Face,near:Batch,h:number){
 
 export function shops(f:Face,near:Batch,java:boolean) {
   const palette=['#b23e29','#317c65','#273645','#7a384a','#e28719','#257994']
-  const labels=['TEA & COFFEE','FRESH JUICE','SNACKS','BAKERY','DOSAI','MEALS']
+  const labels=['TEA & COFFEE','FRESH JUICE','SANDWICH','Google Food Park','DOSAI','MEALS']
   const n=Math.max(1,Math.round(f.width/6.8)),w=f.width/n
   const d=f.in(near)
   for(let i=0;i<n;i++) {
@@ -457,6 +481,14 @@ export function shops(f:Face,near:Batch,java:boolean) {
     const j=i%labels.length
     f.panel(x,.15,.1,w-.11,3.14,0xa5aeb9,F.door)
     f.sign(labels[j],x,3.65,1.99,w-.15,.73,palette[j])
+    if(j===3){
+      const cards=[0xb6462d,0x54824e,0x27364d,0xd9ac31,0xba7445,0xa44468]
+      for(let k=0;k<6;k++){
+        const u=x+w*(k-2.5)/6
+        d.box(u,2.93,1.94,w*.162,.72,.05,cards[k])
+        for(let l=0;l<7;l++)d.panel(u,2.62+.088*l,1.97,w*(.106+.021*((l+k)%3)),.018,cream)
+      }
+    }
     d.box(x,1.04,.52,w*.65,.91,.53,0xbf9772)
     d.box(x,1.5,.54,w*.68,.07,.67,silver)
     d.box(i*w+.12,1.68,1.82,.17,3.36,.17,0x6c6f69)
@@ -464,7 +496,7 @@ export function shops(f:Face,near:Batch,java:boolean) {
   f.box(f.width/2,3.58,.94,f.width,.76,2,0x655045)
   f.box(f.width/2,4.06,1,f.width,.12,2.4,0x414f59)
   if(java)f.sign('JAVA FOOD COURT',f.width*.5,4.87,1.94,13.8,1.48,'#214734')
-  else f.sign('VENDHAR SQUARE',f.width*.5,4.87,1.94,13.66,1.48,'#704a36')
+
 }
 
 export function shrine(f:Face,name:string,h:number) {
@@ -485,4 +517,103 @@ export function shrine(f:Face,name:string,h:number) {
   f.drum(m,h+4.85,-3.5,1.19,1.09,.24,gold)
   f.drum(m,h+5.94,-3.5,.26,.61,.03,brass)
   f.sign(name,m,h+.03,.49,Math.min(w-1,7.6),.88,'#833e35','#ffe8b9')
+}
+
+// Ground plus nineteen residential floors, with recessed peach bays and strips of
+// timber screens interrupted by the white structural grid.
+export function newHostel(fs:Face[],near:Batch,h:number){
+  for(const f of fs){
+    const d=f.in(near),m=f.width*.5,n=Math.round(f.width/4.03),step=f.width/n
+    f.panel(m,-.05,0,f.width,h+.05,0xffdfcf,F.window,n,20)
+    f.box(m,h,.07,f.width+.68,.96,.72,chalk)
+    f.box(m,.31,.08,f.width+.22,.62,.42,shadow)
+    for(let i=0;i<=n;i++){
+      const x=i*step
+      if(i%2===0||i===n)f.box(x,h*.5,.19,.63,h,.51,chalk)
+      if(i===n)break
+      for(let j=2+(i*7)%6;j<19;j+=8){
+        if((i+2)%5>1)continue
+        const y=j*h/20
+        f.panel(x+step*.5,y,.29,step-.45,h*.09,0xc0845c,F.mesh,1,2)
+        for(let k=0;k<5;k++)d.box(x+step*(k+1)/6,y+h*.045,.38,.14,h*.09,.14,0x916143)
+      }
+    }
+    for(let j=1;j<20;j++)d.box(m,j*h/20,.24,f.width,.24,.49,chalk)
+  }
+  const f=fs[0],d=f.in(near),m=f.width*.5
+  f.box(m,2.36,.45,15,4.72,1.15,glass)
+  f.panel(m,.30,1.04,10,3.05,white,F.door,2)
+  f.sign('N BLOCK',m,4.11,1.06,5.28,.98)
+  f.stairs(m,1.04,10,.30,.84,shadow,2,silver)
+  f.box(m,6.43,3.14,20.3,.29,6.6,0xd8dad9)
+  f.box(m,6.18,6.23,20,.23,.36,silver)
+  for(let i=-6;i<=6;i++)d.box(m+i*1.58,6.21,3.1,.16,.24,6.58,white)
+  for(const s of [-1,1])for(const i of [6.32,9.45]){
+    f.drum(m+s*i,0,6,.13,6.29,.13,chalk)
+    planter(d,m+s*i,0,5.15,.92)
+  }
+}
+
+export function extension(f:Face,near:Batch,h:number){
+  const w=f.width,m=w*.5,d=f.in(near),orange=0xe28245
+  f.panel(m,0,0,w,h,0xf5cfb3,F.window,9,15)
+  f.panel(m,2,.09,w*.78,h-2,0xfee7d7,F.bronze,4,7)
+  for(const s of [-1,1]){
+    const x=m+s*w*.429
+    f.box(x,h*.5,.29,w*.144,h,.77,orange)
+    f.panel(x,1,.7,w*.128,h-1,0xf59150,F.window,1,15)
+    f.box(m+s*w*.354,h*.5,.41,.52,h,1.55,orange)
+    for(let j=1;j<15;j++)d.box(x,h*j/15,.62,w*.143,.24,.58,0xcd6e38)
+    f.box(m+s*11.68,2.5,1.04,1.96,5,2.34,orange)
+  }
+  f.panel(m,.12,.14,21.65,6.54,0x533f31,F.bronze,3,1)
+  f.panel(m,1.94,.18,14.38,3.66,0xe8d5c1,F.door,3)
+  for(let i=-4;i<=4;i++)d.box(m+i*2.61,(h+6)/2,.22,.083,h-6,.14,0x382c27)
+  for(let i=0;i<36;i++){
+    const a=i*Math.PI/36,b=(i+1)*Math.PI/36
+    const p=(t:number,r:number,z:number)=>f.pt(m+r*Math.cos(t),5+(r-4.18)*Math.sin(t),z)
+    const A=p(a,12.66,2.21),B=p(b,12.66,2.21),C=p(b,10.7,2.21),D=p(a,10.7,2.21)
+    f.geo.quad(A,B,C,D,f.outward,orange)
+    f.geo.quad(A,p(a,12.66,.24),p(b,12.66,.24),B,[0,1,0],orange)
+    f.geo.quad(C,p(b,10.7,.24),p(a,10.7,.24),D,[0,-1,0],0xc46837)
+  }
+  f.stairs(m,.16,21.5,1.94,4.16,0x4a4540,12,0x95918a)
+  f.box(m,h+.32,.64,w+2.16,.68,4.42,0x463d39)
+  f.box(m,h+.66,.68,w+2.35,.11,4.49,cream)
+}
+
+export function vendhar(fs:Face[],near:Batch){
+  for(const f of fs){
+    const m=f.width*.5,d=f.in(near),w=f.width,n=Math.max(2,Math.round(w/5))
+    f.panel(m,0,0,w,9,cream,F.office,n,2)
+    f.box(m,.56,.17,w+.67,1.12,.57,0xe4d6bd)
+    for(const y of [1.13,4.53,8.1,8.81,9.46]){
+      f.box(m,y,.35,w+1.52,.22,.88,chalk)
+      d.box(m,y-.16,.3,w+1.38,.11,.74,0xdfd3b8)
+    }
+    for(let i=0;i<=n;i++){
+      const x=w*i/n
+      f.drum(x,.6,.42,.38,7.45,.28,chalk,8)
+      for(const y of [1.23,7.57,7.81])d.drum(x,y,.42,.45,.21,.43,cream,8)
+      f.box(x,9.17,.37,.47,.76,.48,chalk)
+      for(let j=1;j<9&&i<n;j++)d.box(x+j*w/(9*n),9.13,.4,.095,.64,.12,chalk)
+    }
+  }
+  const f=fs[1],m=f.width*.5,d=f.in(near)
+  f.box(m,3.27,.61,f.width,6.54,1.34,cream)
+  f.sign('VENDHAR SQUARE',m,4.09,1.31,f.width*.87,1.06,'#fff6dd','#ad7927')
+  f.sign('A Place of Joyousness',m,3.02,1.31,7.08,.68,'#fff6dd','#328476')
+  for(const s of [-1,1]){
+    d.box(m+s*(m-.37),3.19,1.34,.4,6.43,.44,chalk)
+    const x=m+s*(m-1.04)
+    for(let j=0;j<4;j++)f.box(x,9.77+j*.54,-.64,2.82-j*.56,.56,2.82-j*.56,chalk)
+    f.drum(x,11.7,-.64,.33,.97,.04,gold)
+  }
+  f.box(m,9.98,-1,3.56,2.04,2.83,0x554638)
+  f.box(m,11,-1,3.79,.28,3.08,cream)
+  f.drum(m,11.1,-1,.81,1.78,.61,gold)
+  f.drum(m,12.88,-1,.61,1.48,.78,gold)
+  f.drum(m,14.36,-1,.76,.48,.28,gold)
+  f.drum(m,14.84,-1,.3,.58,.36,gold)
+  f.drum(m,15.42,-1,.36,.19,.1,gold)
 }

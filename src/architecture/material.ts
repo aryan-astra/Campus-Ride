@@ -4,7 +4,7 @@ export const Finish = {
   paint: 0, stucco: 1, window: 2, mural: 3, glass: 4,
   arch: 5, stone: 6, office: 7, mesh: 8,
   balcony: 9, crest: 10, auditorium: 11, panel: 12,
-  awning: 13, fan: 14, door: 15, rosette: 16
+  awning: 13, fan: 14, door: 15, rosette: 16, bronze: 17
 } as const
 
 type Context = CanvasRenderingContext2D
@@ -363,6 +363,8 @@ export class Surfaces {
         .replace('#include <color_fragment>',`
           #include <color_fragment>
           float style = floor(vFinish.z+0.5);
+          bool bronzeGlass = style==17.;
+          if(bronzeGlass)style=4.;
           vec3 texel = vec3(1.0);
           bool smallWindow = false;
           if(style > 0.5) {
@@ -382,6 +384,7 @@ export class Surfaces {
               texel += vec3(.11,.093,.061)*shade+vec3(.18,.103,.06)*step(.946,seed);
               diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.8);
             }
+            if(bronzeGlass)texel=texel.b*vec3(.52,.39,.3);
             diffuseColor.rgb*=texel;
           }
           if(style < -.5) {
@@ -422,6 +425,7 @@ export class Surfaces {
               outgoingLight+=inner*show*(style==15.?.145:.086)*(1.-fresnel);
             }
             if(smallWindow)outgoingLight += landscape*(.045+.14*fresnel);
+            else if(bronzeGlass)outgoingLight += landscape*vec3(.68,.48,.33)*(.1+texel.g+.18*fresnel);
             else outgoingLight += landscape*vec3(.13,.5,.89)*(.14+1.5*texel.g+.38*fresnel);
           }
           #include <opaque_fragment>
@@ -440,7 +444,7 @@ export class Surfaces {
     g.save();g.translate(j%4*512,Math.floor(j/4)*64)
     g.fillStyle=bg;g.fillRect(0,0,512,64)
     g.textAlign='center';g.textBaseline='middle'
-    g.font='bold 42px "Liberation Sans",Arial,sans-serif'
+    g.font=(name==='Tech Park'||name==='A Place of Joyousness'?'italic ':'')+'bold 42px "Liberation Sans",Arial,sans-serif'
     g.translate(256,34)
     g.scale(Math.min(488/g.measureText(name).width,8/aspect),1)
     g.fillStyle=fg;g.fillText(name,0,0)
