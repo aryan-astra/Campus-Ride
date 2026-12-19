@@ -1,5 +1,6 @@
 import { campus, randomSequence, type Point } from '../src/data.ts'
 import type { Plant } from '../src/vegetation.ts'
+import { archGate } from '../src/motion.ts'
 import { createGate } from '../src/gate.ts'
 import { createStreet } from '../src/street.ts'
 import { createAvenue } from '../src/avenue.ts'
@@ -46,14 +47,17 @@ function shadowAtlas(plants:Plant[]){
     }
   }
   // Arch Gate is a freestanding structure outside the footprint database.
+  const {z:gateZ,tower,halfWidth,road,radius}=archGate
+  const jambs=[gateZ-tower,gateZ+tower]
   for(const evening of [false,true]){
     g.fillStyle=evening?'#ffff2c':'#ff31ff'
     const dx=evening?2.29:.667,dz=evening?.676:.44
-    for(const [z,h,w] of [[-18.69,15.55,4.9],[-5.45,12.5,3.5],[7.79,15.55,4.9]]){
+    for(const [z,h,w] of [...jambs.map(z=>[z,17.5,2*halfWidth]),[gateZ,13.1,2*(road-radius)]]){
       poly([[-292,z-w/2],[-292+h*dx,z-w/2+h*dz],[-288.6+h*dx,z+w/2+h*dz],[-288.6,z+w/2]])
       g.fill()
     }
-    poly([[-292+11*dx,-19+11*dz],[-288+14*dx,-19+14*dz],[-288+14*dx,8+14*dz],[-292+11*dx,8+11*dz]])
+    poly([[-292+11*dx,jambs[0]+11*dz],[-288+15.4*dx,jambs[0]+15.4*dz],
+      [-288+15.4*dx,jambs[1]+15.4*dz],[-292+11*dx,jambs[1]+11*dz]])
     g.fill()
     for(const side of [-1,1]){
       const z=-5.45+side*17
@@ -61,7 +65,7 @@ function shadowAtlas(plants:Plant[]){
     }
   }
   g.fillStyle='rgba(0,255,255,.41)'
-  for(const z of [-19,-5.45,7.8]){
+  for(const z of [gateZ,...jambs]){
     g.beginPath();g.ellipse(-290.3,z,2.4,2.47,0,0,Math.PI*2);g.fill()
   }
   for(const [x,z,r] of [[-301.8,-6.1,1.75],[-301.8,-6.1,1.2]]){
