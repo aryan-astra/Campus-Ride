@@ -1,0 +1,75 @@
+import raw from './map.json' with { type:'json' }
+export type Point = [number, number]
+export interface Building {
+  id: number
+  kind: string
+  name?: string
+  levels?: number
+  height?: number
+  points: Point[]
+  holes?: Point[][]
+}
+export interface Road {
+  id:number
+  kind:string
+  name?:string
+  points:Point[]
+  width:number
+  oneway?:boolean
+}
+export const campus = raw as unknown as {
+  buildings:Building[], areas:(Building & {sport?:string})[], roads:Road[], railways:Road[],
+  bounds:[number,number,number,number], pois:{x:number,z:number,kind:string,name?:string}[]
+}
+export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574981,188574979,188574980,188574978])
+export const walkOnly = new Set(['steps','path','footway'])
+export const east = Math.PI/2
+export const destinations = [
+  ['Arch Gate', -315.5,-10.7,east+.032,79],
+  ['University Building',-221,-8.6,east+.05,217],
+  ['Chola Statue',-169,-5.9,east+.05,251],
+  ['Central Library', -125,-57,0.06,175],
+  ['Sports Arena',-182,-154,-east,230],
+  ['Ganesh Temple',-113,-2,east,183],
+  ['Java Food Court',38,-2.5,east,248],
+  ['Clock Tower',60,-3,east,237],
+  ['Tech Park',142,-155,0,10],
+  ['Tech Park 2',199,-158,0,289],
+  ['TP Ganesan Auditorium',291,-154,0,9],
+  ['SRM Hospital',338,-6.55,east,239],
+  ['Paari Hostel',-80.8,51,Math.PI,278],
+  ['Kaari Hostel',-80.4,94,Math.PI,269],
+  ['Oori Hostel',-80,129,Math.PI,277],
+  ['Adhiyaman Hostel',-79,166,Math.PI,266],
+  ['Nelson Mandela Hostel',-78,209,Math.PI,272],
+  ['Sannasi Hostel',-2,111,0,285],
+  ["Women's Hostel",224,177,east,60],
+  ['C. V. Raman Block',39,-239,-east,5],
+  ['Main Block',-536,256,Math.PI,231],
+  ['SRM Hotel',-312,-83,0,234],
+].map(([name,x,z,yaw,pano])=>({name:String(name),x:+x,z:+z,yaw:+yaw,pano:+pano}))
+export type Place = typeof destinations[number]
+export function closestPlace(x:number,z:number) {
+  let best=destinations[0], dist=Infinity
+  for(const p of destinations){
+    const d=Math.hypot(x-p.x,z-p.z)
+    if(d<dist){best=p;dist=d}
+  }
+  return {best,dist}
+}
+export function within(x:number,z:number,p:Point[]) {
+  let ok=false
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i], [c,d]=p[j]
+    if((b>z)!==(d>z) && x<(c-a)*(z-b)/(d-b)+a) ok=!ok
+  }
+  return ok
+}
+export function distanceSq(x:number,z:number,a:Point,b:Point){
+  const dx=b[0]-a[0],dz=b[1]-a[1]
+  const t=Math.min(1,Math.max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)))
+  return (a[0]+t*dx-x)**2+(a[1]+t*dz-z)**2
+}
+export function randomSequence(seed:number){
+  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+}

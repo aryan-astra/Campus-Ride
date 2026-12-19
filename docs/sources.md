@@ -1,0 +1,7 @@
+# Survey and material notes
+
+The base layer in [map.json](../src/map.json) is derived from [OpenStreetMap](https://www.openstreetmap.org/#map=17/12.823/80.044), © OpenStreetMap contributors, under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Attribution and license apply to the map database including edits. The local tangent approximation uses (longitude − 80.044) × 108561.088 for east and (12.823 − latitude) × 110628.985 for south. Road widths are estimated by class. The 1.90 × 1.175 km extract covers the campus and some surrounding streets. Footprint and level coverage is incomplete.
+
+[SRMIST's virtual tour](https://webstor.srmist.edu.in/web_assets/srmist-virtual-tour-vo/index.htm) provides visual reference, including Arch Gate, the two landmark roundabouts, landscaped medians, University Building, Tech Park and residences. A local media cache is for private review only. Rights remain with the source. The panoramas are photographic viewpoints, with their own links and orientation, separate from the free movement in the geometric model. Neither the panoramas nor their hotspot distances establish surveyed dimensions.
+
+The supplied YouTube IDs were ugeeLAtrO1Q, epDmv9K4MQY, loO74CXsF6E, 4c7Ob4pDYMQ, yG6pxy37S5Y, pGzfu3gM2Dw, 429g6egV934, 8gdRQmue4rY and oeC6dJsBsKw. Direct requests and yt-dlp returned HTTP 403. No imagery, audio or measurements were inferred from these videos.
