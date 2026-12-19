@@ -44,7 +44,7 @@ With Chromium and the project dependencies installed, `node tests/tour.mjs` exer
 
 ## Optional photo textures in the 3D scene
 
-Run these commands after caching the tour and before starting Vite. The first uses Python 3, Bash, curl, ImageMagick 7 and FFmpeg with the v360 filter. The next two use Python, ImageMagick, Pillow and FFmpeg. Restart Vite after generating the textures.
+Run these commands after caching the tour, including the HD faces, and before starting Vite. Install Python 3 with Pillow, Bash, curl, ImageMagick 7 with WebP support and FFmpeg with the v360 filter. Restart Vite after generating the textures.
 
 ```sh
 bash tools/arch.sh
@@ -56,6 +56,8 @@ python3 tools/java/generate.py --fetch
 The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving and the stone flower on the west approach in scene 199. See the [University Building reconstruction](university.md) for the lobby and adjoining spaces.
 
 At the library, the red flower tile comes from a crop of the downward face of scene 220, outside the capture rig. The information board comes from the back face of the same scene. The entrance paving uses a section of the right face of scene 253.
+
+The [shop near Mullai](firstyear.md) uses a 384 × 384 WebP atlas assembled from the left face of scene 270. Its five samples include two fascia boards, two menu cards and a freezer decal. They exclude the doorway, people and trees. The [script](../tools/hostel-shop.sh) needs the cached 2048 × 2048 face at `public/tour/hd/270/l.jpg`.
 
 The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
 
