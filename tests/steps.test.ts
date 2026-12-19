@@ -49,6 +49,17 @@ test('stair edges, columns, handrails and the globe cannot be walked through',()
   assert.equal(elevation(approach(hall,2,17)),1.16)
 })
 
+test('the library terrace ends at the road bend to the south',()=>{
+  const road=approach(library,9.64,-19)
+  assert.equal(elevation(road),0)
+  assert.ok(onFoot(road.x,road.z))
+  for(const side of [-15.7,23.75]){
+    const railing=approach(library,6.4,side)
+    assert.ok(!onFoot(railing.x,railing.z))
+    assert.ok(elevation(approach(library,6.4,side*.95))>.11)
+  }
+})
+
 test('raised entries remain reachable on foot and stop at their doors',()=>{
   for(const i of [1,2,3]){
     const p=approach(doors[i],6.8)

@@ -110,6 +110,8 @@ function stairs(d:number,top:number,run:number,rise:number,count:number){
 }
 
 const sannasi=facade(1447068325,-1,true)
+// The south end of the library terrace stops at the bend in MG Road.
+const libraryReach=(u:number)=>u<0?15.7:23.75
 const fronts=[university,bank,library,tech,extension,auditorium,sannasi]
 export function terraceHeight(x:number,z:number){
   for(const f of fronts){
@@ -127,7 +129,8 @@ export function terraceHeight(x:number,z:number){
       if(d>=3.84&&d<=6.32&&Math.abs(u+f.width/2-18.6)<=18.015)return .21
     }else if(f===library){
       if(w<=7.61&&d<=3.18)return Math.max(.11,stairs(d,2.06,.94,.4,3))
-      if(w<=23.75&&d<=9.6&&(w<=13.4||d>=3.2))return .11
+      if(w<=13.4&&d>=2.1&&d<=9.6)return .11
+      if(w<=libraryReach(u)&&d>=3.2&&d<=9.6)return .114
       if(w>=6.11&&w<=7.61&&d>9.6&&d<10.58)return .11*(10.58-d)/.98
     }else if(f===tech){
       if(w<=14&&d<10.13)return stairs(d,3.43,6.52,3.5,20)
@@ -165,8 +168,8 @@ export function terraceBarrier(x:number,z:number,r:number){
       if(Math.abs(w-10.49)<2.18+r&&Math.abs(d-3.55)<.73+r)return true
       if(Math.abs(w-5.86)<.22+r&&Math.abs(d-7.15)<2.245+r)return true
       if(Math.abs(w-6.13)<.032+r&&Math.abs(d-9.81)<.70+r)return true
-      if(w>7-r&&w<23.75+r&&Math.abs(d-9.64)<.42+r)return true
-      if(Math.abs(w-23.75)<.24+r&&Math.abs(d-6.41)<3.24+r)return true
+      if(w>7-r&&w<libraryReach(u)+r&&Math.abs(d-9.64)<.42+r)return true
+      if(Math.abs(w-libraryReach(u))<.24+r&&Math.abs(d-6.41)<3.24+r)return true
     }else if(f===tech){
       if(d<2.48+r&&w<13.2+r)return true
       if(w>12.89-r&&w<14+r&&d<9.95+r)return true
