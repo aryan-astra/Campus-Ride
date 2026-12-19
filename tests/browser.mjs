@@ -47,6 +47,11 @@ try{
   await page.locator('#loading').waitFor({state:'hidden'})
   await page.evaluate(()=>document.fonts.ready)
   await shot('desktop')
+  await tap('f')
+  assert.equal(await page.getAttribute('#sound','aria-pressed'),'true')
+  await tap('h')
+  await tap('f')
+  assert.equal(await page.getAttribute('#sound','aria-pressed'),'false')
   assert.equal(await page.getAttribute('#rain','aria-pressed'),'false')
   assert.equal(await page.getAttribute('#daylight','aria-pressed'),'true')
   await click('#findDoors');await show('#interiors')
@@ -75,6 +80,15 @@ try{
   await shot('settings')
   await click('#showRoom');await show('#interiors');await shot('interiors')
   assert.equal(await page.locator('[data-room]').count(),10)
+  assert.equal(await page.evaluate(async()=>{
+    const pics=Array.from(document.querySelectorAll('[data-room]'),b=>{
+      const img=new Image()
+      img.src=b.style.backgroundImage.split('url("').at(-1).split('")')[0]
+      return img
+    })
+    await Promise.all(pics.map(pic=>pic.decode()))
+    return pics.filter(pic=>pic.naturalWidth>0).length
+  }),10)
   assert.equal(await page.textContent('[data-room="7"] strong'),'Java Food Court')
   assert.equal(await page.textContent('[data-room="8"] strong'),'University Building')
   assert.equal(await page.textContent('[data-room="9"] strong'),'T. P. Ganesan Auditorium')
