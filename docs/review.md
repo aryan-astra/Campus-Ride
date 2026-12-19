@@ -36,10 +36,10 @@ The table records a verified checkpoint. One thumbnail per second covers each re
 | Malligai | 30 | 14,744 | 50 | 492 | 14,744 | 14,744 |
 | Oori | 25 | 10,961 | 44 | 439 | 10,961 | 10,961 |
 | Student Life | 30 | 16,489 | 55 | 550 | 16,489 | 16,489 |
-| N Block | 60 | 35,327 | 59 | 589 | 21,484 | 21,714 |
+| N Block | 60 | 35,327 | 59 | 589 | 31,451 | 31,515 |
 | Campus 2023 | 25 | 12,264 | 50 | 491 | 12,264 | 12,264 |
 | Main Campus | 24 | 16,816 | 71 | 701 | 16,816 | 16,816 |
-| **Total** | | **118,077** | **368** | **3,645** | **104,234** | **104,464** |
+| **Total** | | **118,077** | **368** | **3,645** | **114,201** | **114,265** |
 
 Full-rate windows in seconds, including the start and excluding the end, rounded to four decimal places
 
@@ -47,7 +47,7 @@ Full-rate windows in seconds, including the start and excluding the end, rounded
 - Malligai · 0–491.4667
 - Oori · 0–438.44
 - Student Life · 0–549.6333
-- N Block · 0–200.1167, 303–460.95
+- N Block · 0–283.75, 283.783–283.8, 283.817–283.8667, 283.883–283.9, 283.983–284, 284.083–284.1167, 303–543.3
 - Campus 2023 · 0–490.56
 - Main Campus · 0–700.6667
 
