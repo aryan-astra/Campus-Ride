@@ -55,10 +55,13 @@ export function createAvenue(){
         const d=(r.width/2+.83)*side
         const ax=x+tx*u-d*tz,az=z+tz*u+d*tx
         if((ax<-280&&ax>-330&&Math.abs(az)<30)||Math.abs(ax)>615||Math.abs(az)>320||blocked(ax,az,.53)||roadClearance(ax,az)<.31)continue
+        if(ax>239&&ax<255&&az>249&&az<271)continue
         if(ax>126&&ax<161&&az>-176&&az< -162)continue
         lamp(ax,az,a-side*Math.PI/2)
       }
-      if(main)for(let u=2;u<l-2;u+=5.8){
+      // The two lanes through the arch have no painted centre dashes
+      // in the MG Road panoramas.
+      if(main&&r.id!==188574985&&r.id!==188574997)for(let u=2;u<l-2;u+=5.8){
         const ax=x+tx*u,az=z+tz*u
         if(ax<-279||roadClearance(ax,az,r.id)<.36)continue
         p.box('#ede6ce',ax,.007,az,2.21,.009,.093,-a)

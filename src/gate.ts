@@ -72,6 +72,31 @@ function arch(p:Parts,x:number,r:number,spring:number,top:number,d:number) {
     p.ball(ochre,x,spring+r+.65*scale,dir*(d/2+.35*scale),.29*scale)
   }
 }
+// Paired carved lions at the ends of the cream forecourt rails (scene 199).
+function guardian(p:Parts,x:number,z:number,side:number){
+  for(const [y,w,h,tone] of [[.12,1.57,.24,ivory],[.32,1.41,.17,'#b99b7c'],[.72,1.31,.74,'#ccb18a'],
+    [1.13,1.37,.11,'#b69973'],[1.23,1.56,.16,ivory],[1.35,1.15,.17,'#ede5d4']] as const){
+    p.box(tone,x,y,z,w,h,w*1.19)
+  }
+  const stone='#efe9d9',honey='#d5c8af'
+  p.ball(stone,x,1.82,z-.27,.49,.48,.58)
+  p.ball(stone,x,2.03,z+.18,.357,.71,.37)
+  for(const d of [-1,1]){
+    p.ball(honey,x+d*.38,1.67,z-.08,.19,.28,.38)
+    p.ball(stone,x+d*.197,1.71,z+.382,.127,.37,.144,.026*d)
+    p.ball(stone,x+d*.201,1.484,z+.51,.149,.123,.216)
+    p.ball(stone,x+d*.205,2.746,z+.28,.097,.122,.09)
+    p.ball(honey,x+d*.129,2.559,z+.555,.061,.043,.044)
+  }
+  for(let i=0;i<16;i++){
+    const theta=i*pi/8
+    p.ball(i%2?honey:stone,x+.334*Math.cos(theta),2.46+.364*Math.sin(theta),z+.202,.114,.208,.12,theta)
+  }
+  p.ball(stone,x,2.478,z+.374,.297,.324,.226)
+  p.ball(stone,x,2.406,z+.556,.196,.152,.158)
+  p.ball('#bcab91',x,2.472,z+.686,.105,.069,.047)
+  p.ball(ivory,x-side*.413,1.588,z-.465,.153,.143,.41)
+}
 function gandhi(p:Parts){
   const z=11.5,x=-.24,metal='#eeb339',light='#ffcf56',dark='#b57020'
   for(const [y,r,h,c] of [[.1,1.52,.2,peach],[.37,1.25,.36,rose],[.58,1.38,.08,ivory],[.72,1.13,.2,'#75452d'],[.85,.78,.09,metal]] as const)p.cyl(c,x,y,z,r,h,1,40)
@@ -90,15 +115,31 @@ function gandhi(p:Parts){
     p.ball(metal,x+i*.393,3.02,z,.143,.4,.16,i*.28)
     p.ball(metal,x+i*.536,2.675,z+.166,.094,.129,.3)
     p.ball(light,x+i*.54,2.68,z+.434,.085,.108,.117)
-    for(let j=0;j<4;j++){
-      p.ball(j%2===0?light:metal,x+i*(.041+.089*j),2.115,z+.325-j*.042,.071,.5,.066,.08)
-      p.ball(light,x,2.8+j*.134,z+.22,.48,.083,.07,.67)
+    for(let j=0;j<5;j++){
+      p.ball(j%2===0?light:metal,x+i*(.038+.069*j),2.115,z+.325-j*.042,.049,.508,.066,.07*i)
     }
   }
+  // Sculpted folds across the fixed bronze shawl.
+  const cloth=new T.PlaneGeometry(1,1,26,21)
+  const v=cloth.attributes.position
+  for(let i=0;i<v.count;i++){
+    const u=v.getX(i),t=v.getY(i)+.5
+    const fold=.022*Math.cos(10*pi*t+3*u*u)
+    v.setXYZ(i,x+.88*u,2.64+.77*t-.66*u*(1.-t*.94)+.46*u*u,z+.359-.86*u*u+fold)
+  }
+  cloth.computeVertexNormals()
+  const shawl=new T.Mesh(cloth,new T.MeshStandardMaterial({color:'#e8b754',metalness:.52,roughness:.39,side:T.DoubleSide}))
+  shawl.castShadow=shawl.receiveShadow=true
+  p.root.add(shawl)
   p.cyl(dark,x-.54,2.035,z+.46,.029,2.33)
-  for(let j=0;j<18;j++){
-    const a=j*pi/9
-    p.ball('#63702a',x+Math.cos(a)*.93,1.01,z+Math.sin(a)*.9,.196,.27,.174)
+  for(let j=0;j<4;j++){
+    const a=.27+j*.88,xx=x+Math.cos(a)*1.07,zz=z-Math.sin(a)*1.07
+    p.cyl('#994829',xx,.805,zz,.17,.29,1.29)
+    p.cyl('#c77e55',xx,.967,zz,.246,.051)
+    for(let k=0;k<11;k++){
+      const h=.119+(k*37%17)*.011
+      p.ball(j===3?'#6d4329':k%3?'#52712c':'#95a63a',xx+.16*Math.sin(k),1.03+h*.52,zz+.15*Math.cos(k),.059,h,.056,.74*Math.sin(k))
+    }
   }
 }
 export function createGate(){
@@ -230,6 +271,7 @@ export function createGate(){
       p.ball('#335725',x,.73,z,.302,.406,.321)
       for(let k=0;k<6;k++)p.ball(k%2?'#588036':'#70942f',x+.204*Math.cos(k),.89,z+.197*Math.sin(k),.127,.259,.137,.62*Math.sin(k))
     }
+    guardian(p,dir*17.08,13.57,dir)
     for(let i=0;i<14;i++)solid(-290.3-i*1.52,-5.45+dir*17.08,.61)
     solid(-290.3,-5.45+dir*14.521,1.22)
   }

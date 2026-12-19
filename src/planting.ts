@@ -183,6 +183,16 @@ export function plantCampus(): Plant[] {
     }
     if (i % 4 === 1) plants.push({x:125+garden()*8,z,kind:'tree',height:10.1+garden()*2})
   }
+  // Based on the two lines of trees framing the ceremonial west walk
+  // in scene 199. Leave the centre clear from the apron to the steps.
+  for(const [x,z,h] of [[-302,14.18,9.7],[-286,12.58,13.34],[-294,-52.5,12.5],
+    [-277,-51.7,14],[-262,-28.9,13.9],[-254,-27.86,15.1],[-236,-29.14,12.8],
+    [-264,-53,13.7],[-244,-55.8,15.6],[-229,-58.2,13.7]]){
+    if(!blocked(x,z,1.25)&&roadClearance(x,z)>1.15){
+      plants.push({x,z,height:h,kind:'tree',width:h*1.04})
+      for(let j=0;j<4;j++)plants.push({x:x+j*.65-1,z:z+.46,kind:'bush',height:1.06+j*.12})
+    }
+  }
   for (const [i,z] of [283,292,308,317].entries()) {
     plants.push({x:96.92,z,kind:'tree',height:4.7+(i%3)*.38})
   }

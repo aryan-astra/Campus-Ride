@@ -74,6 +74,15 @@ export function createGround(loader:T.TextureLoader) {
   const stone=tile?loader.load(tile):cobbles()
   if(tile)stone.rotation=-Math.PI/2
   surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,tile?2.94:7,groundMat(stone))
+  // The ornamental paving continues north from the entrance road to
+  // the University's west court. The library meets the eastern footpath.
+  const court=groundMat(stone,0xf7eee0)
+  surface([[[[-317,-23.98],[-286,-23.98],[-263,-33],[-263,-50.29],[-314,-50.29]]]],.008,tile?2.94:7,court)
+  const paving=groundMat(loader.load(pavement),0xe5e3db)
+  surface([
+    [[[-139.7,-70.5],[-127.3,-70.5],[-131.9,-29.5],[-136.3,-29.5]]],
+    [[[-280.2,-44],[-268.9,-44],[-263,-32.95],[-242,-32.7],[-242,-15.5],[-280,-17.1]]]
+  ],-.006,6.8,paving)
   for(const a of campus.areas) {
     const water=a.kind==='water',sport=a.kind==='pitch'||a.kind==='playground'
     if(!water&&!sport&&a.kind!=='parking')continue
@@ -119,6 +128,7 @@ export function createGround(loader:T.TextureLoader) {
         const k=(j+.5)/steps,xx=x+k*dx,zz=z+k*dz
         // The very narrow Kaari forecourt meets the lane directly.
         if(xx>-77.76&&xx< -75&&zz>75&&zz<111)continue
+        if(xx>-138&&xx< -128&&zz> -56&&zz< -41)continue
         const main=xx<365&&xx>-299&&Math.abs(zz)<20
         const white='#edece4',black='#252728',band=main&&n%5===0
         const color=main?(band?black:white):(n%2?black:white)
