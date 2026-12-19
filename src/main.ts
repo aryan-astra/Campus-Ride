@@ -104,7 +104,10 @@ async function run(){
         const preview=interiors[Number(b.dataset.room)][2]
         if(preview)b.style.backgroundImage='linear-gradient(transparent 3%,#09121e50 40%,#09121ef7 95%),url("'+preview+'")'
       }
-    }else showQuality()
+    }else{
+      if(roomIndex>=0)byId('indoorPhotos').lastChild!.textContent=localScene()?'360° photos':'Tour directory'
+      showQuality()
+    }
   }
   function navigate(place?:Place,index=place?doorFor(place):-1){
     closeMenus()
@@ -138,14 +141,27 @@ async function run(){
       byId('guide').hidden=true
     }
   }
-  function photo(n=lastStop.pano){
+  // In connected buildings the room underfoot can have a different
+  // reference from the entrance used. Preserve the live indoor scene
+  // while comparing the original photos, including view and exit route.
+  const indoorScenes:Record<string,number>={
+    'Central Library lobby':7,'Central Library':156,'University Building':217,
+    'Admissions':219,'UB canteen':160,'Tech Park lobby':10,
+    'Computing lab':13,'Lecture hall':39,'T. P. Ganesan Auditorium':222
+  }
+  function localScene(){
+    if(roomIndex<0)return lastStop.pano
+    const d=doors[roomIndex]
+    return indoorScenes[world.zone()??d.name]??destinations[d.stop].pano
+  }
+  function photo(n=localScene()){
     closeMenus();mode='tour'
     byId('hud').hidden=true;byId('tour').hidden=false
-    tour.open(n||79)
+    tour.open(n,roomIndex>=0)
   }
   function leavePhotos(){
     tour.close();byId('tour').hidden=true;byId('hud').hidden=false
-    mode='out';clear();resize()
+    mode=roomIndex>=0?'inside':'out';clear();resize()
   }
   function room(index:number){
     if(!walker)return
@@ -240,7 +256,7 @@ async function run(){
   click('pause',()=>openMenu(settings))
   for(const name of ['map','location','browse','goMap'])click(name,()=>openMenu(atlas))
   for(const name of ['dismiss','resume','closemap','closeRooms'])click(name,closeMenus)
-  for(const name of ['photos','gallery'])click(name,()=>photo())
+  for(const name of ['photos','gallery','indoorPhotos'])click(name,()=>photo())
   for(const name of ['hostel','showRoom','findDoors'])click(name,()=>openMenu(rooms))
   for(const b of document.querySelectorAll<HTMLElement>('[data-room]'))b.onclick=()=>navigate(undefined,Number(b.dataset.room))
   click('enter',interact)
@@ -308,6 +324,7 @@ async function run(){
     }
     if(mode==='tour'||(e.code==='Space'&&e.target instanceof HTMLButtonElement))return
     if(mode==='inside'&&e.code==='KeyF'){e.preventDefault();if(!e.repeat)toggleSound();return}
+    if(mode==='inside'&&e.code==='KeyP'){e.preventDefault();if(!e.repeat)photo();return}
     if(mode==='inside'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact();return}
     if(mode==='out'&&Object.hasOwn(hotkeys,e.code)){
       if(walker&&['KeyV','KeyH','KeyC'].includes(e.code))return
@@ -377,7 +394,7 @@ async function run(){
       const p=position(),{best}=closestPlace(p.x,p.z)
       if(lastStop!==best){
         lastStop=best;byId('place').textContent=best.name
-        byId('photos').title=best.pano?'View campus photos (P)':'No N Block photo · Open tour at Arch Gate (P)'
+        byId('photos').title=best.pano?'View campus photos (P)':'No local photo · Open tour directory (P)'
       }
       directions()
       const index=walker?nearbyDoor(walker):-1

@@ -56,7 +56,7 @@ Indoor rendering and the High and Ultra outdoor settings use screen-space ambien
 
 ## Driving and walking
 
-The bicycle and car use separate wheelbases, steering response, traction limits and brake settings. Speed and surface affect turning. Paved parking areas are drivable, with vehicle clearance checked against buildings and street obstacles. Stop and dismount for stairs, hostel entrances and Java's pedestrian lanes. The vehicle stays where you left it. The simulation uses simplified contact and tyre dynamics.
+The bicycle and car use separate wheelbases, steering response, traction limits and brake settings. Speed and surface affect turning. Paved parking areas are drivable, with vehicle clearance checked against buildings and street obstacles. Stop and dismount for stairs, hostel entrances and Java's pedestrian lanes. The vehicle stays where you left it. Press **P** outdoors or indoors to compare the model with the tour. The viewer uses the closest matching room or building photograph. For N Block and Vendhar Square it opens the directory because the tour lacks a matching scene. Press **Esc** to return to the same position. The simulation uses simplified contact and tyre dynamics.
 
 ## Run and verify
 

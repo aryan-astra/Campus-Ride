@@ -57,6 +57,16 @@ try{
     const expected=i===2||i===3?'Tech Park lobby':i===1?'Central Library lobby':name
     assert.equal(await page.textContent('#roomName'),expected)
     await page.screenshot({path:'artifacts/door-'+i+'.jpg',quality:90})
+    if(i===1||i===6||i===7){
+      // Keep the current room, even at N Block where no source panorama exists.
+      await page.keyboard.press('p')
+      await page.waitForSelector('#tour:visible')
+      if(i===6)assert.equal(await page.locator('.tr-row').count(),290)
+      else assert.equal((await page.textContent('.tr-meta span')).slice(-3),i===1?'007':'217')
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('#walk:visible')
+      assert.equal(await page.textContent('#roomName'),expected)
+    }
     const {distance}=await page.evaluate(()=>window.exitFixture())
     console.log(i,name,'exit',distance)
     assert.ok(distance<=1.28)

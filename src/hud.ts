@@ -83,6 +83,7 @@ export function setupHud(){
         ${action('reset',RotateCcw,'Recenter camera (R)','Recenter camera')}
         ${action('fullscreen',Maximize,'Toggle full screen','Full screen')}
         ${action('indoorSound',VolumeX,'Sound (F)','Sound off')}
+        ${action('indoorPhotos',Rotate3D,'360° photos (P)','360° photos')}
         ${action('browse',MapIcon,'Map and destinations','Campus map')}
         ${action('showRoom',DoorOpen,'Get directions to an entrance','Find entrances')}
       </div>

@@ -390,10 +390,12 @@ export function createTour(container: HTMLElement, renderer: THREE.WebGLRenderer
     if (scene.children.length) (local ?? renderer).render(scene, camera)
     dirty = false
   }
-  function open(n: number) {
+  function open(n: number, indoors = false) {
     history.length = 0
     active = true
-    visit(atlas[n - 1] ? n : 1, true)
+    find('.tr-exit').lastChild!.textContent = indoors ? ' Back to room' : ' Back to ride'
+    visit(atlas[n - 1] ? n : 79, true)
+    if (!n) toggleDrawer(true)
   }
   function close() {
     active = false

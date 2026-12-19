@@ -301,4 +301,4 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
   #hud.foot #enter{top:var(--pad)}
 }
 
-#hud:not(.inside) #indoorSound{display:none}
+#hud:not(.inside) :is(#indoorSound,#indoorPhotos){display:none}
