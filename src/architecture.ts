@@ -3,13 +3,14 @@ import type {Building,Point} from './data'
 import { Photo as P, photograph } from './architecture/photographs'
 import { Batch, Face, walls } from './architecture/geometry'
 import { Finish as F, Surfaces } from './architecture/material'
+import { nalan } from './architecture/nalan'
 import { museum, vendhar } from './architecture/vendhar'
 import { auditorium, hostel, medical, portico, prayerHalls, school, shrine, techPark, university, extension, newHostel } from './architecture/landmarks'
 
 const MALLIGAI=-279, N_BLOCK=1428764543
 const UB=718914045, TP=188582618, TP2=676318049, AUDITORIUM=64399878
 const GENERAL=64400353, MEDICAL=740697947, HOTEL=64399872, IHM=64399865
-const BEL=616844036, JAVA=188582617, VENDHAR=1447067897
+const BEL=616844036, JAVA=188582617, VENDHAR=1447067897, NALAN=1443283733
 const ARCH=188582615, MBA=188582627, BIO=64400114, RAMAN=748948558
 const ivory=0xf3f1e8, porcelain=0xeef2f1, trim=0xd6d4cd
 const fixedFloors:Record<number,number>={
@@ -25,7 +26,7 @@ const pinkStone=[0xf4dbcf,0xf1d4c5,0xe8ccc0]
 // Facade estimates from the overlapping campus panoramas. Leave the
 // separately modelled parapets out of the wall height.
 const roofDeck:Record<number,number> = {
-  [UB]:66.52, [IHM]:21.58, [TP]:69, [VENDHAR]:9, [AUDITORIUM]:13.5,
+  [UB]:66.52, [IHM]:21.58, [TP]:69, [VENDHAR]:9, [AUDITORIUM]:13.5, [NALAN]:12.8,
 }
 export function dimensions(b:Building){
   const hangar=/hangar|peb building/i.test(b.name||'')
@@ -131,6 +132,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   far.roof(b,h,hangar?0x8baec9:0xbcbab4)
   if(b.id===-1447){museum(fs,near);return}
   if(b.id===VENDHAR){vendhar(fs,near);return}
+  if(b.id===NALAN){nalan(fs,near,h);return}
   if(b.id===N_BLOCK){newHostel(fs,near,h);return}
   if(b.id===UB){university(fs,near,h);return}
   for(const hole of b.holes??[])for(const f of walls(b,far,hole,true))wallStyle(f,b,h,floors,color,true)
