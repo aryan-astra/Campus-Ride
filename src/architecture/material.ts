@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 
+// Shared across the exterior tiles. 0 is midday and 1 is the warm evening preset.
+export const architectureDusk = {value:0}
+
 export const Finish = {
   paint: 0, stucco: 1, window: 2, mural: 3, glass: 4,
   arch: 5, stone: 6, office: 7, mesh: 8,
@@ -219,8 +222,8 @@ function drawTile(g: Context, style: number) {
 function reflection() {
   const sky=surface(1024,256)
   const grad=sky.createLinearGradient(0,0,0,256)
-  grad.addColorStop(0,'#508dce')
-  grad.addColorStop(.64,'#afd5f2')
+  grad.addColorStop(0,'#385f90')
+  grad.addColorStop(.64,'#94b7d1')
   grad.addColorStop(.79,'#dbe8ed')
   grad.addColorStop(.82,'#4d6868')
   grad.addColorStop(1,'#576868')
@@ -230,7 +233,7 @@ function reflection() {
   const rand=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
   for(let i=0;i<70;i++){
     const x=rand()*1024,y=rand()*170
-    sky.fillStyle='#ffffff16'
+    sky.fillStyle='#ffffff21'
     for(let j=0;j<7;j++){
       sky.beginPath()
       sky.ellipse(x+rand()*70,y+rand()*12,26+rand()*45,2+rand()*7,0,0,2*Math.PI)
@@ -239,16 +242,20 @@ function reflection() {
   }
   for(let k=0;k<23;k++){
     const x=k*45,w=13+rand()*24
-    const ht=rand()*45
-    sky.fillStyle='#8193a0'
+    const ht=rand()*62
+    sky.fillStyle=['#879195','#606974','#a4a29b','#536474'][k%4]
     sky.fillRect(x,205-ht,w,ht+12)
     for(let y=208-ht;y<212;y+=5){
-      sky.fillStyle='#526b79'
-      sky.fillRect(x+1,y,w-2,2)
+      sky.fillStyle='#314351'
+      sky.fillRect(x+1,y,w-2,2.6)
+      for(let i=x+2;i<x+w-1;i+=4){
+        sky.fillStyle=rand()>.87?'#dccfb4':'#616f73'
+        sky.fillRect(i,y,2,2)
+      }
     }
   }
   for(let k=0;k<96;k++){
-    const x=k*11,y=177+rand()*30
+    const x=k*11,y=164+rand()*43
     sky.fillStyle='#26493d'; sky.fillRect(x,y,2,225-y)
     for(let j=0;j<29;j++){
       sky.fillStyle=['#315544','#4b6950','#2d4c3d','#658054'][j%4]
@@ -337,6 +344,36 @@ function interiors(g:Context){
   g.restore()
 }
 
+// Periodic, packed noise. One read supplies broad discolouration, vertical
+// runoff and fine aggregate. Trilinear filtering avoids crawling grain in motion.
+function weatherMap(){
+  let seed=173
+  const n=256, pixels=new Uint8Array(n*n*4)
+  const grid=new Uint8Array(n*n)
+  for(let i=0;i<grid.length;i++)grid[i]=(seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24
+  function noise(x:number,y:number,w:number,h:number){
+    const u=x*w/n,v=y*h/n
+    const i=u|0,j=v|0,ii=(i+1)%w,jj=(j+1)%h
+    const a=(u-i)**2*(3-2*(u-i)),b=(v-j)**2*(3-2*(v-j))
+    const top=grid[j*n+i]*(1-a)+grid[j*n+ii]*a
+    return top*(1-b)+(grid[jj*n+i]*(1-a)+grid[jj*n+ii]*a)*b
+  }
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x
+    pixels[4*i]=.45*noise(x,y,5,6)+.33*noise(x,y,16,16)+.22*noise(x,y,42,42)
+    pixels[4*i+1]=.6*noise(x,y,66,5)+.4*noise(x,y,143,14)
+    pixels[4*i+2]=.5*noise(x,y,110,110)+.5*grid[i]
+    pixels[4*i+3]=grid[i]
+  }
+  const tex=new THREE.DataTexture(pixels,n,n)
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping
+  tex.minFilter=THREE.LinearMipmapLinearFilter
+  tex.magFilter=THREE.LinearFilter
+  tex.generateMipmaps=true
+  tex.needsUpdate=true
+  return tex
+}
+
 export class Surfaces {
   readonly material: THREE.MeshLambertMaterial
   private signs=surface(2048,2048)
@@ -351,15 +388,17 @@ export class Surfaces {
     }
     addGrain(atlas)
     interiors(this.signs)
-    const map=texture(atlas), names=this.signTexture, horizon=reflection()
+    const map=texture(atlas), names=this.signTexture, horizon=reflection(), weather=weatherMap()
     this.material=new THREE.MeshLambertMaterial({vertexColors:true})
     this.material.onBeforeCompile=shader=>{
       shader.uniforms.uAtlas={value:map}
+      shader.uniforms.uWeather={value:weather}
+      shader.uniforms.uDusk=architectureDusk
       shader.uniforms.uHorizon={value:horizon}
       shader.uniforms.uSigns={value:names}
-      shader.vertexShader = 'attribute vec3 finishUV; varying vec3 vFinish; varying float vElevation;\n'+shader.vertexShader
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finishUV; vElevation = position.y;')
-      shader.fragmentShader='uniform sampler2D uAtlas; uniform sampler2D uHorizon; uniform sampler2D uSigns; varying vec3 vFinish; varying float vElevation;\n'+shader.fragmentShader
+      shader.vertexShader = 'attribute vec3 finishUV; varying vec3 vFinish; varying vec3 vWall;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finishUV; vWall = vec3(abs(normal.x)>abs(normal.z)?position.z:position.x,position.y,position.z); if(abs(normal.y)>.55)vWall.x=position.x;')
+      shader.fragmentShader='uniform sampler2D uWeather; uniform float uDusk; uniform sampler2D uAtlas; uniform sampler2D uHorizon; uniform sampler2D uSigns; varying vec3 vFinish; varying vec3 vWall;\n'+shader.fragmentShader
         .replace('#include <color_fragment>',`
           #include <color_fragment>
           float style = floor(vFinish.z+0.5);
@@ -367,6 +406,10 @@ export class Surfaces {
           if(bronzeGlass)style=4.;
           vec3 texel = vec3(1.0);
           bool smallWindow = false;
+          float baySeed=0.;
+          float paneTransmittance=0.;
+          float falloff=1.;
+          vec2 local=fract(vec2(vFinish.x,-vFinish.y));
           if(style > 0.5) {
             vec2 offset = vec2(mod(style-1.,4.),floor((style-1.)/4.));
             vec2 pixel = vec2(vFinish.x,-vFinish.y);
@@ -378,7 +421,11 @@ export class Surfaces {
             smallWindow=(style==2. || style==7. || style==9. || style==15.) && texel.b<.23 && texel.b>texel.r*1.18;
             if(smallWindow) {
               // Tint, sun blinds and occasional warm interior light vary per bay.
-              float seed = fract(52.982*fract(dot(floor(pixel),vec2(.06711,.005837))));
+              vec3 seedVector=fract(vec3(floor(pixel),floor(pixel.y))*.1031);
+              seedVector+=dot(seedVector,seedVector.yzx+33.33);
+              baySeed=fract((seedVector.x+seedVector.y)*seedVector.z);
+              paneTransmittance=smoothstep(.011,.056,texel.b)*(1.-smoothstep(.08,.18,texel.b));
+              float seed=baySeed;
               float shade=step(t.y,.26+.21*fract(4.3*seed))*step(.74,seed);
               texel *= .7 + .66*seed;
               texel += vec3(.11,.093,.061)*shade+vec3(.18,.103,.06)*step(.946,seed);
@@ -386,6 +433,17 @@ export class Surfaces {
             }
             if(bronzeGlass)texel=texel.b*vec3(.52,.39,.3);
             diffuseColor.rgb*=texel;
+            if(style==2. || style==7. || style==9.){
+              // Broad cast shade below projecting balcony slabs and a
+              // narrower contact gradient at the jambs and lintel.
+              float jamb=style==2.?.203:(style==7.?.051:.076);
+              vec2 reveal=abs(t-vec2(.5,.438))-vec2(.5-jamb,.226);
+              float gap=max(reveal.x,reveal.y);
+              float rim=max(0.,1.-abs(gap)*21.);
+              falloff=(1.-.26*rim)*(1.-.27*max(0.,1.-t.y*5.4));
+              if(style==9.)falloff*=.76+.24*smoothstep(.1,.62,t.y);
+              diffuseColor.rgb*=falloff;
+            }
           }
           if(style < -.5) {
             float slot = -style-1.0;
@@ -393,21 +451,58 @@ export class Surfaces {
             texel=texture2D(uSigns,(offset + vec2(vFinish.x,1.-vFinish.y))/vec2(4.,32.)).rgb;
             diffuseColor.rgb *= texel;
           }
-          diffuseColor.rgb *= mix(.62,1.,smoothstep(-.04,2.0,vElevation));
+          bool glassPane=style==4. || (style==5. && texel.b>texel.r*1.6) || smallWindow;
+          vec3 worldN = inverseTransformDirection(vNormal,viewMatrix);
+          if(!glassPane && style>=0.) {
+            // Wall coordinates stay in metres across the merged buildings.
+            float horizontal=step(.55,abs(worldN.y));
+            vec2 coord=vec2(vWall.x,mix(vWall.y,vWall.z,horizontal));
+            vec4 dirt=texture2D(uWeather,coord*.104);
+            vec4 aggregate=texture2D(uWeather,coord*.91+vec2(.22,.37));
+            float plaster=style==0. || style==1. || style==2. || style==7. || style==9.?1.:.57;
+            float damp=1.-smoothstep(.03,.61+.88*dirt.r,vWall.y);
+            float runoff=smoothstep(.55,.88,dirt.g)*(.36+1.17*dirt.r);
+            float age=.23*(dirt.r-.46)+.13*(aggregate.r-.42)+.14*(aggregate.b-.5);
+            age+=runoff*.18+damp*(.18+.26*dirt.g);
+            diffuseColor.rgb*=max(vec3(.53),vec3(1.)-vec3(.85,1.,1.11)*age*plaster);
+            diffuseColor.rgb*=.74+.26*smoothstep(-.08,1.87,vWall.y);
+            diffuseColor.rgb*=1.-.34*max(-worldN.y,0.);
+          }
+          if(glassPane){
+            // A neutral glass substrate retains the sky colour after sunset.
+            float luma=dot(diffuseColor.rgb,vec3(.27,.60,.13));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(luma)*vec3(.76,.71,.69),uDusk*.83);
+          }
         `)
         .replace('#include <opaque_fragment>',`
           // The reflected sky brightens above the surrounding tree line. The
           // view vector is transformed back to world space as the camera turns.
-          if(style==4.0 || (style==5.0 && texel.b>texel.r*1.6) || smallWindow) {
-            vec3 r = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-            float f = 1.-abs(dot(normal,normalize(vViewPosition)));
-            vec2 reflectedUV = vec2(.5+atan(r.z,r.x)*.159154943, .824-.796*r.y);
+          if(glassPane) {
+            vec3 v=normalize(vViewPosition);
+            vec3 r=inverseTransformDirection(reflect(-v,normal),viewMatrix);
+            float f=1.-abs(dot(normal,v));
+            float fresnel=f*f*f;
+            // Slight pane-to-pane offsets break up reflections at the mullions.
+            vec2 grid=style==4.?vec2(5.):(style==5.?vec2(4.45,9.4):vec2(4.,1.));
+            vec2 pane=vFinish.xy*grid;
+            float glint=fract(dot(floor(pane),vec2(.438,.317)));
+            vec2 skew=(fract(pane)-.5)*.009+vec2(glint-.5,.5-glint)*.014;
+            // The canopy sinks beneath the line of sight from upper windows.
+            vec2 reflectedUV = vec2(.5+atan(r.z,r.x)*.159154943, .824-.796*r.y-.17*min(1.,vWall.y*.042))+skew;
             vec3 landscape=texture2D(uHorizon,reflectedUV).rgb;
-            float fresnel = f*f*f;
+            float brightness=dot(landscape,vec3(.27,.6,.13));
+            float light=0.;
+            #if NUM_DIR_LIGHTS > 0
+              light=max(dot(r,inverseTransformDirection(directionalLights[0].direction,viewMatrix)),0.);
+            #endif
+            float corona=pow(light,14.);
+            vec3 amber=mix(vec3(.72,.48,.41),vec3(1.53,.72,.31),corona);
+            landscape=mix(landscape,amber*brightness,uDusk);
+            landscape+=vec3(1.,.66,.31)*corona*pow(light,85.)*1.35*smoothstep(.1,.43,brightness);
             if((style==9.||style==15.)&&dot(vViewPosition,vViewPosition)<42.*42.){
               // Trace just the first hit on the room walls. The separate
               // outdoor glass reflection remains fixed to the pane.
-              vec3 n=inverseTransformDirection(normal,viewMatrix);
+              vec3 n=worldN;
               vec3 viewDir=inverseTransformDirection(-vViewPosition,viewMatrix);
               vec3 ray=vec3(dot(viewDir,vec3(n.z,0.,-n.x)),viewDir.y*1.24,-dot(viewDir,n));
               vec3 origin=vec3(fract(vFinish.xy),0.);
@@ -424,14 +519,22 @@ export class Surfaces {
               float show=1.-smoothstep(22.,41.,length(vViewPosition));
               outgoingLight+=inner*show*(style==15.?.145:.086)*(1.-fresnel);
             }
-            if(smallWindow)outgoingLight += landscape*(.045+.14*fresnel);
-            else if(bronzeGlass)outgoingLight += landscape*vec3(.68,.48,.33)*(.1+texel.g+.18*fresnel);
-            else outgoingLight += landscape*vec3(.13,.5,.89)*(.14+1.5*texel.g+.38*fresnel);
+            vec3 tint=bronzeGlass?vec3(.83,.61,.44):vec3(.33,.57,.79);
+            tint=mix(tint,vec3(.74,.68,.64),uDusk);
+            if(smallWindow){
+              float lit=style==15.?.54:smoothstep(.68,.98,baySeed);
+              outgoingLight+=landscape*(.09+.39*fresnel)*falloff;
+              outgoingLight+=vec3(.44,.22,.073)*lit*uDusk*falloff*(.53+.52*local.y)
+                *(.15+.85*paneTransmittance)*(1.-fresnel);
+            }else{
+              outgoingLight*=.82;
+              outgoingLight+=landscape*tint*(.27+texel.g+.47*fresnel)*(.93+.15*glint);
+            }
           }
           #include <opaque_fragment>
         `)
     }
-    this.material.addEventListener('dispose',()=>{map.dispose();names.dispose();horizon.dispose()})
+    this.material.addEventListener('dispose',()=>{map.dispose();names.dispose();horizon.dispose();weather.dispose()})
   }
 
   label(name:string,bg:string,fg:string,aspect:number) {
