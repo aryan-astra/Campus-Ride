@@ -170,13 +170,13 @@ export function palm(detail: number, vines: boolean) {
   return m.geometry()
 }
 
-export function tree(detail: number, seed: number) {
+export function tree(detail: number, seed: number, treeWell = false) {
   const m = new Model(), rand = randomSource(seed)
   const sides = [4, 7, 11][detail]
   const fork = v(0.012, 0.324, 0.021)
   m.tube([v(0, -0.015, 0), v(0, 0.068, 0.006), v(0.017, 0.183, 0.015), fork],
-    [0.064, 0.039, 0.032, 0.035], sides, tiles.bark, 0.78)
-  if (detail === 2) {
+    treeWell ? [0.031, 0.023, 0.022, 0.026] : [0.064, 0.039, 0.032, 0.035], sides, tiles.bark, 0.78)
+  if (detail === 2 && !treeWell) {
     for (let i = 0; i < 6; i++) {
       m.tube([radial(i, 0.02, 0.135), radial(i, 0.051, 0.023), radial(i, 0.135, -0.009)],
         [0.010, 0.021, 0.006], 5, tiles.bark, 0.78)

@@ -125,7 +125,7 @@ function surfaces(){
 
 export function javaPlants():Plant[]{
   const rand=randomSequence(1982)
-  const plants:Plant[]=shadeTrees.map(([x,z,height])=>({kind:'tree',x,z,height,width:height*(z> -20?1.08:.69)}))
+  const plants:Plant[]=shadeTrees.map(([x,z,height])=>({kind:'tree',treeWell:true,x,z,height,width:height*(z> -20?1.02:.79)}))
   for(const [x,z,w] of beds){
     for(let i=0;i<16;i++)plants.push({kind:'bush',x:x+(i-7.5)*w/16,z:z+.5-rand(),height:1.3+rand()*.7,width:2})
     for(let i=-1;i<=1;i++)plants.push({kind:'palm',x:x+5.6*i,z:z+.22,height:6.1+rand()*2.1})

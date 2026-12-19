@@ -11,6 +11,7 @@ export type Plant = {
   depth?: number
   rotation?: number
   vines?: boolean
+  treeWell?: boolean
 }
 
 type Batch = THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>
@@ -121,6 +122,11 @@ export function createVegetation(plants: Plant[]) {
 
   const trees = [198, 754].map(seed => [0, 1, 2].map(lod =>
     batch('Rain trees', counts.tree, tree(lod, seed), material, lod > 0)))
+  // A single seed for trees set in square paving wells keeps their projected
+  // crowns broad, while reusing the existing vegetation material and LODs.
+  const wells = plants.filter(p => p.kind === 'tree' && p.treeWell).length
+  const inWells = wells ? [0, 1, 2].map(lod =>
+    batch('Paved tree wells', wells, tree(lod, 198, true), material, lod > 0)) : undefined
   const palms = [false, true].map(vines => [0, 1, 2].map(lod =>
     batch('Palms', vines ? counts.vine : counts.palm, palm(lod, vines), material, lod > 0)))
   const shrubs = [false, true].map(pink => [0, 1].map(lod =>
@@ -142,7 +148,7 @@ export function createVegetation(plants: Plant[]) {
     const radius = 0.76 * Math.hypot(width, depth, h)
     const bounds = new THREE.Sphere(new THREE.Vector3(x, h * 0.54, z), radius)
     const variant = rand() < 0.5 ? 0 : 1
-    const levels = kind === 'tree' ? trees[variant] : kind === 'palm' ? palms[p.vines ? 1 : 0]
+    const levels = kind === 'tree' ? (p.treeWell && inWells ? inWells : trees[variant]) : kind === 'palm' ? palms[p.vines ? 1 : 0]
       : kind === 'bush' ? shrubs[variant] : kind === 'hedge' ? hedges : grass
     const tint = new THREE.Color().setRGB(0.79 + rand() * 0.34, 0.89 + rand() * 0.18, 0.8 + rand() * 0.34)
     const spread = kind === 'tree' ? 0.66 : kind === 'palm' ? 0.31 : kind === 'bush' ? 1.8 : 0
