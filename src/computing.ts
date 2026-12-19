@@ -4,7 +4,7 @@ import { Parts, paint } from './geometry.ts'
 
 // Inspired by the Tech Park lab panoramas (013, 015 and Computing Lab C, 023).
 // Workstation spacing and the teaching area are approximations for free movement.
-export function createComputing() {
+export function createComputing(openDoor=false) {
   const scene = new T.Scene()
   scene.background = new T.Color('#e4f7ff')
   const parts = new Parts()
@@ -96,12 +96,18 @@ export function createComputing() {
   panel(ceiling,0,3.25,0,13.2,12,0,half)
   const light=paint(8,8,c=>{c.fillStyle='white';c.fillRect(0,0,8,8)})
   for(const s of [-1,1]){
-    box(ivory,0,1.625,s*6.07,13.2,3.25,.14)
+    const doorway=openDoor&&s>0
+    if(doorway)box(ivory,0,2.925,6.07,2.1,.65,.14)
+    const across=(color:string,y:number,z:number,h:number,d:number)=>{
+      if(!doorway)box(color,0,y,z,13.2,h,d)
+      else for(const side of [-1,1])box(color,side*3.825,y,z,5.55,h,d)
+    }
+    across(ivory,1.625,s*6.07,3.25,.14)
     box(ivory,s*6.67,1.625,0,.14,3.25,12)
-    box(graphite,0,.062,s*5.985,13.2,.124,.034)
+    across(graphite,.062,s*5.985,.124,.034)
     box(graphite,s*6.585,.062,0,.034,.124,12)
     box(cobalt,s*6.56,1.006,0,.061,.07,12)
-    box(cobalt,0,1.006,s*5.96,13.2,.07,.06)
+    across(cobalt,1.006,s*5.96,.07,.06)
     box(cobalt,0,3.157,s*5.966,13.2,.143,.071)
     box(cobalt,s*6.567,3.157,0,.073,.143,12)
   }
@@ -337,13 +343,19 @@ export function createComputing() {
     box(trim,s*1.682,1.61,5.942,1.278,2.055,.105)
     panel(glass,s*1.682,1.834,5.884,1.168,1.46,Math.PI)
     box(cream,s*1.682,.865,5.884,1.157,.43,.034)
+    if(openDoor){
+      box(trim,s*1.035,1.3,5.99,.094,2.6,.238)
+      box(cream,s*1.035,1.26,5.495,.085,2.51,.96)
+      box(metal,s*.948,1.13,5.147,.078,.348,.064)
+      continue
+    }
     box('#b8bcbc',s*.498,1.283,5.892,.995,2.566,.167)
     box(cream,s*.498,1.27,5.796,.913,2.452,.063)
     panel(glass,s*.498,1.76,5.758,.792,1.325,Math.PI)
     box(metal,s*.143,1.15,5.719,.034,.426,.069)
   }
   panel(plaque('TECH PARK'),0,2.818,5.885,1.479,.247,Math.PI)
-  panel(plaque('EXIT'),.497,2.264,5.752,.524,.1,Math.PI)
+  if(!openDoor)panel(plaque('EXIT'),.497,2.264,5.752,.524,.1,Math.PI)
   // Freestanding fan like the one visible beside the lab window.
   const fx=-3.674,fz=-4.637
   cyl('#5d9659',fx,.044,fz,.246,.085,1,20)
@@ -385,6 +397,8 @@ export function createComputing() {
   }
   panels.clear()
   function canMove(x:number,z:number){
+    if(openDoor&&z>4.8&&Math.abs(Math.abs(x)-1.035)<.30)return false
+    if(openDoor&&Math.abs(x)<.75&&z>5.5&&z<=6.02)return true
     if(x < -6.2 || x > 6.2 || z < -5.535 || z > 5.52)return false
     return !blocks.some(([x0,z0,x1,z1])=>x>x0&&x<x1&&z>z0&&z<z1)
   }

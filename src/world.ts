@@ -20,10 +20,9 @@ import { createFirstYear } from './firstyear.ts'
 import { createNelson } from './nelson.ts'
 import { createLandscape } from './landscape.ts'
 import { doors, advance, elevation, type Pose } from './foot.ts'
-import { createComputing } from './computing.ts'
+import { createTechLobby } from './techLobby.ts'
 import { createUniversity } from './university.ts'
 import { createLibrary } from './library.ts'
-import { createTheatre } from './theatre.ts'
 import { campus } from './data.ts'
 import { blocked, clamp, damp, type Driver } from './motion.ts'
 import { environment, lightDirection, shadeGround, sundown, realShadows, horizon, wet, roadMirror } from './daylight.ts'
@@ -69,8 +68,11 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
   type Interior={scene:T.Scene,spawn:number[],yaw:number,exit?:number[],
-    canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
-  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson,createUniversity,createAuditorium]
+    canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number,
+    arrive?:(index:number)=>{spawn:number[],yaw:number},
+    guide?:(x:number,z:number,yaw:number)=>{distance:number,angle:number,door:number},
+    zone?:(x:number,z:number)=>string}
+  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createTechLobby,createTechLobby,createOori,createFirstYear,createNelson,createUniversity,createAuditorium]
   const getRoom=interiorCache(buildRoom,matchMedia('(pointer: coarse)').matches?1:2)
   const renderLit=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
@@ -140,18 +142,22 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   function setRoom(index:number){
     reset();room=undefined
     if(index>=0){
-      room=getRoom(index)
+      // Both Tech Park doorways open onto one connected floor.
+      room=getRoom(index===3?2:index)
       if(software)room.scene.traverse(obj=>{
         if(obj instanceof T.Mesh&&obj.material.map)obj.material.map.anisotropy=1
       })
-      ;[local.x,local.z]=room.spawn
-      exit=room.exit??doors[index].exit!
-      local.yaw=room.yaw;lookY=-.086
+      const entry=room.arrive?.(index)??room
+      ;[local.x,local.z]=entry.spawn
+      exit=room.exit??doors[index].exit??[]
+      local.yaw=entry.yaw;lookY=-.086
     }
   }
+  function zone(){return room?.zone?.(local.x,local.z)}
   function exitGuide(){
+    if(room?.guide)return room.guide(local.x,local.z,local.yaw)
     const dx=exit[0]-local.x,dz=exit[1]-local.z
-    return {distance:Math.hypot(dx,dz),angle:Math.atan2(dx,-dz)-local.yaw}
+    return {distance:Math.hypot(dx,dz),angle:Math.atan2(dx,-dz)-local.yaw,door:undefined}
   }
   function resize(width:number,height:number,pixelRatio:number){
     camera.aspect=width/height;camera.updateProjectionMatrix()
@@ -253,6 +259,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     if(detail>=2)renderLit(scene,camera,detail,true)
     else renderer.render(scene,camera)
   }
-  return {camera,stride:()=>stride,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
+  return {camera,stride:()=>stride,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,zone,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }

@@ -102,6 +102,23 @@ function auditoriumWalk(world:World){
   check(Math.abs(world.camera.position.y-5.691)<.02,'Rear platform elevation mismatch')
 }
 
+function techParkWalk(world:World,index:number){
+  const side=index===2?-1:1
+  const wing=8.4*side,other=-wing
+  check(world.zone()==='Tech Park lobby','Tech Park arrival must be in the lobby')
+  check(world.exitGuide().door===index,'Lobby spawn is at the wrong door')
+  // Holding forward from the entrance clears both columns and the open door.
+  for(let i=0;i<86;i++)world.render(.1,0,false,false,1,0,0)
+  check(world.zone()===doors[index].name,'Cannot walk directly to '+doors[index].name)
+  indoorWalk(world,[[wing,-15],[wing,0],[other,0],[other,-9.5],[other,-15]])
+  check(world.zone()===doors[5-index].name,'Could not cross to the other wing')
+  // Staying in the lecture aisle, walk down to the flat landing in front of the stage.
+  if(other>0){
+    indoorWalk(world,[[other,-24.6]])
+    check(Math.abs(world.camera.position.y-.215)<.02,'Incorrect tiered lecture floor')
+  }
+}
+
 function enter(world:World,driver:Driver,door:Door){
   const p=dismount(driver)
   check(p,'Cannot dismount at '+at(driver))
@@ -127,13 +144,16 @@ function enter(world:World,driver:Driver,door:Door){
   world.setRoom(room)
   try{
     if(door.stop===10)auditoriumWalk(world)
-    for(let step=0;step<50;step++){
+    if(door.stop===8)techParkWalk(world,room)
+    for(let step=0;step<275;step++){
       const {angle,distance}=world.exitGuide()
       if(distance<=1)break
       world.rotate(-angle*innerWidth/2.65,0,p)
       world.render(.1,step*.1,false,false,1,0,0,p)
     }
-    check(world.exitGuide().distance<=1.28,'Cannot walk to room exit')
+    check(world.exitGuide().distance<=1.28,'Cannot walk to room exit from '+
+      [world.camera.position.x.toFixed(2),world.camera.position.z.toFixed(2)])
+    if(door.stop===8)check(world.exitGuide().door===5-room,'Wrong exterior door after crossing Tech Park')
   }finally{
     world.setRoom(-1)
   }

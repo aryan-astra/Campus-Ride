@@ -4,7 +4,7 @@ import { createWorld } from './world.ts'
 import { createTour } from './tour.ts'
 import { canDrive, clamp, integrate, start, surfaceAt, type Mode } from './motion.ts'
 import { closestPlace, destinations, type Place } from './data.ts'
-import { doors, entrances, java, entranceTarget, walkThrough, near, advance, nearbyDoor, dismount, onFoot, doorFor, type Pose } from './foot.ts'
+import { approach, doors, entrances, java, entranceTarget, walkThrough, near, advance, nearbyDoor, dismount, onFoot, doorFor, type Pose } from './foot.ts'
 import { entranceMarkers } from './markers.ts'
 import { guidance } from './route.ts'
 import { plotMap, hitTest, type Trail } from './navigation.ts'
@@ -157,13 +157,26 @@ async function run(){
       byId('leave').hidden=true
       if(goal&&near(walker,goal)<4)navigate()
     }else{
-      if(roomIndex<0||world.exitGuide().distance>1.28)return
-      walker.yaw=doors[roomIndex].yaw+Math.PI
+      const exit=world.exitGuide()
+      if(roomIndex<0||exit.distance>1.28)return
+      const door=doors[exit.door??roomIndex]
+      // Both public Tech Park doors open onto the same shared lobby.
+      // A visitor who crosses inside must emerge at the leaf they used.
+      if(exit.door!==undefined&&exit.door!==roomIndex)walker=approach(door,.77)
+      walker.yaw=door.yaw+Math.PI
     }
     closeMenus();mode=inside?'inside':'out';roomIndex=index
     byId('hud').classList.toggle('inside',inside)
     byId('walk').hidden=!inside;byId('outdoor').hidden=inside;byId('toast').hidden=true
-    world.setRoom(index);resize()
+    world.setRoom(index)
+    if(inside)updateZone()
+    resize()
+  }
+  function updateZone(){
+    const zone=world.zone()
+    if(!zone||byId('roomName').textContent===zone)return
+    byId('roomName').textContent=zone
+    byId('roomType').textContent=zone==='Tech Park lobby'?'Lab on the left · Lecture hall on the right':'Tech Park'
   }
   function board(){
     if(walker){
@@ -379,6 +392,7 @@ async function run(){
     }
     if(mode==='out')markers(position(),!!walker,entry,trail.line)
     if(mode==='inside'){
+      updateZone()
       const {distance,angle}=world.exitGuide()
       byId('exitLabel').hidden=distance<=1.28
       byId('leave').hidden=distance>1.28

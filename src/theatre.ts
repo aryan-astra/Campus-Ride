@@ -11,7 +11,7 @@ type Rect=[number,number,number,number]
 
 // SRM's lecture hall panoramas 039 and 041 show opposite ends of the room.
 // The tier spacing and widened crossing behind row five allow continuous walking.
-export function createTheatre() {
+export function createTheatre(openDoor=false) {
   const scene=new T.Scene(), p=new Parts()
   const random=randomSequence(418)
   const sun=new T.DirectionalLight(0xfff1db,1.02)
@@ -160,9 +160,19 @@ export function createTheatre() {
   for(const s of [-1,1]){
     p.box(ivory,s*(edge+.09),height/2,0,.18,height,depth)
     face(panelsWall,s*(edge-.005),height/2,1.92,18.61,height,-s*half)
-    p.box(ivory,0,height/2,s*(rear+.09),2*edge,height,.18)
+    if(openDoor&&s>0){
+      const threshold=top+2.6
+      for(const side of [-1,1]){
+        p.box(ivory,side*4.525,height/2,rear+.09,6.95,height,.18)
+        face(panelsWall,side*4.525,height/2,rear-.006,6.95,height,pi)
+        p.box(dark,side*1.034,top+1.3,rear-.025,.1,2.6,.237)
+        p.box(oak,side*1.036,top+1.28,rear-.56,.098,2.56,1)
+        p.box(gold,side*.945,top+1.09,rear-.985,.087,.358,.051)
+      }
+      p.box(ivory,0,(height+threshold)/2,rear+.09,2.1,height-threshold,.18)
+    }else p.box(ivory,0,height/2,s*(rear+.09),2*edge,height,.18)
   }
-  face(panelsWall,0,height/2,rear-.006,16,height,pi)
+  if(!openDoor)face(panelsWall,0,height/2,rear-.006,16,height,pi)
   p.box('#ede9df',0,height+.082,0,16.1,.16,depth)
   face(ceiling,0,height,0,16,depth,0,half)
   for(let i=0;i<6;i++)for(let j=0;j<8;j++){
@@ -202,7 +212,7 @@ export function createTheatre() {
       p.box('#907e5a',x+s*.124,y+1.012,z,.053,.349,.322)
     }
   }
-  for(const x of [-5.84,0,5.84])door(x,top,rear-.038)
+  for(const x of [-5.84,0,5.84])if(!openDoor||x!==0)door(x,top,rear-.038)
   door(6.21,stage,-11.128)
 
   const softBox=new RoundedBoxGeometry(1,1,1,1,.187)
@@ -364,6 +374,8 @@ export function createTheatre() {
     return y
   }
   function canMove(x:number,z:number) {
+    if(openDoor&&z>10.0&&Math.abs(Math.abs(x)-1.035)<.30)return false
+    if(openDoor&&Math.abs(x)<.75&&z>10.75&&z<=rear+.02)return true
     if(Math.abs(x)>7.389||z>10.762||z< -10.446)return false
     return !obstacles.some(([a,b,c,d])=>x>a-.166&&z>b-.166&&x<c+.166&&z<d+.166)
   }

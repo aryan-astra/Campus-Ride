@@ -9,8 +9,8 @@ export const java:Door={name:'Java Food Court',description:'Open courtyard and f
 export const entrances:Door[]=[
   {name:'Adhiyaman',description:'Room 820 and attached bath',stop:15,x:-70.58,z:175.629,yaw:1.57193},
   {name:'Central Library',description:'Reading hall and stacks',stop:3,x:-141.889,z:-45.858,yaw:-1.65649,exit:[0,10.95]},
-  {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73),exit:[.06,5.5]},
-  {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73),exit:[0,10.57]},
+  {name:'Computing lab',description:'Tech Park · left doors',stop:8,...tech(-2.73)},
+  {name:'Lecture hall',description:'Tech Park · right doors',stop:8,...tech(2.73)},
   {name:'Oori',description:'Four-bed room and washrooms',stop:14,x:-65.67,z:132.104,yaw:1.57308},
   {name:'Malligai F Block',description:'Twin room and common bath',stop:22,x:102.76,z:300,yaw:Math.PI/2},
   {name:'N Block',description:'Lobby, dining and residence',stop:23,x:254.1,z:260.5,yaw:1.607},
