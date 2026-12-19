@@ -1,0 +1,78 @@
+# Campus Ride
+
+Ride through a modeled version of SRMIST Kattankulathur in a browser. Start at Arch Gate, follow the streets by bicycle or car, then park and explore on foot. The game requires WebGL 2. A browser with hardware acceleration enabled is recommended.
+
+## First ride
+
+1. Press **M**, choose **Find interiors** and select **Central Library**. The map plots a suggested route. It never moves your character.
+2. Follow the gold line east under the arch. Slow down at Chola Statue, follow the route north, then brake at the library. A mint line indicates an approach on foot.
+3. Press **E** when stopped. Walk toward the library doors until **Enter Central Library** appears. Press **E** at the door.
+4. To leave, turn back and pass between the metal gates. Follow the exit indicator and press **E** at the way out. Follow the parked vehicle marker to board again.
+
+| Action | Keyboard or pointer |
+| --- | --- |
+| Forward, reverse, steer or turn | W A S D or arrows |
+| Brake | Space |
+| Park, enter, exit or board nearby | E |
+| Run outdoors | Hold Shift |
+| Step left or right | Q or X |
+| Switch vehicle while stopped | V |
+| Cycle chase, first-person and aerial views | C |
+| Look around or recenter | Drag, R or double-click outdoors |
+| Map and destinations | M |
+| Horn or bicycle bell | H |
+| Toggle sound | F |
+| Open the separate 360° viewer | P |
+| Pause and graphics | Esc |
+
+On phones, hold the arrow buttons for movement, drag the view to look and tap **Walk** when stopped. Tap the door prompt to go inside. Tap **Board** beside the parked vehicle. The speed display includes the distance you have ridden. The wayfinding distance is an estimate along a grid route. The indoor arrow points directly to the exit, so follow the corridors around walls. Obstacles may require small detours.
+
+## Where you can go
+
+The outdoor world covers an approximately 1.90 × 1.175 km map extract. It has 175 road or path ways, 87 map building footprints and a supplemental estimated footprint for Malligai. Select from 24 destinations. Building height, route widths, planting, placement of signs and fine detail are estimates. The game is unsuitable for real navigation.
+
+| Walkable entrance | Modeled spaces |
+| --- | --- |
+| Central Library | Entry gates, foyer, reading area, desks and stacks |
+| Tech Park left doors | Computing laboratory |
+| Tech Park right doors | Tiered lecture hall, aisles and stage |
+| Adhiyaman | Room 820, desks, wardrobes and attached bathroom |
+| Oori | Lobby, corridor, four-bed room and common washroom |
+| Malligai F | Lobby, gallery, twin room and washroom |
+| N Block | Lobby, lift hall, two room types, wash area and dining bay |
+
+The world uses original meshes, photographs of generic terrain and sky, and procedural details. These are interpreted interiors with some floors connected by shortened passages. At a threshold a separate interior scene loads, and the exit returns you to that same threshold. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
+
+## Rendering
+
+The lighting controls switch between daylight and golden hour. Wet roads can be turned off independently. A world-space shade atlas carries contact and directional occlusion. High and Ultra add periodically refreshed planar reflections. Low and Medium use a panoramic reflection approximation. Façade shaders use generated weathering and a simulated skyline. Three.js instance batches, visibility grids, geometry detail ranges, on-demand interior construction and frame-time feedback help control GPU usage. Adaptive mode starts lower on software renderers and touch devices. Individual GPU, driver, power settings, resolution and thermals affect frame rate.
+
+## Run and verify
+
+Use Node 24 and npm. Run commands in this directory.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npm run preview
+```
+
+The production directory is `dist`. A fresh checkout supports the 3D world independently of the photo cache. See [the photo cache notes](docs/tour.md) for authorized private viewing and restoration. A build made with a populated cache includes those third-party photographs and audio. Keep those builds private. The clips in chat are references only.
+
+For the Chromium tests install or point `CHROME_BIN` at a Chromium executable. The default is `/usr/bin/chromium`. The smoke test expects a populated cache and an up-to-date build. It can take several minutes under software WebGL.
+
+```sh
+python3 tools/cache-tour.py --check
+npm run smoke
+node tests/entrances.mjs
+```
+
+The entrance test inserts isolated starting positions into a development response inside Playwright. The production bundle has no shortcut or spawn parameters. Screenshots go into the ignored `artifacts` directory.
+
+## Reference and license notes
+
+[Map data](docs/map.md) · [Video observations and material sources](docs/sources.md) · [Photo viewer and cache](docs/tour.md)
+
+Map data © OpenStreetMap contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The local map database and its edits remain under this license. The university is not affiliated with this simulation.

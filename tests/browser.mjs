@@ -12,7 +12,7 @@ const page=await browser.newPage({viewport:{width:1440,height:900}})
 const failures=[]
 page.on('pageerror',e=>failures.push(e.message))
 page.on('console',msg=>{if(msg.type()==='error')failures.push(msg.text())})
-page.setDefaultTimeout(120000)
+page.setDefaultTimeout(300000)
 const shot=async name=>{
   await page.screenshot({path:folder+'/'+name+'.jpg',quality:94})
   console.log(new Date().toISOString(),name)
@@ -26,6 +26,7 @@ const resize=async(width,height)=>{
 }
 try{
   await page.goto(url||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'})
+  await page.waitForSelector('#loading[role="status"]',{state:'attached'})
   await page.locator('#loading').waitFor({state:'hidden'})
   await page.evaluate(()=>document.fonts.ready)
   await shot('desktop')
@@ -47,6 +48,9 @@ try{
     await click('[data-level="'+level+'"]')
     assert.equal(await page.getAttribute('[data-level="'+level+'"]','aria-pressed'),'true')
   }
+  for(const id of ['daylight','golden','rain','rain'])await click('#'+id)
+  assert.equal(await page.getAttribute('#rain','aria-pressed'),'true')
+  assert.equal(await page.getAttribute('#golden','aria-pressed'),'true')
   await shot('settings')
   await click('#showRoom');await show('#interiors');await shot('interiors')
   assert.equal(await page.locator('[data-room]').count(),7)
@@ -87,6 +91,14 @@ try{
   await click('#cancelGuide')
   await resize(844,390)
   await shot('landscape')
+  await resize(560,340)
+  await click('#pause');await click('#daylight');await click('#rain')
+  await click('#resume')
+  await shot('dry')
+  await click('#pause');await click('#golden');await click('#rain');await click('[data-level="2"]')
+  await click('#resume')
+  await shot('reflections')
+  await click('#pause');await click('[data-level="-1"]');await click('#resume')
   assert.deepEqual(failures,[])
   console.log('Smoke test passed')
 }finally{
