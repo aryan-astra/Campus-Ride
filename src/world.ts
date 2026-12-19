@@ -118,7 +118,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     skydome.material.map=skies[evening]
     skydome.material.color.setRGB(on?1.78:1.07,on?1.07:1.33,on?.81:1.68)
     skydome.rotation.y=on?3.65:1.55
-    scene.environment=detail>0||d.mode==='car'?env[evening]:null
     scene.environmentIntensity=on?.63:.82
     scene.environmentRotation.y=skydome.rotation.y
     scene.fog!.color.set(on?0xf6bd94:0xc8deec)
@@ -170,7 +169,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     if(detail===level)return
     detail=level
     shadowX=Infinity
-    scene.environment=detail>0||d.mode==='car'?env[evening]:null
     realShadows.value=detail>0?1:0
     const size=[512,1024,2048,3072][detail]
     sun.shadow.mapSize.set(size,size)
@@ -203,8 +201,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       lookY=damp(lookY,0,3.9,dt)
     }
     // Frame the high lintel and both arches while parked on the west apron.
-    const opening=cam===0&&!walker&&!dragging?clamp((-d.x-300)/16,0,1)*clamp(1-Math.abs(d.z+11.6)/9,0,1)*Math.max(0,Math.sin(follow+lookX))**8:0
-    const heading=(cam===1?d.yaw:follow)+lookX+.106*opening,tx=Math.sin(heading),tz=-Math.cos(heading)
+    const opening=cam===0&&!walker?clamp((-d.x-300)/16,0,1)*clamp(1-Math.abs(d.z+11.6)/9,0,1)*Math.max(0,Math.sin(follow+lookX))**8:0
+    const heading=(cam===1?d.yaw:follow)+lookX+.152*opening,tx=Math.sin(heading),tz=-Math.cos(heading)
     if(walker){
       phase+=step*4.28
       aim(walker.x,1.642+elevation(walker)+.026*Math.sin(phase),walker.z,walker.yaw,lookY-.061,72+narrow*24)
@@ -214,7 +212,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     }else{
       const overhead=cam===2,angle=overhead?.82:car?.207:.175
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?6.02:5.45)*(1+(car?.04:-.18)*narrow)
+      let dist=(overhead?20:car?6.48:5.65)*(1+(car?.14:-.08)*narrow)
       const near=car?2.51:1.47
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
@@ -227,7 +225,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       dist=boom
       const back=dist*Math.cos(pitch)
       const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.113:.137)+opening*(car?.118:.114),overhead?57:(car?64:65)-opening*5+lensSpeed*.4+narrow*27)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.037:.096)+opening*.018,overhead?57:(car?68:65)+lensSpeed*.4+narrow*27)
       if(!overhead)camera.rotateZ(bank)
     }
     const view=walker??d

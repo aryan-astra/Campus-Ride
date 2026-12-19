@@ -36,7 +36,7 @@ export function entranceMarkers(canvas:HTMLCanvasElement,camera:Camera){
         if(!project(x,.13+elevation({x,z,yaw:0}),z))continue
         const cx=pos.x,cy=pos.y
         if(cy<h*.3||cy>h*.76||Math.hypot(cx-prevX,cy-prevY)<12)continue
-        if(!walking&&Math.abs(cx-w/2)<w*.056&&cy>h*.48)continue
+        if(!walking&&Math.abs(cx-w/2)<h*.19&&cy>h*.47)continue
         const [tx,tz]=points[i+1]
         if(!project(tx,.13+elevation({x:tx,z:tz,yaw:0}),tz))continue
         const angle=Math.atan2(pos.x-cx,cy-pos.y)
@@ -45,7 +45,7 @@ export function entranceMarkers(canvas:HTMLCanvasElement,camera:Camera){
         c.moveTo(-size,size*.33);c.lineTo(0,-size*.42);c.lineTo(size,size*.33)
         c.strokeStyle=navy;c.lineWidth=5;c.stroke()
         c.strokeStyle=walking||walkingLeg(x,z)?mint:gold;c.lineWidth=3;c.stroke();c.restore()
-        prevX=cx;prevY=cy;painted=true
+        prevX=cx;prevY=cy;painted=true;painted=true
       }
     }
     const occupied:{x:number,y:number,w:number}[]=[]

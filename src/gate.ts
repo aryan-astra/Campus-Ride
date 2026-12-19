@@ -73,7 +73,7 @@ function arch(p:Parts,x:number,r:number,spring:number,top:number,d:number) {
   }
 }
 function gandhi(p:Parts){
-  const z=11.5,x=-.65,metal='#eeb339',light='#ffcf56',dark='#b57020'
+  const z=11.5,x=-.24,metal='#eeb339',light='#ffcf56',dark='#b57020'
   for(const [y,r,h,c] of [[.1,1.52,.2,peach],[.37,1.25,.36,rose],[.58,1.38,.08,ivory],[.72,1.13,.2,'#75452d'],[.85,.78,.09,metal]] as const)p.cyl(c,x,y,z,r,h,1,40)
   p.box('#37292a',x,.4,z+1.24,.61,.17,.06)
   p.ball(metal,x,3.7,z,.217,.257,.216)
@@ -154,7 +154,7 @@ export function createGate(){
   // the emblem so the cut-out behind the statue stays an open arch.
   const archMap=facade?new T.TextureLoader().load(facade,t=>{
     const ctx=seal.image.getContext('2d')!
-    ctx.clearRect(0,0,512,512)
+    ctx.resetTransform();ctx.clearRect(0,0,512,512)
     ctx.save()
     ctx.beginPath();ctx.arc(256,256,255,0,Math.PI*2);ctx.clip()
     ctx.drawImage(t.image,658,352,135,135,0,0,512,512)
@@ -234,8 +234,8 @@ export function createGate(){
     solid(-290.3,-5.45+dir*14.521,1.22)
   }
   gandhi(p)
-  p.cyl('#b9b09d',-1.05,10.52,11.29,.066,19.88,.63,16)
-  p.ball(brass,-1.05,20.47,11.29,.098)
+  p.cyl('#b9b09d',-.97,10.52,10.93,.056,19.88,.69,16)
+  p.ball(brass,-.97,20.47,10.93,.098)
   const flagTex=paint(384,256,c=>{
     for(const [j,color] of ['#ff8a2c','#ffffff','#138342'].entries()){
       c.fillStyle=color;c.fillRect(0,j*85,384,86)
@@ -246,7 +246,7 @@ export function createGate(){
   const flagGeo=new T.PlaneGeometry(2.56,1.71,24,4)
   flagGeo.translate(1.28,0,0)
   const flag=new T.Mesh(flagGeo,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSide}))
-  flag.position.set(-1.05,19.5,11.29);p.root.add(flag)
+  flag.position.set(-.97,19.5,10.93);p.root.add(flag)
   const root=p.finish()
   // Local masonry grain, splash marks and darkening under the projecting trim.
   const limestone=new T.MeshLambertMaterial()
@@ -303,7 +303,7 @@ export function createGate(){
           }else if(ax<=10.88 && y>6.45 && y<=11.77){
             float bay=sign(x)*(246.+(ax-6.28)*33.3);
             samplePx=vec2(724.+mix(x*42.,bay,smoothstep(1.5,2.68,ax)),523.-(y-6.46)*36.);
-            weight=.95;
+            weight=length(vec2(ax,y-8.93))<1.66?.07:.95;
           }
           if(weight>0.){
             // Remove a narrow strip where the foreground pole crosses the masonry.
