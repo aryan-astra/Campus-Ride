@@ -21,12 +21,17 @@ const fixedFloors:Record<number,number>={
 const whiteStone=[0xf5eee0,0xf4f1e6,0xf8f7ed,0xe6e8e5,0xece2d2,0xeee7d8]
 const pinkStone=[0xf4dbcf,0xf1d4c5,0xe8ccc0]
 
-function dimensions(b:Building){
+// Facade estimates from the overlapping campus panoramas. Leave the
+// separately modelled parapets out of the wall height.
+const roofDeck:Record<number,number> = {
+  [UB]:66.52, [IHM]:21.58, [TP]:69, [VENDHAR]:9, [AUDITORIUM]:13.5,
+}
+export function dimensions(b:Building){
   const hangar=/hangar|peb building/i.test(b.name||'')
   const guest=b.kind==='hostel'
   const temple=b.kind==='place_of_worship'
   const floors = fixedFloors[b.id]??b.levels??(guest?10:temple?1:hangar?2:b.kind==='university'?5:2+(b.id%4))
-  const h=b.height??(b.id===VENDHAR?9:b.id===AUDITORIUM?13.5:b.id===UB?58.6:b.id===TP?69:b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
+  const h=b.height??roofDeck[b.id]??(b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
   const palette=[BEL,IHM,HOTEL,64399874].includes(b.id)?pinkStone:whiteStone
   const color=b.id===TP||b.id===TP2?porcelain:palette[Math.abs(b.id)%palette.length]
   return {hangar,guest,temple,floors,h,color}

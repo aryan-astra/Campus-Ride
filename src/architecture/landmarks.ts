@@ -53,7 +53,10 @@ export function portico(f:Face,u:number,w:number,depth:number,name:string,h=4,c=
 // Tower facing the arch gate. The narrow west elevation has five windows and
 // twin pediments. The longer sides break for an ornamental central panel.
 export function university(fs:Face[],near:Batch,h:number) {
-  const base=h*.206, upper=(h-base)/3
+  // Trim elevations from the six-view fit. The uppermost section
+  // includes the frieze, dentils and top coping above the windows.
+  const bands=[0,15.3,31.6,48.1,h]
+  const base=bands[1]
   fs.forEach((f,i)=>{
     const w=f.width,m=w*.5
     const d=f.in(near)
@@ -61,8 +64,7 @@ export function university(fs:Face[],near:Batch,h:number) {
     const pitch=(w-5)/(bays+(bays>=9?1.59:.44))
     f.panel(m,-.08,0,w,h+.08,shell,F.stone,w/10,h/8)
     for(let tier=0;tier<4;tier++){
-      const level=tier===0?0:base+(tier-1)*upper
-      const height=tier===0?base:upper
+      const level=bands[tier],height=bands[tier+1]-level
       const count=tier===0&&i===1?12:bays
       for(let j=0;j<count;j++){
         const gap=bays>=9? (j<5?-.75:.75)*pitch:0
@@ -90,7 +92,7 @@ export function university(fs:Face[],near:Batch,h:number) {
     const centers=broad?[.122,.196,.270,.345,.419,.646,.743,.838,.927]:[.229,.366,.5,.633,.77]
     const radius=broad?.022:.029
     for(let j=0;j<3;j++)for(const center of centers){
-      const y=base+upper*j
+      const y=bands[j+1],upper=bands[j+2]-y
       for(const s of [-1,1])
         d.box(w*(center+s*radius),y+upper*.487,.29,.13,upper*.755,.15,0xe9e0d9)
       d.box(w*center,y+upper*.071,.31,w*radius*2.37,.24,.31,0xf4ebe0)

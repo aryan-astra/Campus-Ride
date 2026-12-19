@@ -6,7 +6,7 @@ import { createAvenue } from '../src/avenue.ts'
 import { javaPlants } from '../src/java.ts'
 import { javaSolids } from '../src/javaLayout.ts'
 import { createResidences } from '../src/residences.ts'
-import { createArchitecture } from '../src/architecture.ts'
+import { createArchitecture, dimensions } from '../src/architecture.ts'
 import { plantCampus } from '../src/planting.ts'
 
 // The same world-space atlas reaches all the paving, paths and grass. R holds
@@ -33,7 +33,7 @@ function shadowAtlas(plants:Plant[]){
     for(const [line,a] of [[9,.09],[4,.18],[2,.24]]){
       g.strokeStyle='rgba(0,255,255,'+a+')';g.lineWidth=line;g.stroke()
     }
-    const height=Math.min(50,b.height??(b.levels??5)*3.35)
+    const height=dimensions(b).h
     for(const evening of [false,true]){
       const u=height*(evening?1.95:.666),v=height*(evening?.62:.44)
       g.fillStyle=evening?'#ffff32':'#ff36ff'
