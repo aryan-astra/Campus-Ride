@@ -934,12 +934,35 @@ function createCar() {
   cockpit.name='cockpit'
   cockpit.position.set(.365,1.225,-.112)
   root.add(cockpit)
+  const occupant = pivot(shell)
+  // The free-look camera can turn through 360 degrees. Line the cabin all
+  // around, with a glazed inset below the panoramic roof.
+  const lining=0x3b4149
+  panel((u,v)=>roof(2*u-1,.075*v,-.01),satin,lining,16,2)
+  panel((u,v)=>roof(2*u-1,.775+.225*v,-.01),satin,lining,16,4)
+  panel((u,v)=>roof(1.65*u-.825,.075+.7*v,-.01),glass,0x7ca7bd,16,10)
+  panel((u,v)=>screen(-1,2*u-1,.92+.08*v),satin,lining,16,2)
+  panel((u,v)=>screen(1,2*u-1,.91+.09*v),satin,lining,16,2,true)
+  panel((u,v)=>screen(1,2*u-1,.11*v),satin,black,16,2,true)
+  box(V(0,.886,1.463),1.545,.288,.71,satin,black)
+  box(V(0,.748,.855),1.644,.188,.51,satin,0x262f39)
   for(const s of [-1,1]) {
     for(const z of [.25,1.16]) {
+      parent=s>0 && z===.25 ? occupant : shell
       oval(V(.365*s,.816,z),.264,.331,.096,satin,0x202835)
       oval(V(.365*s,1.153,z+.014),.137,.117,.089,satin,black)
     }
+    parent=occupant
     oval(V(.365+s*.183,1.049,-.009),.076,.096,.112,satin,0x24405b)
+    parent=shell
+    panel((u,v)=>roof(s*(.825+.175*u),.075+.7*v,-.01),satin,lining,4,10,s<0)
+    panel((u,v)=>windowSide(s,u,.94+.06*v),satin,lining,18,2,s<0)
+    panel((u,v)=>windowSide(s,.379+.06*u,v),satin,black,4,8,s<0)
+    panel((u,v)=>windowSide(s,.855+.145*u,v),satin,lining,4,8,s<0)
+    panel((u,v)=>screen(1,s*(.91+.09*u),v),satin,lining,4,8,s>0)
+    box(V(.789*s,.781,.156),.127,.245,1.879,satin,black)
+    box(V(.782*s,.853,-.304),.113,.019,.154,chrome,alloy)
+    box(V(.77*s,.732,-.086),.161,.058,.527,satin,grey)
     panel((u,v)=>side(s,mix(front,end,u),mix(.36,belt(mix(front,end,u)),v),-.019),satin,black,28,7,s<0)
     panel((u,v)=>windowSide(s,u,.012+.048*v),satin,black,12,2,s<0)
     panel((u,v)=>windowSide(s,u*.05,v),satin,black,3,8,s<0)
@@ -947,6 +970,7 @@ function createCar() {
     edge(t=>side(s,mix(-.94,.322,t),.925,-.07),.026,satin,black)
   }
   const skin=0x995f40
+  parent=occupant
   oval(V(.365,.944,.066),.209,.248,.145,satin,0x284d67)
   oval(V(.365,1.233,.071),.097,.126,.104,satin,skin)
   oval(V(.365,1.302,.093),.107,.086,.107,satin,black)
@@ -954,6 +978,7 @@ function createCar() {
   for(const s of [-1,1]) {
     oval(V(.365+s*.04,1.252,-.024),.012,.006,.005,satin,black)
   }
+  parent=shell
   box(V(0,.584,-.853),1.618,.305,.144,satin,black)
   box(V(0,.795,-.917),1.565,.228,.408,satin,0x222932)
   box(V(0,.875,-.709),1.501,.012,.011,chrome,alloy)
@@ -1080,7 +1105,8 @@ function createCar() {
     root.add(hub)
     wheels.push({hub,disc,side:s,front:z<0})
   }
-  function update(dt:number,speed:number,steer:number,braking:boolean) {
+  function update(dt:number,speed:number,steer:number,braking:boolean,firstPerson=false) {
+    occupant.visible=!firstPerson
     for(const w of wheels) {
       w.disc.rotation.x-=dt*speed*w.side/.337
       if(w.front) w.hub.rotation.y=-steer*.405
