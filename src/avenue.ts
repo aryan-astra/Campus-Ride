@@ -57,7 +57,7 @@ export function createAvenue(){
         if((ax<-280&&ax>-330&&Math.abs(az)<30)||Math.abs(ax)>615||Math.abs(az)>320||blocked(ax,az,.53)||roadClearance(ax,az)<.31)continue
         if(ax>239&&ax<255&&az>249&&az<271)continue
         if(ax>47&&ax<59&&az> -17&&az< -6)continue // approach to Java
-        if(ax>126&&ax<161&&az>-176&&az< -162)continue
+        if(ax>102&&ax<182&&az>-200&&az< -162)continue
         lamp(ax,az,a-side*Math.PI/2)
       }
       // The two lanes through the arch have no painted centre dashes

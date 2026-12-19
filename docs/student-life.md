@@ -31,7 +31,7 @@ Coordinates are local metres. X increases east and Z increases south. These are 
 | Building | Door centre X, Z | Walk toward | Stair count, rise and run in metres |
 | --- | --- | --- | --- |
 | University Building library | −142.14, −48.81 | West, slightly south | 3 steps, 0.40 over 0.94 |
-| Tech Park | 144.37, −171.31 | North, slightly west | 20 steps, 3.50 over 6.52 |
+| Tech Park | 144.37, −191.31 | North, slightly west | [30 steps with a landing](tech-geometry.md), 5.20 over 20.40 |
 | Paari | −74.53, 55.65 | East | 2 steps, 0.32 over 0.84 |
 | Kaari | −76.27, 93.39 | East | 2 steps, 0.32 over 0.84 |
 | Oori | −65.67, 132.10 | East | 2 steps, 0.32 over 0.84 |

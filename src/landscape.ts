@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { randomSequence } from './data.ts'
+import { randomSequence, techPosition, techApproach as tp } from './data.ts'
 import { Parts, paint } from './geometry.ts'
 import { blockedForPlanting as blocked, roadClearance } from './motion.ts'
 import { beds, fanPalms, limestone } from './planting.ts'
@@ -157,7 +157,8 @@ export function createLandscape(): T.Group {
     p.box(color,x+.84,h,-80-i*.4,2.39,.73,.91)
   }
   lettering(p,107.3,-78,-Math.PI/2,false)
-  lettering(p,149.24,-163.83,.078,true)
+  const sign=techPosition(tp.sign,tp.top+tp.run+.63)
+  lettering(p,sign.x,sign.z,-tp.yaw,true)
   function bins(x:number,z:number,yaw=0){
     if(blocked(x,z,1)||roadClearance(x,z)<1)return
     const box=(col:string,u:number,y:number,v:number,w:number,h:number,d:number)=>

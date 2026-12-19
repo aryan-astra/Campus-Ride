@@ -14,7 +14,7 @@ const index=(p:Position)=>Math.round((p.x-west)/spacing)+width*Math.round((p.z-n
 const offsets=[1,-1,width,-width,width+1,width-1,-width+1,-width-1]
 // The Tech Park steps project past the mapped footprint. Show the last
 // vehicle length before them as part of the walk, including the landing.
-const atSteps=(x:number,z:number)=>x>=128&&x<=161&&z<=-162&&z>=-174
+const atSteps=(x:number,z:number)=>x>=128&&x<=162&&z<=-164&&z>=-195
 export const walkingLeg=(x:number,z:number)=>atSteps(x,z)||!paved(x,z)
 
 function terrain(n:number){

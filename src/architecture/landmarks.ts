@@ -1,3 +1,4 @@
+import { techApproach as tp } from '../data'
 import { Photo as P, photograph } from './photographs'
 import { hostelDoors, residenceElevation } from './hostelFronts'
 import { entryCourt, libraryTerrace, bankGallery } from './approaches'
@@ -212,7 +213,7 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   const c=fs[4],m=c.width*.5, d=c.in(near)
   // Match the upper glazing and mullions to the rectified 289f panel.
   // The ground-floor canopy and playable entrance stay at fixed elevations.
-  const canopy=14.55, elevation=(row:number)=>h-(h-canopy)*row/512
+  const canopy=16.25, elevation=(row:number)=>h-(h-canopy)*row/512
   const top=elevation(17), bottom=elevation(469)
   const glassMid=(top+bottom)/2, glassHeight=top-bottom
   c.panel(m,0,.12,c.width,h,blueWhite,F.panel,5,7)
@@ -225,20 +226,20 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   for(const row of [98,182,267,351,436])c.box(m,elevation(row),2.33,16.16,.24,.23,yellow)
   c.box(m,h+.24,-.3,30.88,.55,8.8,red)
   c.box(m,h+.55,-.3,31.2,.24,9.18,yellow)
-  c.box(m,14.08,4.12,18.34,.56,4.98,red)
-  c.box(m,14.45,4.13,18.77,.24,5.2,yellow)
-  c.panel(m,3.52,2.39,15.68,10.1,0xf3d596,F.glass,2,1)
-  c.panel(m,3.54,2.48,10.92,3.38,white,F.door,2,1)
-  c.sign('Computing Lab',m-2.73,7.37,2.65,4.65,.65)
-  c.sign('Lecture Hall',m+2.73,7.37,2.65,4.65,.65)
+  c.box(m,15.78,4.12,18.34,.56,4.98,red)
+  c.box(m,16.15,4.13,18.77,.24,5.2,yellow)
+  c.panel(m,5.22,2.39,15.68,10.1,0xf3d596,F.glass,2,1)
+  c.panel(m,5.24,2.48,10.92,3.38,white,F.door,2,1)
+  c.sign('Computing Lab',m-2.73,9.07,2.65,4.65,.65)
+  c.sign('Lecture Hall',m+2.73,9.07,2.65,4.65,.65)
   c.sign('S R M',m,elevation(410),2.51,4.88,1.49,'#124f74')
   c.sign('Tech Park',m,elevation(425),2.52,7.78,1.34,'#124f74')
   photograph(c,P.tech,m,canopy,2.74,25.73,h-canopy)
-  photograph(c,P.foyer,m,3.55,2.43,15.61,10.08)
-  photograph(c,P.blue,m,9.34,2.46,15.61,4.29)
+  photograph(c,P.foyer,m,5.25,2.43,15.61,10.08)
+  photograph(c,P.blue,m,11.04,2.46,15.61,4.29)
   for(const side of [-1,1]){
     const u=m+side*14.91
-    photograph(c,P.stairs,u,3.47,.17,4.15,h-3.47,side===1?-1:1)
+    photograph(c,P.stairs,u,5.17,.17,4.15,h-5.17,side===1?-1:1)
     for(let i=0;i<3;i++){
       c.box(m+side*(12.89+i*.093),h*.5,2.49,.067,h,.54,yellow)
     }
@@ -248,19 +249,37 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   for(const off of [-7.75,-2.58,2.58,7.75]){
     const left=d.pt(m+off-.043,0,2.38),right=d.pt(m+off+.043,0,2.38)
     const anchor=new Face(near,[left[0],left[2]],[right[0],right[2]])
-    const a=anchor.pt(0,17.48,0),b=anchor.pt(.086,17.48,0),p=anchor.pt(0,14.48,4.08),q=anchor.pt(.086,14.48,4.08)
+    const a=anchor.pt(0,19.18,0),b=anchor.pt(.086,19.18,0),p=anchor.pt(0,16.18,4.08),q=anchor.pt(.086,16.18,4.08)
     near.quad(p,q,b,a,[0,.81,.58],0x4a3031)
     near.quad(a,b,q,p,[0,-.81,-.58],0x4a3031)
   }
-  for(let i=-3;i<=3;i++)d.box(m+i*2.52,8.81,2.53,.15,10.51,.13,gold)
-  c.box(m,1.71,1.72,31,3.58,3.44,0xb2aaa3)
-  c.stairs(m,3.43,28,3.5,6.52,0xb4b8b9,20,0xe3e4e1)
-  for(const s of [-1,1]) {
-    d.box(m+s*14.48,1.85,3.68,1.28,3.7,1.5,silver)
-    for(let j=0;j<10;j++) {
-      const y=3.5-.35*j
-      planter(d,m+s*13.56,y,3.56+.652*j,.81)
+  for(let i=-3;i<=3;i++)d.box(m+i*2.52,10.51,2.53,.15,10.51,.13,gold)
+  // The main flight is split by a broad landing in 289f and 006b.
+  // The lower flight finishes between two raised grassy banks.
+  const flight=(tp.run-tp.land)/2,halfRise=tp.rise/2
+  c.box(m,tp.rise/2,3,33.9,tp.rise,6,0xa9705d)
+  c.box(m,halfRise/2,tp.top+(flight+tp.land)/2,28,halfRise,flight+tp.land,0xa3a29e)
+  for(const k of [0,1]){
+    const count=tp.count/2, start=tp.top+(flight+tp.land)*k
+    for(let i=0;i<count;i++){
+      const z=start+flight*(i+.5)/count,y=tp.rise-k*halfRise-i*halfRise/count
+      c.box(m,y/2,z,28,y,flight/count,i%3===1?0xabaeac:0xb6b8b7)
+      d.box(m,y-.026,z+flight/(2*count),28,.052,.031,0xe2e4df)
+      d.box(m,y-.095,z+flight/(2*count),28,.037,.027,0x7b817c)
+      for(let j=-4;j<=4;j++)d.box(m+j*2.99,y+.002,z,.012,.008,flight/count,0x717673)
+      for(const s of [-1,1])if(i%2===0)planter(d,m+s*13.56,y,z,.81)
     }
+  }
+  for(const s of [-1,1]){
+    d.box(m+s*14.48,2.6,5.93,1.28,5.2,.68,silver)
+    const wide=s===1?tp.right:-tp.left
+    c.box(m+s*(wide+14)*.5,halfRise,7.21,wide-14,tp.rise,4.07,0x9c6b52)
+    // Planters and red pavers on the terrace in front of both wings.
+    for(let j=0;j<7;j++){
+      const u=m+s*(15.27+(wide-16)*j/6)
+      planter(d,u,tp.rise,9.06,.92)
+    }
+    for(let j=0;j<12;j++)d.box(m+s*(14.35+(wide-14)*j/12),5.202,7.3,.018,.01,3.4,0x7f4f35)
   }
   // Inset dark-blue curtain walls on the flanking towers.
   for(const [i,dir] of [[2,1],[8,-1]]){

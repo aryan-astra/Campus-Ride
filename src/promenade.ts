@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { campus } from './data.ts'
-import { Parts } from './geometry.ts'
+import { campus, techApproach as tp, randomSequence } from './data.ts'
+import { Parts,paint } from './geometry.ts'
 
 // All three approaches face south. Use their actual facade frames, including
 // the slight turn of Tech Park, to keep post shoes on the stair treads.
@@ -97,11 +97,77 @@ function auditorium(){
   return p.finish()
 }
 
+// Two flights and a wide landing, bounded by planted slopes (289f).
+// Align detail geometry and the walkable grade with the same local plane.
+function techCourt(){
+  const p=new Parts(),rand=randomSequence(289)
+  const length=(tp.run-tp.land)/2
+  const upper=handrails(12.97,tp.top,tp.rise/2,length,tp.count/2)
+  upper.position.y=tp.rise/2
+  p.root.add(upper,handrails(12.97,tp.top+length+tp.land,tp.rise/2,length,tp.count/2))
+  const start=tp.top+3,end=tp.top+tp.run
+  const pitch=Math.atan2(tp.rise-.2,end-start),slant=Math.hypot(tp.rise-.2,end-start)
+  const map=paint(512,512,g=>{
+    const pixels=g.createImageData(512,512)
+    for(let i=0;i<pixels.data.length;i+=4){
+      const x=(i>>2)%512,y=i>>11
+      const v=(rand()+rand()-1)*62+6*Math.cos(x*Math.PI/128)*Math.cos(y*Math.PI/128)
+      pixels.data.set([109+v,133+v,48+v*.84,255],i)
+    }
+    g.putImageData(pixels,0,0)
+  })
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.repeat.set(2,2);map.anisotropy=4
+  const grass=new T.MeshLambertMaterial({map,vertexColors:true})
+  for(const s of [-1,1]){
+    const far=s>0?tp.right:-tp.left,wide=far-14
+    // This tangent plane descends toward the road. The sides are
+    // closed against the ground even when viewed from the service lanes.
+    const geometry=new T.PlaneGeometry(wide,slant,40,40)
+    const pos=geometry.attributes.position, colors=[]
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),z=pos.getY(i)
+      const fade=.55+.45*Math.min(1,wide*.5-Math.abs(x),slant*.5-Math.abs(z))
+      const m=fade*(.944+.12*rand()+.05*Math.cos(x*1.2+z*.31))
+      colors.push(m,m,m*.95)
+    }
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    geometry.rotateX(-Math.PI/2+pitch)
+    const lawn=new T.Mesh(geometry,grass)
+    lawn.position.set(s*(14+wide/2),(tp.rise+.2)/2,(start+end)/2)
+    lawn.receiveShadow=true
+    p.root.add(lawn)
+    for(const u of [14.03,far]){
+      const x=s*u
+      const outline=new T.Shape()
+      outline.moveTo(-start,0);outline.lineTo(-end,0);outline.lineTo(-end,.21)
+      outline.lineTo(-start,tp.rise);outline.closePath()
+      p.add(new T.ExtrudeGeometry(outline,{depth:.156,bevelEnabled:false}),'#bab39d',x-.078,0,0,1,1,1,Math.PI/2)
+      p.box('#e3dcca',x,2.75,(start+end)/2,.227,.11,slant,0,0,pitch)
+      for(let i=0;i<=10;i++){
+        const y=tp.rise-i*(tp.rise-.2)/10,z=start+i*(end-start)/10
+        p.cyl('#a5a8a7',x,y+.325,z,.031,.65,1,8)
+      }
+      p.box(silver,x,3.33,(start+end)/2,.061,.064,slant,0,0,pitch)
+    }
+    for(let k=0;k<22;k++){
+      const x=s*(14.08+wide*(k+.5)/22)
+      p.box(k%2?'#e7ede8':'#a99c78',x,.167,end+.027,wide/22,.33,.22)
+    }
+    for(let k=0;k<8;k++){
+      const x=s*(15.64+(wide-2.6)*k/7)
+      p.cyl('#b15736',x,.183,end+.48,.181,.348,1.29)
+      p.ball(k%3===0?'#b49527':'#638125',x,.459,end+.48,.206,.171,.23)
+    }
+  }
+  return p.finish()
+}
+
 export function createPromenade():T.Group {
   const root=new T.Group()
   root.name='Campus entrance railings'
   root.add(
-    entrance(188582618,4,handrails(12.97,3.43,3.5,6.52,20)),
+    entrance(188582618,4,techCourt()),
     entrance(676318049,2,handrails(10.43,.16,1.94,4.16,12)),
     entrance(64399878,5,auditorium())
   )

@@ -40,6 +40,7 @@ function surface(){
 function open(x:number,z:number){
   return (x>-77.76&&x< -75&&z>75&&z<111) || // Kaari
     (x>-138&&x< -128&&z> -56&&z< -41) || // Central Library
+    (x>104&&x<182&&z> -169&&z< -161.8) || // Tech Park
     (x>154&&x<166&&z> -149&&z< -18) || // continuous Vendhar plaza
     (x>47&&x<59&&z> -17&&z< -6) // Java
 }

@@ -21,8 +21,24 @@ export const campus = raw as unknown as {
   buildings:Building[], areas:(Building & {sport?:string})[], roads:Road[], railways:Road[],
   bounds:[number,number,number,number], pois:{x:number,z:number,kind:string,name?:string}[]
 }
-// This OSM vertex is shared with the middle of the carriageway. Match the model setback.
-campus.buildings.find(b=>b.id===188582618)!.points[7]=[163.92,-166.5]
+// The mapped south edge reaches the roadway. Preserve the measured
+// road alignment and restore the forecourt between the road and wings.
+// Keep the source map intact for provenance and the surrounding lane.
+const originalTech=campus.buildings.find(b=>b.id===188582618)!
+originalTech.points=originalTech.points.map(([x,z],i)=>[x,(i===7?-166.5:z)-20])
+export const techApproach={
+  x:144.18,z:-193.78,yaw:-.077984883,rise:5.2,count:30,top:6,
+  run:20.4,land:3.3,left:-37,right:33.6,sign:4.27
+} as const
+export function techPosition(u:number,d:number){
+  const {x,z,yaw}=techApproach,c=Math.cos(yaw),s=Math.sin(yaw)
+  return {x:x+c*u-s*d,z:z+s*u+c*d,yaw}
+}
+const path=campus.roads.find(r=>r.id===188582613)!
+path.points=[path.points[0],...[26.4,6,2.48].map(d=>{
+  const {x,z}=techPosition(-2.73,d)
+  return [x,z] as Point
+})]
 // Estimated local footprint from the Malligai walkthrough and panoramic reference 279.
 // The rear steps back at the south end to clear Vanga Laundry. Leave an
 // alley between the long east wall and the mapped Kalpana Chawla block.

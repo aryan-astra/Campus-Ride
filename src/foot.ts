@@ -1,9 +1,9 @@
 import { blocked, clamp, terraceHeight, terraceBarrier, type Driver } from './motion.ts'
-import { destinations, type Point } from './data.ts'
+import { destinations, techPosition, type Point } from './data.ts'
 
 export type Pose={x:number,z:number,yaw:number}
 export type Door=Pose & { name:string, description:string, stop:number, exit?:Point }
-const tech=(u:number)=>({x:144.373+u*Math.cos(-.07798),z:-171.308+u*Math.sin(-.07798),yaw:-.07798})
+const tech=(u:number)=>techPosition(u,2.48)
 // Java is part of the outdoor world. Walk through the gate into the courtyard.
 export const java:Door={name:'Java Food Court',description:'Open courtyard and food stalls',stop:6,x:53,z:-13,yaw:0}
 export const entrances:Door[]=[

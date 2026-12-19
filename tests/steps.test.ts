@@ -5,14 +5,13 @@ import {advance,approach,elevation,onFoot,nearbyDoor,doors} from '../src/foot.ts
 // Reference coordinates measured independently from the model's wall segments.
 const ub={x:-211.965,z:-44.855,yaw:1.724875676}
 const library={x:-144.325,z:-48.62,yaw:-1.656489038}
-const tech={x:144.18,z:-173.78,yaw:-.077984883}
+const tech={x:144.18,z:-193.78,yaw:-.077984883}
 const tp2={x:204.34,z:-168.34,yaw:-.001171646}
 const nalan={x:36.625,z:177.335,yaw:1.58986}
 const hall={x:302.82,z:-177.86,yaw:-.000948316}
 for(const [name,wall,side,top,run,rise,count] of [
   ['University Building',ub,0,6.82,4.5,1.63,10],
   ['Library',library,0,2.06,.94,.4,3],
-  ['Tech Park',tech,-2.73,3.43,6.52,3.5,20],
   ['Tech Park 2',tp2,0,.16,4.16,1.94,12],
   ['Nalan Block',nalan,0,2.34,1.36,.68,4],
   ['Auditorium',hall,8,7.56,2.75,1.16,7]
@@ -35,6 +34,28 @@ for(const [name,wall,side,top,run,rise,count] of [
     assert.ok(elevation(p)<.12)
   })
 }
+
+test('both Tech Park flights, midway landing, banks and rail shoes share a datum',()=>{
+  for(const side of [-2.73,2.73]){
+    for(let i=0;i<30;i++){
+      const p=approach(tech,6+(i+.5)*.57+(i>=15?3.3:0),side)
+      assert.ok(Math.abs(elevation(p)-5.2*(30-i)/30)<.002)
+      assert.ok(onFoot(p.x,p.z))
+    }
+    for(const d of [14.6,16,17.82])assert.equal(elevation(approach(tech,d,side)),2.6)
+    assert.equal(elevation(approach(tech,5.51,side)),5.2)
+    for(const d of [7.3,12,16.5,23,25.6]){
+      const p=approach(tech,d,Math.sign(side)*12.97)
+      assert.ok(!onFoot(p.x,p.z))
+    }
+    for(const d of [10,19,26]){
+      const p=approach(tech,d,Math.sign(side)*23)
+      assert.ok(Math.abs(elevation(p)-(.2+5*(26.4-d)/17.4))<.002)
+    }
+  }
+  const sign=approach(tech,27.03,4.27)
+  assert.ok(!onFoot(sign.x,sign.z))
+})
 
 test('both dining hall ramps clear their railings and meet the top step',()=>{
   for(const sign of [-1,1])for(let i=0;i<=16;i++){

@@ -78,6 +78,10 @@ export function createGround(loader:T.TextureLoader) {
   const stone=tile?loader.load(tile):cobbles()
   if(tile)stone.rotation=-Math.PI/2
   surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,tile?2.94:7,groundMat(stone))
+  // Forecourt from 006 and 289. Tie into the asphalt at the service
+  // lane, extending under the sloping embankments and the stair plinth.
+  surface([[[[105.1,-176.3],[181.4,-181.6],[181.7,-162.52],[105.1,-164.09]]]],
+    .009,5.7,groundMat(loader.load(pavement),0xf3eee4))
   // Main Campus 09:28. Scalloped paving follows the avenue between
   // the Vendhar museum exterior and its restaurant access lane.
   surface([[[[155.3,-148.5],[168.8,-148.5],[169.9,-18.7],[156.5,-18.7]]]],.009,tile?2.94:7,groundMat(stone,0xceced1))

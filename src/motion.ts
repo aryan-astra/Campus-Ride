@@ -1,4 +1,4 @@
-import { campus, destinations, distanceSq, within, walkOnly, type Point, type Road } from './data.ts'
+import { techApproach as tp, campus, destinations, distanceSq, within, walkOnly, type Point, type Road } from './data.ts'
 
 import { javaSolids } from './javaLayout.ts'
 import { clamp, dynamics, type Driver, type Mode, type Surface } from './physics.ts'
@@ -154,7 +154,18 @@ export function terraceHeight(x:number,z:number){
       if(w<=libraryReach(u)&&d>=3.2&&d<=9.6)return .114
       if(w>=6.11&&w<=7.61&&d>9.6&&d<10.58)return .11*(10.58-d)/.98
     }else if(f===tech){
-      if(w<=14&&d<10.13)return stairs(d,3.43,6.52,3.5,20)
+      if(u<tp.left||u>tp.right)continue
+      if(w>14){
+        // Sloping green shoulders start just above ground at the toe.
+        if(d>tp.top+tp.run)return 0
+        return .2+5*clamp((tp.top+tp.run-d)/(tp.run-3),0,1)
+      }
+      if(d<=tp.top+tp.run+.3){
+        const middle=tp.top+(tp.run-tp.land)/2
+        if(d<middle)return stairs(d,tp.top,middle-tp.top,tp.rise/2,tp.count/2)+tp.rise/2
+        if(d<=middle+tp.land)return tp.rise/2
+        return stairs(d,middle+tp.land,middle-tp.top,tp.rise/2,tp.count/2)
+      }
     }else if(f===extension){
       if(w<=10.75&&d<4.5)return stairs(d,.16,4.16,1.94,12)
     }else if(f===nalan){
@@ -179,7 +190,7 @@ export function terraceBarrier(x:number,z:number,r:number){
     const a=x-f.x,b=z-f.z
     if(Math.abs(a)>40||Math.abs(b)>40)continue
     const u=a*f.dx+b*f.dz,d=b*f.dx-a*f.dz,w=Math.abs(u)
-    if(d< -r||d>11.9+r)continue
+    if(d< -r||d>(f===tech?tp.top+tp.run+1.6:11.9)+r)continue
     if(f===university){
       if(w<=f.width/2+.1+r){
         if(d<.67+r)return true
@@ -201,10 +212,11 @@ export function terraceBarrier(x:number,z:number,r:number){
       if(Math.abs(w-libraryReach(u))<.24+r&&Math.abs(d-6.41)<3.24+r)return true
     }else if(f===tech){
       if(d<2.48+r&&w<13.2+r)return true
-      if(w>12.89-r&&w<14+r&&d<9.95+r)return true
-      if(w<15.5+r&&w>=13&&d<3.44+r)return true
-      // The freestanding #SRM lettering sits just in front of the flight.
-      if(Math.abs(u-4.27)<3.76+r&&Math.abs(d-10.31)<.4+r)return true
+      if(w>12.89-r&&w<14.22+r&&d<tp.top+tp.run+r)return true
+      if((Math.abs(u-tp.left)<.15+r||Math.abs(u-tp.right)<.15+r)&&d<tp.top+tp.run+r)return true
+      // Protect the exposed sides of the raised banks.
+      if(u>=tp.left-r&&u<=tp.right+r&&w>14&&d<9.29+r)return true
+      if(Math.abs(u-tp.sign)<3.76+r&&Math.abs(d-tp.top-tp.run-.63)<.4+r)return true
     }else if(f===extension){
       if(w<10.75+r&&d<.18+r)return true
       if(w>10.35-r&&w<10.75+r&&d<4.32+r)return true
@@ -289,9 +301,10 @@ function vehicleObstacle(x:number,z:number,r:number){
   if(Math.abs(x-gateX)<depth/2+r&&Math.abs(Math.abs(z-gateZ)-tower)<halfWidth+r)return true
   if(blockedForPlanting(x,z,r))return true
   // The Tech Park flight and sign project past the mapped building footprint.
-  if(x>126&&x<162&&z< -161&&z> -176){
-    const u=x-144.373,v=z+171.308
-    if(u*.0779+v*.99696<7.57+r&&Math.abs(u*.99696-v*.0779)<14+r)return true
+  if(x>102&&x<182&&z< -161&&z> -195){
+    const a=x-tech.x,b=z-tech.z
+    const u=a*tech.dx+b*tech.dz,d=b*tech.dx-a*tech.dz
+    if(u>=tp.left-r&&u<=tp.right+r&&d<=tp.top+tp.run+1.1+r)return true
   }
   return false
 }

@@ -28,7 +28,7 @@ for(const [i,door] of doors.entries())test(door.name+' requires approaching its 
   advance(p,1,1,0,0,4,(x,z)=>onFoot(x,z,d))
   assert.equal(nearbyDoor(p),i)
   assert.ok(near(p,door)>.22)
-  if(door.stop===8)assert.equal(elevation(p),3.5)
+  if(door.stop===8)assert.equal(elevation(p),5.2)
 })
 test('manual movement is independent of frame duration',()=>{
   const p=start(),q=start()
