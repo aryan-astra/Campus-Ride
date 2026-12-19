@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { interiorCache } from './interiorCache.ts'
+import { createAuditorium } from './auditorium.ts'
 import { roomLight } from './roomLight.ts'
 import { createPromenade } from './promenade.ts'
 import { createResidences } from './residences.ts'
@@ -68,8 +70,8 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
   type Interior={scene:T.Scene,spawn:number[],yaw:number,exit?:number[],
     canMove:(x:number,z:number)=>boolean,update:(dt:number,x:number,z:number)=>void,eyeHeight?:(x:number,z:number)=>number}
-  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson,createUniversity]
-  const rooms:Interior[]=[]
+  const buildRoom:(()=>Interior)[]=[createAdhiyaman,createLibrary,createComputing,createTheatre,createOori,createFirstYear,createNelson,createUniversity,createAuditorium]
+  const getRoom=interiorCache(buildRoom,matchMedia('(pointer: coarse)').matches?1:2)
   const renderLit=roomLight(renderer)
   let room:Interior|undefined, exit:number[]=[]
   const local={x:0,z:0,yaw:0}
@@ -138,13 +140,10 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   function setRoom(index:number){
     reset();room=undefined
     if(index>=0){
-      if(!rooms[index]){
-        rooms[index]=buildRoom[index]()
-        if(software)rooms[index].scene.traverse(obj=>{
-          if(obj instanceof T.Mesh&&obj.material.map)obj.material.map.anisotropy=1
-        })
-      }
-      room=rooms[index]
+      room=getRoom(index)
+      if(software)room.scene.traverse(obj=>{
+        if(obj instanceof T.Mesh&&obj.material.map)obj.material.map.anisotropy=1
+      })
       ;[local.x,local.z]=room.spawn
       exit=room.exit??doors[index].exit!
       local.yaw=room.yaw;lookY=-.086
