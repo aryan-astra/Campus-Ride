@@ -683,8 +683,6 @@ export function createJava(){
   panel('Menu',47.059,1.862,-30.9,1.29,.764,-half)
   panel('Chips',47.058,.735,-30.9,1.788,.916,-half)
   panel('Plinth',47.056,.153,-30.9,1.797,.213,-half)
-  box('#a49b7c',47.542,2.123,-29.988,.788,.654,.048)
-  panel('Pizza',47.542,2.134,-29.959,.728,.561)
   // The opposite service door sits under the smaller pale metal hood
   // visible beside the pizza sign in the official clip around 00:17.
   box('#ede3d4',62.665,2.563,-46.531,1.59,.078,3.298,0,-.125)
@@ -703,7 +701,7 @@ export function createJava(){
   }
   // Student Life 06:00–06:33 shows the interior corrugated arch and
   // horizontal white tie rods over a reddish tiled aisle.
-  const arch=(a:number)=>[2.523+.843*Math.sin(a),-34.347+1.626*Math.cos(a)]
+  const arch=(a:number)=>[2.523+.346*Math.sin(a),-34.347+1.626*Math.cos(a)]
   for(let i=0;i<20;i++){
     const [y,z]=arch(Math.PI*i/20),[v,w]=arch(Math.PI*(i+1)/20)
     const tilt=-Math.atan2(v-y,w-z)
@@ -714,6 +712,10 @@ export function createJava(){
   }
   for(const s of [-1,1]){
     box('#d9dacb',55,2.489,-34.347+s*1.626,13.912,.076,.117)
+    for(const x of [48.43,52.506,56.561,60.656]){
+      const rise=4.844-.251*Math.abs(x-55)-2.49
+      box('#93897b',x,2.49+rise/2,-34.347+s*1.626,.052,rise,.059)
+    }
     for(const x of [50.5,55,59.45]){
       box('#f9f5df',x,2.433,-34.347+s*1.626,2.271,.049,.065)
     }
@@ -822,7 +824,7 @@ export function createJava(){
       box('#332d24',x+t*(u-x),(a+b)/2,z+t*(w-z),Math.hypot(span,b-a)+.009,.016,.016,yaw,Math.atan2(b-a,span))
     }
   }
-  wire([38.834,3.146,-29.29],[47.54,3.084,-35.72],.27)
+  wire([38.834,3.146,-31.67],[47.54,3.084,-38.11],.27)
   wire([61.811,3.203,-30],[68.252,3.143,-24.65],.191)
   wire([65.19,3.134,-55.362],[54.764,3.017,-50.023],.298)
   const root=p.finish()
