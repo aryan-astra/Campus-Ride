@@ -95,6 +95,22 @@ export function createTheatre() {
       c.fillRect(random()*768,random()*128,random()*93,.82)
     }
   })
+  // Slotted metal modesty panels from the lecture theatre insert at 00:16.
+  const grille=painted(768,128,c=>{
+    const metal=c.createLinearGradient(0,0,0,128)
+    metal.addColorStop(0,'#686965');metal.addColorStop(.16,'#bdbeb7');metal.addColorStop(1,'#858986')
+    c.fillStyle=metal;c.fillRect(0,0,768,128)
+    for(let u=0;u<4;u++){
+      const x=192*u
+      c.fillStyle='#737673';c.fillRect(x,0,3,128)
+      c.fillStyle='#e4e2d7';c.fillRect(x+3,0,2,128)
+      for(let j=0;j<10;j++)for(let i=0;i<16;i++){
+        const dx=x+12+i*10.7+(j%2)*4,dy=14+j*10.5
+        c.fillStyle='#d6d6cb';c.fillRect(dx,dy+1.8,5,5)
+        c.fillStyle='#414647';c.fillRect(dx,dy,5,5)
+      }
+    }
+  })
   const panelsWall=painted(1024,384,c=>{
     c.fillStyle='#e7e5db';c.fillRect(0,0,1024,384)
     for(let i=0;i<40;i++)for(let j=0;j<15;j++){
@@ -224,6 +240,7 @@ export function createTheatre() {
         block(x,z+.61,2.867,1.058)
         shade(x,y,z+.406,4.1,1.361)
         p.box(oak,x,y+.49,z+.15,2.842,.548,.061)
+        face(grille,x,y+.482,z+.118,2.81,.492,pi)
         p.box(honey,x,y+.781,z+.328,2.846,.064,.527)
         face(wood,x,y+.815,z+.335,2.844,.505,0,-half)
         p.box(dark,x,y+.717,z+.553,2.81,.059,.039)

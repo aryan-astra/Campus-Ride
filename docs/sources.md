@@ -4,6 +4,16 @@ The base layer in [map.json](../src/map.json) is derived from [OpenStreetMap](ht
 
 [SRMIST's virtual tour](https://webstor.srmist.edu.in/web_assets/srmist-virtual-tour-vo/index.htm) provides visual reference, including Arch Gate, the two landmark roundabouts, landscaped medians, University Building, Tech Park and residences. A local media cache is for private review only. Rights remain with the source. The panoramas are photographic viewpoints, with their own links and orientation, separate from the free movement in the geometric model. Neither the panoramas nor their hotspot distances establish surveyed dimensions.
 
-The supplied YouTube IDs were ugeeLAtrO1Q, epDmv9K4MQY, loO74CXsF6E, 4c7Ob4pDYMQ, yG6pxy37S5Y, pGzfu3gM2Dw, 429g6egV934, 8gdRQmue4rY and oeC6dJsBsKw. Direct requests and yt-dlp returned HTTP 403. No imagery, audio or measurements were inferred from these videos.
+The supplied YouTube IDs were ugeeLAtrO1Q, epDmv9K4MQY, loO74CXsF6E, 4c7Ob4pDYMQ, yG6pxy37S5Y, pGzfu3gM2Dw, 429g6egV934, 8gdRQmue4rY and oeC6dJsBsKw. Direct requests and yt-dlp returned HTTP 403. These URLs did not supply video data. The seven later MP4 uploads were independently sampled across their runtimes, with additional detail views and selected audio. Their titles and content are the basis for these observation logs. No correspondence between particular upload files and YouTube IDs was assumed.
 
-Ground and sky use compressed versions of CC0 textures from Poly Haven, [Asphalt 04](https://polyhaven.com/a/asphalt_04), [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky). Mulish and Barlow Condensed are distributed under the SIL Open Font License through Fontsource. Lucide provides the interface icons.
+- [SRMIST 2023 film](campus2023.md)
+- [Full campus walkthrough and student life](student-life.md)
+- [Main campus and landscape](maincampus.md)
+- [Adhiyaman](adhiyaman.md)
+- [First-year boys' hostel, Malligai F](firstyear.md)
+- [Oori](oori.md)
+- [N Block](nelson.md)
+
+The [STRADA driving demo](https://strada-passo-sera.lexn8.chatgpt.site/) provided a visual and technical reference for scalable rendering, directional lighting, glass and surface detail. Its code, models, sounds and images are not included. Campus Ride uses its own shading, procedural scenery and vehicle models.
+
+Ground and sky use compressed versions of CC0 textures from Poly Haven, [Asphalt 04](https://polyhaven.com/a/asphalt_04), [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2) and [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky). Mulish and Barlow Condensed are distributed under the SIL Open Font License through Fontsource. Lucide provides the interface icons.

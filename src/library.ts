@@ -125,7 +125,11 @@ export function createLibrary(){
     box(trim,s*10.98,.07,0,.055,.14,24)
     box(0x3d5c76,s*1.96,.002,0,.128,.003,24)
   }
-  for(const z of [7.84,10.82])box(0x3d5c76,0,.002,z,22,.003,.125)
+  for(const z of [7.84,10.82]){
+    box(0x3d5c76,0,.002,z,22,.003,.125)
+    for(const side of [-1,1])box(0x3d5c76,side*1.96,.005,z,.39,.005,.39,base,Math.PI/4)
+  }
+  label('LIBRARY',0,H-.46,11.804,2.86,.57,Math.PI,'#272f36','#fcf7d9')
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
     const x=i*2.7,z=j*3
     box(chrome,x,H-.03,z,.43,.063,.43)
