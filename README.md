@@ -35,6 +35,7 @@ The outdoor world covers an approximately 1.90 × 1.175 km map extract. It has 1
 | Walkable entrance | Modeled spaces |
 | --- | --- |
 | Java Food Court | Open lanes around the stalls, Foodking dining hall and four walk-through doors |
+| University Building | West reception, trophy display, admissions, library atrium and canteen |
 | Central Library | Entry gates, foyer, reading area, desks and stacks |
 | Tech Park left doors | Computing laboratory |
 | Tech Park right doors | Tiered lecture hall, aisles and stage |
@@ -43,7 +44,7 @@ The outdoor world covers an approximately 1.90 × 1.175 km map extract. It has 1
 | Malligai F | Lobby, gallery, twin room and washroom |
 | N Block | Lobby, lift hall, two room types, wash area and dining bay |
 
-Java stays in the outdoor world. The other seven doorways load separate interior scenes as you cross the threshold. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
+Java stays in the outdoor world. The other eight doorways load separate interior scenes as you cross the threshold. These are interpreted interiors with some floors connected by shortened passages. Exiting returns you to the corresponding doorway. Other exteriors, floors and locked doors are scenery. No bystanders are modeled. The player is visible while riding. The optional photo viewer contains the original university images, which can include people. Its scene links never transport the player.
 
 ## Rendering
 

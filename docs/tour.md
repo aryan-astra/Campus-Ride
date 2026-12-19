@@ -29,7 +29,7 @@ The default destination is `public/tour/`. Run `npm run build` after restoration
 
 ## Optional photo textures in the 3D scene
 
-Run these commands after caching the tour and before starting Vite. The first uses Bash, curl, ImageMagick 7 and FFmpeg with the v360 filter. The next two use Python, ImageMagick, Pillow and FFmpeg. Restart Vite after generating the textures.
+Run these commands after caching the tour and before starting Vite. The first uses Python 3, Bash, curl, ImageMagick 7 and FFmpeg with the v360 filter. The next two use Python, ImageMagick, Pillow and FFmpeg. Restart Vite after generating the textures.
 
 ```sh
 bash tools/arch.sh
@@ -37,7 +37,7 @@ python3 tools/facades/build.py
 python3 tools/java/generate.py --fetch
 ```
 
-The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving. The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
+The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving and the stone flower on the west approach in scene 199. See the [University Building reconstruction](university.md) for the lobby and adjoining spaces. The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
 
 The private texture outputs under `public/tour/` are excluded from Git. Vite embeds them in the built HTML, even if the adjacent viewer media are removed later. Rebuild from a clean checkout for the procedural version.
 
