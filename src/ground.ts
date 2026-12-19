@@ -6,6 +6,7 @@ import pavement from './art/asphalt_04.jpg'
 import soil from './art/rocky_terrain_02.jpg'
 import walk from './art/grass_path_2.jpg'
 
+declare const __WEST_COURT__:string
 declare const __FORECOURT_PHOTOS__:string
 function cobbles(){
   const rand=randomSequence(9472)
@@ -78,6 +79,23 @@ export function createGround(loader:T.TextureLoader) {
   // the University's west court. The library meets the eastern footpath.
   const court=groundMat(stone,0xf7eee0)
   surface([[[[-317,-23.98],[-286,-23.98],[-263,-33],[-263,-50.29],[-314,-50.29]]]],.008,tile?2.94:7,court)
+  const medallion=typeof __WEST_COURT__==='string'&&__WEST_COURT__
+  const inlay=medallion?loader.load(medallion):paint(512,512,c=>{
+    c.fillStyle='#534744';c.fillRect(0,0,512,512)
+    c.translate(256,256)
+    c.strokeStyle='#efdbba';c.lineWidth=11;c.beginPath();c.arc(0,0,235,0,Math.PI*2);c.stroke()
+    c.fillStyle='#b08067'
+    for(let i=0;i<8;i++){
+      c.beginPath();c.ellipse(0,133,62,92,0,0,Math.PI*2);c.fill()
+      c.rotate(Math.PI*.25)
+    }
+  })
+  const inlayMesh=new T.Mesh(new T.PlaneGeometry(11.65,10.7).rotateX(-Math.PI/2),groundMat(inlay))
+  inlayMesh.position.set(-269,.016,-41.6)
+  inlayMesh.rotation.y=-Math.PI/2
+  inlayMesh.receiveShadow=true
+  const decor=new T.Group()
+  decor.add(inlayMesh);root.add(decor)
   const paving=groundMat(loader.load(pavement),0xe5e3db)
   surface([
     [[[-139.7,-70.5],[-127.3,-70.5],[-131.9,-29.5],[-136.3,-29.5]]],

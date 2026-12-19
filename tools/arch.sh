@@ -26,6 +26,20 @@ magick b.jpg -virtual-pixel transparent -define distort:viewport=1500x1650+0+0 \
 magick ortho.png -virtual-pixel edge -define distort:viewport=512x512+0+0 \
   -distort Perspective '143,53 0,0 581,64 512,0 111,472 0,512 561,483 512,512' +repage \
   -rotate 180 -modulate 105,62 -unsharp 2x2+1.25+0.02 -quality 94 "$output/stone.webp"
+# Stone flower in front of the first flight, scene 199.
+if [ ! -f 199b.jpg ]; then
+  python3 - "$OLDPWD" <<'PY'
+import runpy, sys
+from pathlib import Path
+tour = runpy.run_path(str(Path(sys.argv[1]) / 'tools' / 'cache-tour.py'))
+url = tour['tour_index']()[0][198].split('{face}')[0] + 'b/vr2gen/0.jpg'
+Path('199b.jpg').write_bytes(tour['read_public'](url))
+PY
+fi
+magick 199b.jpg -crop 1350x420+330+1050 +repage -virtual-pixel edge \
+  -define distort:viewport=768x768+0+0 \
+  -distort Perspective '258,88 0,0 1144,88 768,0 -12,249 0,768 1410,249 768,768' +repage \
+  -unsharp 1.3x1+.8+.02 -quality 94 "$output/court.webp"
 # Keep the tree and library skyline above head height for car-paint lighting.
 # Fill the lower hemisphere with diffuse pavement light.
 magick "$cubes"/241/{r,l,u,d,f,b}.jpg +append cubemap.jpg
