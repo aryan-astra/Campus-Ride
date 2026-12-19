@@ -27,6 +27,20 @@ The script checks JPEG signatures and end markers and recognizes MP3 headers. Th
 
 The default destination is `public/tour/`. Run `npm run build` after restoration to update the packaged copy. For an existing local build, `python3 tools/cache-tour.py --dest dist/tour` writes beside the built HTML. Keep the `tour` folder next to that HTML. Browser policies may block local files. In that case, use the project's development server.
 
+## Optional photo textures in the 3D scene
+
+Run these commands after caching the tour and before starting Vite. The first uses Bash, curl, ImageMagick 7 and FFmpeg with the v360 filter. The next two use Python, ImageMagick, Pillow and FFmpeg. Restart Vite after generating the textures.
+
+```sh
+bash tools/arch.sh
+python3 tools/facades/build.py
+python3 tools/java/generate.py --fetch
+```
+
+The game projects selected pixels from the Arch Gate back face in scene 079 onto the modeled tower walls, arch spandrels, seal and lintel. Separate perspective transforms rectify the paving. The reflection probe uses tree canopy, sky and the library from scene 241 above head height with a neutral lower hemisphere. This is an approximation of the reflected surroundings. The [façade worksheet](../tools/facades/README.md) and [Java notes](java.md) describe the other photographs. This work does not recover an exact 3D survey from the videos. Shapes, repeat counts and dimensions are reconstructed where the image lacks depth or scale.
+
+The private texture outputs under `public/tour/` are excluded from Git. Vite embeds them in the built HTML, even if the adjacent viewer media are removed later. Rebuild from a clean checkout for the procedural version.
+
 ## Source mapping
 
 - The catalog preserves the order of 290 panorama labels in the source locale file. The scene number is the one-based position in the array. Generic filenames have descriptive names based on the photographs, signs and adjacent scenes. These names are editorial and may differ from current campus signage.

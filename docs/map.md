@@ -9,3 +9,5 @@ The data includes inferred road widths, cleaned labels and simplified classifica
 The scripts under tools/map use Python and Shapely 2.2. Save the API XML there as map.osm, run python build.py then python check.py and copy the resulting map.json to src. From the project root, run python tools/surfaces.py to regenerate the buffered road outlines. No data from Microsoft or Google footprint products are included.
 
 The Tech Park mesh and collision outline move one corner from (163.92, −159.25) to (163.92, −166.5). The imported vertex sits on the road centreline. The setback is a visual estimate.
+
+The runtime adds an estimated Malligai outline from the hostel walkthrough and scene 279, and a 22 m service connection along x = −67 m to meet the parking polygon. These have local negative identifiers. Java uses the food court outline for pedestrian zoning, with individual stall and furnishing collisions inside it. The Chola waypoint sits on the western approach so a driver can stop before reaching the island.

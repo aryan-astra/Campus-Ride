@@ -14,6 +14,8 @@ The supplied YouTube IDs were ugeeLAtrO1Q, epDmv9K4MQY, loO74CXsF6E, 4c7Ob4pDYMQ
 - [Oori](oori.md)
 - [N Block](nelson.md)
 
-The [STRADA driving demo](https://strada-passo-sera.lexn8.chatgpt.site/) provided a visual and technical reference for scalable rendering, directional lighting, glass and surface detail. Its code, models, sounds and images are not included. Campus Ride uses its own shading, procedural scenery and vehicle models.
+The [STRADA driving demo](https://strada-passo-sera.lexn8.chatgpt.site/) provided a visual and technical reference for scalable rendering, directional lighting, glass and surface detail. Its code, models, sounds and images are not included. Campus Ride uses custom shaders, procedural scenery, a modeled bicycle and a [licensed glTF car](../src/vehicle/CREDITS.md).
+
+See the [Java reference notes](java.md) for the stall names and lane arrangement. The photo materials used in private builds are derived from SRMIST tour images. The [cache guide](tour.md) explains their provenance and restoration.
 
 Ground and sky use compressed versions of CC0 textures from Poly Haven, [Asphalt 04](https://polyhaven.com/a/asphalt_04), [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2) and [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) and [Kloofendal 38d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky). Mulish and Barlow Condensed are distributed under the SIL Open Font License through Fontsource. Lucide provides the interface icons.
