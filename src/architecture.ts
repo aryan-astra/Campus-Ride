@@ -154,7 +154,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   if(b.id===MEDICAL||b.id===GENERAL){medical(fs,near,h,b.id===GENERAL);return}
   if(b.id===ARCH||b.id===MBA||b.id===BIO){
     const bio=b.id===BIO
-    school(bio?toward(0,1):toward(1,0),h,bio?'School of Bioengineering':b.id===MBA?'School of Management':'School of Architecture',bio)
+    school(bio?toward(0,1):toward(1,0),h,bio?'School of Bioengineering':b.id===MBA?'Faculty of Management':'School of Architecture',bio)
     return
   }
   if(temple){

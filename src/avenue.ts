@@ -25,7 +25,7 @@ export function createAvenue(){
   sign(-159,-11.86,west+.16,'←   LIBRARY','TECH PARK   ↑')
   sign(-100,17.04,west-.35,'HOSTELS   →','JAVA   ↑')
   sign(-44,-10.2,west+.3,'JAVA','FOOD COURT   ↑')
-  sign(52,-10.96,west+.16,'←   TECH PARK','HOSPITAL   ↑')
+  sign(64.8,-10.96,west+.16,'←   TECH PARK','HOSPITAL   ↑')
   sign(97,-67,.16,'TECH PARK   ↑','AUDITORIUM   →')
   sign(-88,40,Math.PI+.11,'HOSTELS','PAARI    →')
   sign(208,-148,Math.PI-.15,'TECH PARK   ↑','AUDITORIUM   ←')
@@ -56,6 +56,7 @@ export function createAvenue(){
         const ax=x+tx*u-d*tz,az=z+tz*u+d*tx
         if((ax<-280&&ax>-330&&Math.abs(az)<30)||Math.abs(ax)>615||Math.abs(az)>320||blocked(ax,az,.53)||roadClearance(ax,az)<.31)continue
         if(ax>239&&ax<255&&az>249&&az<271)continue
+        if(ax>47&&ax<59&&az> -17&&az< -6)continue // approach to Java
         if(ax>126&&ax<161&&az>-176&&az< -162)continue
         lamp(ax,az,a-side*Math.PI/2)
       }
