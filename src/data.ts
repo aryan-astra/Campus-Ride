@@ -27,7 +27,7 @@ export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574
 export const walkOnly = new Set(['steps','path','footway'])
 export const east = Math.PI/2
 export const destinations = [
-  ['Arch Gate', -315.5,-10.7,east+.032,79],
+  ['Arch Gate', -320.8,-11.1,east+.032,79],
   ['University Building',-221,-8.6,east+.05,217],
   ['Chola Statue',-169,-5.9,east+.05,251],
   ['Central Library', -125,-57,0.06,175],
