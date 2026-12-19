@@ -199,6 +199,7 @@ async function run(){
   for(const menu of [settings,atlas,rooms]){
     menu.oncancel=e=>{e.preventDefault();closeMenus()}
     menu.onclick=e=>{
+      if(!menu.open||e.target!==menu)return
       const box=menu.getBoundingClientRect()
       if(e.detail>0&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))closeMenus()
     }

@@ -221,3 +221,5 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
   #guide{top:var(--pad)}
   #enter{top:calc(var(--pad) + 50px)}
 }
+#walk #leave{width:auto;white-space:nowrap}
+#levels [aria-pressed=true]{background:var(--gold);color:#131c25}
