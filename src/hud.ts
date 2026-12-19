@@ -1,7 +1,7 @@
 import {
   createElement, Bike, CarFront, Pause, Map as MapIcon, MapPin, Camera, Volume2, VolumeX, RotateCcw, DoorOpen,
   ChevronUp, ChevronDown, ChevronLeft, ChevronRight, CirclePause, X, Footprints, LocateFixed, Play,
-  Sun, Sunset, Navigation2, Rotate3D, Settings2, Maximize, CircleHelp, type IconNode
+  CloudRain, Sun, Sunset, Navigation2, Rotate3D, Settings2, Maximize, CircleHelp, type IconNode
 } from 'lucide'
 import { doors } from './foot.ts'
 import {destinations} from './data.ts'
@@ -75,7 +75,7 @@ export function setupHud(){
       <div id="levels" role="group" aria-labelledby="quality">${['Auto','Low','Medium','High','Ultra'].map((label,i)=>`<button data-level="${i-1}">${label}</button>`).join('')}</div>
       <div id="performance"></div>
       <div id="sunlight" aria-label="Outdoor light" role="group">
-        ${action('daylight',Sun,'Daylight','Daylight')}${action('golden',Sunset,'Golden hour','Golden hour')}
+        ${action('daylight',Sun,'Daylight','Daylight')}${action('golden',Sunset,'Golden hour','Golden hour')}${action('rain',CloudRain,'Wet roads','Wet roads')}
       </div>
       <div class="options">
         ${action('reset',RotateCcw,'Recenter camera (R)','Recenter camera')}

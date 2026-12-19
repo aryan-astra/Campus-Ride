@@ -19,7 +19,7 @@ import { createLibrary } from './library.ts'
 import { createTheatre } from './theatre.ts'
 import { campus } from './data.ts'
 import { blocked, clamp, damp, type Driver } from './motion.ts'
-import { environment, lightDirection, shadeGround, sundown, realShadows } from './daylight.ts'
+import { environment, lightDirection, shadeGround, sundown, realShadows, horizon, wet, roadMirror } from './daylight.ts'
 import { architectureDusk } from './architecture/material.ts'
 import sunsetUrl from './art/evening.jpg'
 import asphaltUrl from './art/asphalt_04.jpg'
@@ -84,6 +84,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   }
   scene.add(skydome)
   const skies=[tex,dusk],env=skies.map((t,i)=>environment(t,!!i))
+  // Keep a conventional sampler for the low-cost reflection fallback.
+  const panorama=env.map(t=>{const s=t.clone();s.mapping=T.UVMapping;s.wrapS=T.RepeatWrapping;return s})
+  const mirror=roadMirror()
   let evening=0
   function light(on:boolean){
     evening=Number(on);sundown.value=architectureDusk.value=evening
@@ -94,6 +97,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     hemi.color.set(on?0xc7cef8:0xddeaff)
     hemi.groundColor.set(on?0xdab59d:0xcfbaa1)
     hemi.intensity=on?1.17:1.51
+    horizon.value=panorama[evening]
     skydome.material.map=skies[evening]
     skydome.material.color.setRGB(on?1.78:1.07,on?1.07:1.33,on?.81:1.68)
     skydome.rotation.y=on?3.65:1.55
@@ -188,9 +192,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       v.root.getObjectByName('cockpit')!.getWorldPosition(eye)
       aim(eye.x,eye.y,eye.z,heading,lookY-.122,73+narrow*24)
     }else{
-      const overhead=cam===2,angle=overhead?.82:car?.177:.162
+      const overhead=cam===2,angle=overhead?.82:car?.207:.175
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?7.63:5.84)*(1+(car?.04:-.18)*narrow)
+      let dist=(overhead?20:car?6.15:5.45)*(1+(car?.04:-.18)*narrow)
       const near=car?2.51:1.47
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
@@ -203,7 +207,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       dist=boom
       const back=dist*Math.cos(pitch)
       const y=(car?1.11:1.05)+narrow*.45+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.144:.128),overhead?57:(car?65:66)+lensSpeed*.4+narrow*27)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.113:.137),overhead?57:(car?65:66)+lensSpeed*.4+narrow*27)
       if(!overhead)camera.rotateZ(bank)
     }
     const view=walker??d
@@ -225,8 +229,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     architecture.update(view.x,view.z,detail)
     flora.update(view.x,view.z,detail,camera)
     skydome.position.copy(camera.position)
+    mirror(renderer,scene,camera,ground,skydome,t,detail)
     renderer.render(scene,camera)
   }
-  return {light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
+  return {rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }

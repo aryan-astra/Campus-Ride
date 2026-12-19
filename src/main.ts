@@ -184,6 +184,9 @@ async function run(){
   function click(id:string,fn:()=>void){byId(id).onclick=()=>{fn();byId(id).blur()}}
   click('daylight',()=>daylight(false));click('golden',()=>daylight(true))
   daylight(true)
+  let rain=true
+  byId('rain').setAttribute('aria-pressed','true')
+  click('rain',()=>{rain=!rain;world.rain(rain);dirty=true;byId('rain').setAttribute('aria-pressed',String(rain))})
   click('bike',()=>choose('bike'));click('car',()=>choose('car'))
   click('camera',()=>{hud.toast(world.cycle());dirty=true})
   click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})

@@ -4,6 +4,11 @@ import type { Plant } from './vegetation.ts'
 
 export const sundown={value:0}
 export const lightDirection={value:new T.Vector3(-56,84,-37).normalize()}
+export const wet={value:1}
+const waterView={value:new T.Matrix4()}
+const hasWaterView={value:0}
+const worldMirror={value:null as T.Texture|null}
+export const horizon={value:null as T.Texture|null}
 export const realShadows={value:1}
 
 // The same world-space atlas reaches all the paving, paths and grass. R holds
@@ -92,13 +97,15 @@ export function shadeGround(ground:T.Group,plants:Plant[],detail:T.Texture){
     if(!(mesh instanceof T.Mesh)||!mesh.material.map)continue
     const material=mesh.material as T.MeshLambertMaterial
     material.onBeforeCompile=shader=>{
-      Object.assign(shader.uniforms,{uShadowData:{value:shade},uDetail:{value:detail},uDusk:sundown,uSun:lightDirection,uRealtime:realShadows})
+      Object.assign(shader.uniforms,{uWet:wet,uWaterView:waterView,uActive:hasWaterView,uMirror:worldMirror,uSkyline:horizon,uShadowData:{value:shade},uDetail:{value:detail},uDusk:sundown,uSun:lightDirection,uRealtime:realShadows})
       shader.vertexShader='varying vec3 vGround;\n'+shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n vGround=position;')
       shader.fragmentShader=`
         varying vec3 vGround;
         uniform sampler2D uShadowData;
-        uniform sampler2D uDetail;
+        uniform sampler2D uDetail, uMirror, uSkyline;
+        uniform mat4 uWaterView;
+        uniform float uActive, uWet;
         uniform float uDusk, uRealtime;
         uniform vec3 uSun;
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -123,6 +130,29 @@ export function shadeGround(ground:T.Group,plants:Plant[],detail:T.Texture){
         outgoingLight=outgoingLight*surface*(1.-occlusion*.75);
         outgoingLight+=paving*spec*glints*mix(vec3(.8,.89,.96),vec3(1.,.42,.16),uDusk)*(1.-.88*canopy);
         outgoingLight*=1.-canopy*mix(.13,.61,remote)*vec3(1.,.88,.72);
+        if(uWet>.5 && paving>.5){
+          vec2 pool=mat2(.23,.41,-.41,.23)*q;
+          float level=texture2D(uDetail,pool*.103).r*.63+texture2D(uDetail,q*.147).g*.37;
+          float wetness=smoothstep(.135,.30,level);
+          float scatter=(granules-.24)*(.014-.012*wetness);
+          vec3 ray=reflect(-v,vec3(0.,1.,0.));
+          vec2 dome=vec2(atan(ray.z,ray.x)*.159155+.5,asin(clamp(ray.y,0.,1.))*.31831+.5);
+          vec3 bounce=texture2D(uSkyline,dome+vec2(scatter,scatter*1.4)).rgb;
+          if(uActive>.5){
+            vec4 mirror=uWaterView*vec4(q.x,.012,q.y,1.);
+            vec2 sampleUV=mirror.xy/mirror.w*.5+.5+vec2(scatter,scatter*1.4);
+            vec2 edge=abs(sampleUV-.5);
+            float border=1.-smoothstep(.44,.498,max(edge.x,edge.y));
+            if(mirror.w>0.)bounce=mix(bounce,texture2D(uMirror,sampleUV).rgb,border);
+          }
+          float fresnel=.028+.78*pow(incidence,3.);
+          float poolLight=.036+.87*wetness;
+          float lamp=pow(max(halfway.y,0.),105.)*(.1+.42*wetness);
+          vec3 bronze=mix(vec3(.8,.86,.95),vec3(1.,.49,.23),uDusk);
+          outgoingLight*=.74-.29*wetness;
+          outgoingLight=mix(outgoingLight,bounce*vec3(.91,.93,.98),poolLight*fresnel);
+          outgoingLight+=bronze*lamp*(1.-canopy);
+        }
         #include <opaque_fragment>
       `)
     }
@@ -156,4 +186,54 @@ export function environment(sky:T.Texture,sunset:boolean){
   const tex=new T.CanvasTexture(c)
   tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace
   return tex
+}
+
+// Share a single mirrored view across every puddle. Project with its saved
+// matrix between captures so the reflection stays fixed to the world.
+export function roadMirror(){
+  const mirror=new T.PerspectiveCamera()
+  const target=new T.WebGLRenderTarget(512,320,{depthBuffer:true})
+  const direction=new T.Vector3(),last=new T.Vector3(Infinity,0,0)
+  const rotation=new T.Quaternion()
+  const hidden:T.Object3D[]=[]
+  let previous=-Infinity,previousLight=-1
+  function render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,
+      ground:T.Object3D,sky:T.Object3D,time:number,quality:number){
+    if(quality<2||wet.value===0||camera.position.y>9){
+      hasWaterView.value=0
+      return
+    }
+    if(hasWaterView.value&&previousLight===sundown.value){
+      if(time-previous<(quality===3?.055:.11))return
+      if(last.distanceToSquared(camera.position)<.005&&rotation.angleTo(camera.quaternion)<.008)return
+    }
+    previous=time;previousLight=sundown.value;last.copy(camera.position);rotation.copy(camera.quaternion)
+    mirror.copy(camera,false)
+    mirror.position.y=.024-camera.position.y
+    camera.getWorldDirection(direction);direction.y*=-1
+    mirror.up.set(0,1,0)
+    mirror.lookAt(direction.add(mirror.position))
+    mirror.updateMatrixWorld(true)
+    waterView.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+    const base=renderer.getRenderTarget(),needs=renderer.shadowMap.needsUpdate
+    ground.visible=false
+    renderer.shadowMap.needsUpdate=false
+    sky.position.copy(mirror.position)
+    // Skip distant tiles and anything below the paving datum.
+    for(const g of scene.children)if(g.visible&&g instanceof T.Group){
+      for(const child of g.children)if(child.visible&&child instanceof T.InstancedMesh&&child.count>10000){
+        child.visible=false;hidden.push(child)
+      }
+    }
+    renderer.setRenderTarget(target)
+    renderer.render(scene,mirror)
+    renderer.setRenderTarget(base)
+    for(const mesh of hidden)mesh.visible=true
+    hidden.length=0
+    renderer.shadowMap.needsUpdate=needs
+    ground.visible=true;sky.position.copy(camera.position)
+    worldMirror.value=target.texture
+    hasWaterView.value=1
+  }
+  return render
 }
