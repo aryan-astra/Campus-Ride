@@ -45,7 +45,7 @@ The world uses original meshes, photographs of generic terrain and sky, and proc
 
 ## Rendering
 
-The lighting controls switch between daylight and golden hour. Wet roads can be turned off independently. A world-space shade atlas carries contact and directional occlusion. High and Ultra add periodically refreshed planar reflections. Low and Medium use a panoramic reflection approximation. Façade shaders use generated weathering and a simulated skyline. Three.js instance batches, visibility grids, geometry detail ranges, on-demand interior construction and frame-time feedback help control GPU usage. Adaptive mode starts lower on software renderers and touch devices. Individual GPU, driver, power settings, resolution and thermals affect frame rate.
+Indoor rendering uses screen-space ambient occlusion for corners and furniture. On devices with floating-point color buffers, soft highlight compression preserves some detail around strip lights and windows. The lighting controls outdoors switch between daylight and golden hour. Wet roads can be turned off independently. A world-space shade atlas carries contact and directional occlusion. High and Ultra add periodically refreshed planar reflections. Low and Medium use a panoramic reflection approximation. Façade shaders use generated weathering and a simulated skyline. Three.js instance batches, visibility grids, geometry detail ranges, on-demand interior construction and frame-time feedback help control GPU usage. Adaptive mode starts lower on software renderers and touch devices. Individual GPU, driver, power settings, resolution and thermals affect frame rate.
 
 ## Run and verify
 
@@ -69,6 +69,8 @@ For the Chromium tests install or point `CHROME_BIN` at a Chromium executable. T
 python3 tools/cache-tour.py --check
 npm run smoke
 node tests/entrances.mjs
+node tests/indoor-light.mjs
+node tests/fallbacks.mjs
 ```
 
 The entrance test inserts isolated starting positions into a development response inside Playwright. The production bundle has no shortcut or spawn parameters. Screenshots go into the ignored `artifacts` directory.
