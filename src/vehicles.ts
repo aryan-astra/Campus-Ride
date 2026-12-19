@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { bikeComputer, roadTyre, textile } from './vehicle/bikeDetail.ts'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import carUrl from './vehicle/carmine.glb?url'
@@ -118,17 +119,12 @@ function bicycleWheel(parent: THREE.Group, front: boolean) {
   const axle = pivot(parent, 0, .348, front ? -.53 : .53)
   const wheel = new Parts()
   // 700C wheel with gum sidewalls and a recessed aero rim.
-  wheel.ring(rubber, [0,0,0], .327, .021, 64, 12)
+  roadTyre(axle)
   for (const s of sides) {
-    wheel.ring(0xbc8651, [s*.0175,0,0], .321, .0037, 64)
-    wheel.ring(0xd6ae77, [s*.0168,0,0], .316, .0036, 64)
-    wheel.ring(graphite, [s*.008,0,0], .306, .009, 64)
-    wheel.ring(alloy, [s*.014,0,0], .31, .0015, 64)
     wheel.rod(graphite, [0,0,0], [s*.049,0,0], .014, .01)
     wheel.rod(rubber, [s*.025,0,0], [s*.029,0,0], .026, .026, 20)
     wheel.rod(alloy, [s*.047,0,0], [s*.059,0,0], .008)
   }
-  wheel.ring(0x242935, [0,0,0], .295, .011, 64)
   for (let i = 0; i < 28; i++) {
     const a = i*tau/28, b = a + (i%4<2 ? .67 : -.67)
     const radial = (r: number): Point => [0, Math.cos(a)*r, Math.sin(a)*r]
@@ -152,7 +148,7 @@ function bicycleWheel(parent: THREE.Group, front: boolean) {
     wheel.rod(0x6c7782, [.03,0,0],[.052,0,0], .064,.024,24)
     for (let i=0; i < 6; i++) wheel.ring(0x99a8b2, [.03+i*.004,0,0], .064-i*.007, .002, 22)
   }
-  wheel.bake(axle, .25, .57)
+  wheel.bake(axle, .53, .35)
   return axle
 }
 
@@ -176,22 +172,41 @@ function bicycleFrame(parent: THREE.Group) {
     frame.wire(alloy, [[s*.018,.919,.159],[s*.024,.928,.247],[s*.024,.918,.287],[s*.03,.935,.35]],.004)
   }
   frame.rod(0x272b32, [-.052,.302,.111],[.052,.302,.111], .036)
-  frame.ball(rubber,[0,.945,.3],[.087,.031,.105])
-  frame.ball(graphite,[0,.943,.209],[.044,.023,.119])
-  frame.ball(0x11161a,[0,.938,.277],[.08,.022,.119])
+  // A single sculpted saddle, with a tapered nose and split rear pads.
+  const saddle=new Parts()
+  saddle.loft(rubber,[
+    [.922,.001,.001,.25],[.925,.047,.116,.245],[.936,.07,.134,.243],
+    [.951,.076,.142,.244],[.959,.072,.134,.246],[.961,.001,.001,.25]
+  ],.83)
+  for(const side of sides){
+    saddle.ball(graphite,[side*.035,.956,.292],[.043,.015,.095],[-.041,0,0])
+    saddle.wire(0xa1a6a0,[[side*.045,.95,.371],[side*.066,.95,.321],[side*.072,.948,.278]],.0019)
+  }
+  saddle.bake(parent,0,.84)
+  // Chainstay guard, clamp hardware, guide collar and fork stripes.
+  frame.rod(graphite,[.036,.318,.257],[.05,.342,.475],.016,.013)
+  frame.box(rubber,[0,.814,.26],[.042,.024,.021],.005)
+  frame.rod(alloy,[-.024,.815,.26],[.024,.815,.26],.005,.005,6)
+  frame.rod(alloy,[0,.874,-.405],[0,.882,-.403],.024)
+  frame.rod(rubber,[0,.882,-.403],[0,.918,-.393],.022)
+  frame.rod(darkRed,[0,.8132,.152],[0,.8373,-.094],.0208,.0235,16)
+  frame.rod(ice,[0,.8373,-.094],[0,.8389,-.11],.0235,.0237,16)
+  frame.rod(ice,[0,.8399,-.12],[0,.8405,-.126],.0239,.024,16)
+  // Folding side stand. The leg is deployed only after dismounting.
+  frame.box(graphite,[-.044,.333,.406],[.027,.053,.047],.007)
+  const stand=pivot(parent,-.052,.325,.406)
+  const leg=new Parts()
+  leg.rod(graphite,[0,0,0],[-.138,-.294,.066],.009,.007)
+  leg.box(rubber,[-.14,-.298,.066],[.027,.021,.057],.004,[0,0,-.105])
+  leg.rod(alloy,[-.016,0,0],[.006,0,0],.01,.01,6)
+  leg.bake(stand,.19,.49)
   frame.box(rubber, [0,.868,.277], [.061,.039,.048], .012)
   frame.box(0x850d19, [0,.869,.301], [.052,.028,.014], .006)
   const emitter = new THREE.Mesh(new RoundedBoxGeometry(.043,.018,.011, 1,.006),
     new THREE.MeshStandardMaterial({color:0xff2839, emissive:0xfc0010}))
   emitter.position.set(0,.869,.308)
   parent.add(emitter)
-  // Chain, chainring, and rear derailleur.
-  frame.ring(graphite,[.057,.302,.111], .084,.007)
-  frame.ring(alloy,[.057,.302,.111], .091,.003)
-  for (let i = 0; i < 5; i++) {
-    const a = i*tau/5
-    frame.rod(graphite,[.056,.302,.111],[.056,.302+.084*Math.sin(a),.111+.084*Math.cos(a)],.012,.007,6)
-  }
+  // The chainring mounts to the right crank. The derailleur stays on the frame.
   frame.rod(rubber,[.055,.393,.111],[.042,.392,.53],.0044)
   frame.rod(graphite,[.051,.348,.53],[.054,.236,.55],.011)
   frame.ring(rubber,[.054,.236,.55],.019,.004,16)
@@ -203,7 +218,7 @@ function bicycleFrame(parent: THREE.Group) {
   frame.rod(ice,[0,.495,-.134],[0,.581,-.242],.034,.032,14)
   frame.rod(rubber,[0,.586,-.248],[0,.598,-.263],.032,.031,14)
   frame.bake(parent, .31,.315,.62)
-  return emitter.material
+  return { lamp:emitter.material,stand }
 }
 
 // The fork and controls rotate together around the headset.
@@ -214,6 +229,9 @@ function handlebars(parent: THREE.Group) {
   bar.rod(rubber, [-.041,.688,-.454],[.041,.688,-.454],.029)
   bar.rod(graphite, [0,.674,-.457],[0,.715,-.449],.025)
   bar.rod(graphite, [0,.925,-.391],[0,.96,-.493],.021,.017)
+  bar.rod(0x10161c,[0,.926,-.392],[0,.951,-.386],.021,.021,18)
+  bar.rod(0x8f9ba2,[0,.95,-.386],[0,.954,-.385],.008,.008,12)
+  bar.rod(rubber,[0,.954,-.385],[0,.955,-.385],.004,.004,6)
   bar.rod(rubber, [-.03,.96,-.493],[.03,.96,-.493],.021)
   for (const s of sides) {
     bar.rod(enamel, [s*.039,.692,-.453],[s*.053,.348,-.53],.021,.012)
@@ -232,7 +250,26 @@ function handlebars(parent: THREE.Group) {
   bar.wire(rubber,[[-.036,.831,-.47],[-.056,.716,-.477],[-.073,.447,-.459],[-.054,.392,-.471]], .003)
   bar.box(graphite, [0,.965,-.545], [.073,.054,.071],.017)
   bar.box(ice, [0,.966,-.581], [.062,.04,.009],.004)
-  bar.bake(fork,.23,.44)
+  // Instrument cradle, silicone bezel and front light bracket.
+  bar.rod(graphite,[0,.966,-.504],[0,1.042,-.548],.012)
+  bar.box(0x10161c,[0,1.047,-.536],[.1,.086,.026],.008,[-.91,0,0])
+  bar.box(0x72818a,[0,1.055,-.529],[.094,.075,.008],.004,[-.91,0,0])
+  bar.box(0x131c22,[0,1.057,-.527],[.09,.071,.006],.003,[-.91,0,0])
+  for(const s of sides){
+    bar.rod(0x868e92,[s*.042,.963,-.494],[s*.047,.964,-.494],.015)
+    bar.rod(0xd3d7d5,[s*.021,.968,-.476],[s*.021,.971,-.473],.004,.004,6)
+    bar.rod(enamel,[s*.181,1.005,-.474],[s*.184,1.006,-.473],.02)
+    bar.box(rubber,[s*.166,.989,-.466],[.033,.027,.041],.007,[0,-s*.22,0])
+    bar.rod(graphite,[s*.176,.99,-.461],[s*.206,.98,-.435],.006)
+    bar.box(rubber,[s*.212,.98,-.434],[.023,.009,.019],.003,[.15,s*.44,0])
+    for(let k=0;k<4;k++){
+      const x=.201+k*.005
+      bar.rod(0x383e44,[s*x,1.008,-.469+k*.001],[s*(x+.002),1.008,-.469+k*.001],.0193,.0193,12)
+    }
+    bar.rod(ice,[s*.042,.586,-.477],[s*.044,.563,-.482],.0197,.0195)
+    bar.rod(rubber,[s*.044,.556,-.484],[s*.044,.55,-.485],.019)
+  }
+  bar.bake(fork,.31,.41)
   return { steer, fork }
 }
 
@@ -262,6 +299,12 @@ function limb(parent: THREE.Group, profile: JointRow[], side: number, isLeg: boo
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geo.setIndex(indices)
   const mesh = new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86}))
+  if(isLeg){
+    const uv=new THREE.BufferAttribute(new Float32Array(profile.length*steps*2),2)
+    for(let i=0;i<profile.length;i++)for(let j=0;j<steps;j++)uv.setXY(i*steps+j,j*2/steps,profile[i][0]*2.5)
+    geo.setAttribute('uv',uv)
+    textile(mesh)
+  }
   mesh.castShadow = mesh.receiveShadow = true
   mesh.frustumCulled = false
   parent.add(mesh)
@@ -269,14 +312,15 @@ function limb(parent: THREE.Group, profile: JointRow[], side: number, isLeg: boo
   const across = v(), front = v(), right = v(1,0,0)
   const pole = isLeg ? v(side*.04,0,-1) : v(side*.46,-.9,.9)
   const a = isLeg ? .435 : .326, b = isLeg ? .428 : .294
-  return (start: THREE.Vector3, end: THREE.Vector3) => {
+  return (start: THREE.Vector3, end: THREE.Vector3, elbow?:THREE.Vector3) => {
     // Analytic two-link inverse kinematics with a pole for elbow or knee direction.
     const length = direction.subVectors(end,start).length()
     direction.normalize()
     const x = (a*a-b*b+length*length)/(2*length)
     const h = Math.sqrt(Math.max(0,a*a-x*x))
     front.copy(pole).addScaledVector(direction,-direction.dot(pole)).normalize()
-    joint.copy(start).addScaledVector(direction,x).addScaledVector(front,h)
+    if(elbow)joint.copy(elbow)
+    else joint.copy(start).addScaledVector(direction,x).addScaledVector(front,h)
     first.subVectors(joint,start)
     second.subVectors(end,joint)
     let k = 0
@@ -312,7 +356,16 @@ function pedalAndLeg(parent: THREE.Group, person: THREE.Group, side: number) {
   arm.rod(graphite, [side*.065,0,0],[side*.081,-.17,0],.018,.01)
   arm.rod(graphite,[0,0,0],[side*.075,0,0],.017)
   arm.rod(alloy,[side*.075,0,0],[side*.078,0,0],.008)
-  arm.bake(crank,.3,.44)
+  if(side>0){
+    arm.ring(graphite,[.057,0,0], .084,.007)
+    arm.ring(alloy,[.057,0,0], .091,.003)
+    for (let i = 0; i < 5; i++) {
+      const a = i*tau/5
+      arm.rod(graphite,[.056,0,0],[.056,.084*Math.sin(a),.084*Math.cos(a)],.012,.007,6)
+      arm.rod(alloy,[.063,.075*Math.sin(a),.075*Math.cos(a)],[.068,.075*Math.sin(a),.075*Math.cos(a)],.004,.004,6)
+    }
+  }
+  arm.bake(crank,.44,.34)
   const shoe = pivot(parent)
   const foot = new Parts()
   foot.rod(alloy,[-.056,0,0],[.056,0,0],.008)
@@ -359,23 +412,38 @@ function riderArm(parent: THREE.Group, fork: THREE.Group, side: number) {
     [1.3,.042,.041,skin],[1.66,.032,.032,skin],[1.91,.027,.024,skin],[2.06,.029,.023,skin]
   ],side,false)
   const fingers = new Parts()
-  fingers.ball(skin,[side*.253,1.032,-.449],[.049,.028,.053],[0,-side*.21,0])
-  for (let n=0; n<4; n++) {
-    const x = side*(.223+n*.019)
-    fingers.wire(skin,[[x,1.026,-.447],[x,1.037,-.479+n*.004],[x,1.018,-.486+n*.004],[x,1.001,-.481+n*.004]],.0107)
+  // Fingerless road gloves. Shape the seams around the knuckles, leaving
+  // fingertips exposed below the flat-bar grip.
+  fingers.ball(0x19242b,[side*.253,1.032,-.45],[.051,.029,.055],[0,-side*.21,0],16)
+  fingers.ball(0x31434b,[side*.253,1.047,-.45],[.043,.018,.042],[0,-side*.21,0])
+  fingers.rod(rubber,[side*.252,1.033,-.431],[side*.25,1.041,-.408],.034,.031,16)
+  fingers.rod(0x0e7778,[side*.25,1.04,-.411],[side*.25,1.042,-.406],.032,.032,16)
+  fingers.wire(0xdae2da,[[side*.226,1.06,-.451],[side*.252,1.065,-.446],[side*.281,1.059,-.438]],.0024)
+  fingers.wire(jersey,[[side*.224,1.06,-.458],[side*.254,1.065,-.453],[side*.285,1.057,-.445]],.0036)
+  for(let n=0;n<4;n++){
+    const x=side*(.222+n*.021),z=-.478+n*.004
+    fingers.wire(rubber,[[x,1.044,-.446],[x,1.041,z],[x,1.024,z-.01]],.0115)
+    fingers.wire(skin,[[x,1.024,z-.01],[x,1.003,z-.008],[x,.993,z+.007]],.0095)
   }
-  fingers.ball(skin,[side*.213,1.007,-.447],[.015,.016,.027])
+  fingers.ball(rubber,[side*.212,1.019,-.444],[.017,.023,.027])
+  fingers.ball(skin,[side*.21,1.002,-.452],[.014,.015,.025])
   if (side < 0) {
     fingers.rod(rubber,[-.248,1.044,-.406],[-.248,1.059,-.383],.032)
     fingers.box(graphite,[-.249,1.074,-.406],[.043,.014,.037],.006,[.68,0,0])
     fingers.box(0x39646d,[-.249,1.081,-.412],[.034,.009,.028],.004,[.68,0,0])
   }
   fingers.bake(fork)
-  const shoulder = v(), wrist = v()
+  const shoulder = v(), wrist = v(), elbow = v()
   return (torso: THREE.Group, steering: THREE.Group) => {
     shoulder.set(side*.173,.448,-.004).applyQuaternion(torso.quaternion).add(torso.position)
     wrist.set(side*.251,1.036,-.422).sub(steering.position).applyQuaternion(steering.quaternion).add(steering.position)
-    arm(shoulder,wrist)
+    // In the chest-mounted view, keep the upper arms outside the lens
+    // during tight turns. The wrist stays locked to its actual grip.
+    if(!torso.visible){
+      shoulder.set(side*.27,1.387,.13)
+      elbow.set(side*.34,1.065+(wrist.y-1.036)*.32,-.097+(wrist.z+.422)*.25)
+      arm(shoulder,wrist,elbow)
+    }else arm(shoulder,wrist)
   }
 }
 
@@ -388,8 +456,9 @@ function backpack(parent: THREE.Group) {
   ], .7)
   bag.loft(gold,[
     [.062,.001,.001,.188],[.066,.103,.054,.188],[.077,.131,.069,.188],
-    [.101,.147,.084,.188],[.248,.15,.081,.185],[.377,.148,.077,.182],
-    [.432,.14,.072,.181],[.465,.119,.062,.181],[.489,.085,.048,.179],
+    [.101,.147,.084,.188,0,.72],[.248,.15,.081,.185,0,.87],[.264,.149,.08,.185,0,.7],
+    [.282,.149,.08,.184],[.377,.148,.077,.182],
+    [.432,.14,.072,.181,0,1.08],[.465,.119,.062,.181],[.489,.085,.048,.179],
     [.497,.052,.039,.179],[.5,.001,.001,.179]
   ], .67,32)
   bag.loft(trim,[
@@ -430,14 +499,24 @@ function backpack(parent: THREE.Group) {
   bag.rod(0x91bcb9,[.16,.202,.189],[.16,.282,.189],.035,.034,16)
   bag.rod(0xa7d9cc,[.16,.282,.189],[.16,.303,.189],.034,.021,16)
   bag.rod(rubber,[.16,.303,.189],[.16,.329,.189],.022,.022,16)
+  for(const s of sides){
+    const seam:Point[]=[[s*.135,.122,.235],[s*.134,.236,.234],[s*.132,.327,.229],
+      [s*.127,.416,.222],[s*.103,.455,.221],[s*.046,.488,.22]]
+    bag.wire(0x945116,seam,.0029)
+    bag.wire(0xf0b549,seam.map(([x,y,z])=>[x-s*.004,y,z+.002]),.0018)
+  }
   bag.box(trim,[0,.355,.262],[.122,.064,.01],.005,[.038,0,0])
-  bag.bake(parent,.02,.82)
+  textile(bag.bake(parent,.02,.82))
   const canvas = document.createElement('canvas')
   canvas.width = 256
   canvas.height = 128
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = '#202c37'
   ctx.fillRect(0,0,256,128)
+  ctx.strokeStyle = '#ad9667'
+  ctx.lineWidth = 2
+  ctx.setLineDash([6,3])
+  ctx.strokeRect(4,4,248,120)
   ctx.fillStyle = '#fffaee'
   ctx.textAlign = 'center'
   ctx.font = '900 95px Arial, sans-serif'
@@ -469,7 +548,7 @@ function riderBody(parent: THREE.Group) {
   body.rod(skin,[0,.451,-.017],[0,.611,-.009],.072,.054,18)
   body.rod(0x073e43,[0,.491,-.015],[0,.515,-.014],.086,.078,22)
   body.rod(0x167677,[0,.508,-.014],[0,.518,-.014],.08,.078,22)
-  body.bake(torso,.01,.87)
+  textile(body.bake(torso,.01,.87))
   backpack(torso)
   return torso
 }
@@ -541,8 +620,10 @@ function riderHead(parent: THREE.Group) {
 function createBike(): Vehicle {
   const root = new THREE.Group()
   const bike = pivot(root)
-  const lamp = bicycleFrame(bike)
+  const { lamp,stand } = bicycleFrame(bike)
   const { steer, fork } = handlebars(bike)
+  const computer=bikeComputer(fork)
+  const column=v(0,.522,.124).normalize()
   const front = bicycleWheel(fork,true)
   const rear = bicycleWheel(bike,false)
   const person = pivot(bike), hands = pivot(fork)
@@ -551,26 +632,33 @@ function createBike(): Vehicle {
   const legs = sides.map(s => pedalAndLeg(bike,person,s))
   const arms = sides.map(s => riderArm(person,hands,s))
   // Chest-mounted first-person view keeps the rider’s hands and controls in frame.
-  const cockpit = pivot(bike,0,1.355,.018)
+  const cockpit = pivot(bike,0,1.305,.023)
   cockpit.name = 'cockpit'
   let phase = .65, lean = 0, steering = 0, posed = false, cadence = 0
   function update(dt: number, speed: number, input: number, braking: boolean, firstPerson = false, parked = false) {
     person.visible = hands.visible = !parked
+    stand.visible=parked
+    computer(speed,braking,parked)
+    const changeView=body.visible===firstPerson
     head.visible = body.visible = !firstPerson
     const moving = Math.min(1,Math.abs(speed)/4)
     const spin = dt*speed/.348
     const previousPhase = phase, previousSteering = steering
     const pitch = body.rotation.x, roll = body.rotation.z
-    rear.rotation.x = front.rotation.x = (rear.rotation.x-spin)%tau
+    rear.rotation.x = (rear.rotation.x-spin)%tau
+    front.rotation.x = (front.rotation.x-spin/Math.cos(steering))%tau
     // A freewheel lets the rider stop pedalling before the wheels come to rest.
     const rate = braking || parked ? 0 : THREE.MathUtils.clamp(speed/(.348*2.95),-11,11)
     cadence = THREE.MathUtils.damp(cadence,rate,rate ? 16 : 11,dt)
     if (Math.abs(cadence)<.012) cadence=0
     phase = (phase + cadence*dt)%tau
-    lean = THREE.MathUtils.damp(lean,-input*moving*.275,7,dt)
-    steering = THREE.MathUtils.damp(steering,-input*(.275-.16*moving),13,dt)
-    bike.rotation.z = parked ? -.105 : lean
-    steer.rotation.y = steering
+    // Match the speed-sensitive steering lock and curve radius in physics.ts.
+    const angle=parked?0:-input*.48/(1+.02*speed*speed)
+    const lateral=Math.tan(angle)*speed*speed/1.08
+    lean = THREE.MathUtils.damp(lean,.42*Math.tanh(lateral/5.7),8,dt)
+    steering = THREE.MathUtils.damp(steering,angle,22,dt)
+    bike.rotation.z = parked ? .105 : lean
+    steer.quaternion.setFromAxisAngle(column,steering)
     lamp.emissiveIntensity = parked ? 0 : braking ? 3 : .37
     body.rotation.set(-.557 + .009*moving*Math.cos(phase*2),steering*.27,.028*moving*Math.sin(phase)-lean*.14)
     head.rotation.set(-.03,steering*.64,-lean*.36)
@@ -579,7 +667,7 @@ function createBike(): Vehicle {
       legs[0](phase+Math.PI)
       legs[1](phase)
     }
-    if (!posed || pitch !== body.rotation.x || roll !== body.rotation.z || previousSteering !== steering) {
+    if (!posed || changeView || pitch !== body.rotation.x || roll !== body.rotation.z || previousSteering !== steering) {
       for (const arm of arms) arm(body,steer)
     }
     posed = true
