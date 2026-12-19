@@ -26,7 +26,7 @@ function dimensions(b:Building){
   const guest=b.kind==='hostel'
   const temple=b.kind==='place_of_worship'
   const floors = fixedFloors[b.id]??b.levels??(guest?10:temple?1:hangar?2:b.kind==='university'?5:2+(b.id%4))
-  const h=b.height??(b.id===VENDHAR?9:b.id===AUDITORIUM?13.5:b.id===UB?58.6:b.id===TP?57:b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
+  const h=b.height??(b.id===VENDHAR?9:b.id===AUDITORIUM?13.5:b.id===UB?58.6:b.id===TP?69:b.kind==='food_court'?5.7:temple?3.3:hangar?8.8:floors*(guest?3.17:3.53))
   const palette=[BEL,IHM,HOTEL,64399874].includes(b.id)?pinkStone:whiteStone
   const color=b.id===TP||b.id===TP2?porcelain:palette[Math.abs(b.id)%palette.length]
   return {hangar,guest,temple,floors,h,color}

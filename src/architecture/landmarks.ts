@@ -208,14 +208,19 @@ const blueWhite=0xf1f6ff, yellow=0xffc516, red=0xe43550, navy=0xd0eaff
 export function techPark(fs:Face[],near:Batch,h:number) {
   // The podium steps are set back between the projecting stair wings.
   const c=fs[4],m=c.width*.5, d=c.in(near)
+  // Match the upper glazing and mullions to the rectified 289f panel.
+  // The ground-floor canopy and playable entrance stay at fixed elevations.
+  const canopy=14.55, elevation=(row:number)=>h-(h-canopy)*row/512
+  const top=elevation(17), bottom=elevation(469)
+  const glassMid=(top+bottom)/2, glassHeight=top-bottom
   c.panel(m,0,.12,c.width,h,blueWhite,F.panel,5,7)
   c.box(m,h/2,1,25.7,h,2.5,yellow)
-  c.panel(m,3.4,2.27,17.88,h-4.9,navy,F.glass,3,7)
+  c.panel(m,bottom,2.27,16.16,glassHeight,navy,F.glass,3,7)
   for(const s of [-1,1]){
-    c.box(m+s*4.56,h*.56,2.34,.22,h*.84,.19,yellow)
+    c.box(m+s*4.08,glassMid,2.34,.22,glassHeight,.19,yellow)
     c.panel(m+s*10.92,.55,2.28,4.02,h-2.3,0xffca18,F.window,1,15)
   }
-  for(let i=0;i<5;i++)c.box(m,h-1.68-i*(h-4)/6,2.33,18,.24,.23,yellow)
+  for(const row of [98,182,267,351,436])c.box(m,elevation(row),2.33,16.16,.24,.23,yellow)
   c.box(m,h+.24,-.3,30.88,.55,8.8,red)
   c.box(m,h+.55,-.3,31.2,.24,9.18,yellow)
   c.box(m,14.08,4.12,18.34,.56,4.98,red)
@@ -224,9 +229,9 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   c.panel(m,3.54,2.48,10.92,3.38,white,F.door,2,1)
   c.sign('Computing Lab',m-2.73,7.37,2.65,4.65,.65)
   c.sign('Lecture Hall',m+2.73,7.37,2.65,4.65,.65)
-  c.sign('S R M',m,20.59,2.51,4.88,1.49,'#124f74')
-  c.sign('Tech Park',m,19.29,2.52,7.78,1.34,'#124f74')
-  photograph(c,P.tech,m,14.55,2.74,25.73,h-14.55)
+  c.sign('S R M',m,elevation(410),2.51,4.88,1.49,'#124f74')
+  c.sign('Tech Park',m,elevation(425),2.52,7.78,1.34,'#124f74')
+  photograph(c,P.tech,m,canopy,2.74,25.73,h-canopy)
   photograph(c,P.foyer,m,3.55,2.43,15.61,10.08)
   photograph(c,P.blue,m,9.34,2.46,15.61,4.29)
   for(const side of [-1,1]){
@@ -235,9 +240,9 @@ export function techPark(fs:Face[],near:Batch,h:number) {
     for(let i=0;i<3;i++){
       c.box(m+side*(12.89+i*.093),h*.5,2.49,.067,h,.54,yellow)
     }
-    d.box(m+side*4.08,35.68,2.79,.19,39.31,.18,yellow)
+    d.box(m+side*4.08,glassMid,2.79,.19,glassHeight,.18,yellow)
   }
-  for(const u of [-8.08,8.08])d.box(m+u,35.16,2.84,.089,39.62,.14,0xe7aa18)
+  for(const u of [-8.08,8.08])d.box(m+u,glassMid,2.84,.089,glassHeight,.14,0xe7aa18)
   for(const off of [-7.75,-2.58,2.58,7.75]){
     const left=d.pt(m+off-.043,0,2.38),right=d.pt(m+off+.043,0,2.38)
     const anchor=new Face(near,[left[0],left[2]],[right[0],right[2]])
