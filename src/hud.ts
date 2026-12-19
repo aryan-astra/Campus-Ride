@@ -28,6 +28,12 @@ function speedometer(){
     <div id="gear"></div><strong id="speed">00</strong><small>KM/H</small>
     <div class="trip"><span id="trip">0.00</span> km</div></div>`
 }
+export const interiors=[
+  ['Hostel room','Twin room and lobby','118/b'],
+  ['Central Library','Reading hall and stacks','154/f'],
+  ['Computing lab','Tech Park workstations','013/f'],
+  ['Lecture hall','Tiered seating and stage','039/f']
+]
 export function setupHud(){
   byId('hud').innerHTML=`
     <div class="shade"></div>
@@ -54,7 +60,7 @@ export function setupHud(){
     </div>
     <div id="walk" hidden>
       ${action('leave',CornerUpLeft,'Back to ride (Esc)','Back to ride')}
-      <div class="walklabel"><strong>Hostel room</strong><span>Illustrative interior</span></div>
+      <div class="walklabel"><strong id="roomName">Hostel room</strong><span id="roomType">Illustrative interior</span></div>
       <div class="walkhint">W S to walk · A D to turn · Drag to look around</div>
     </div>
     <div id="pedals">
@@ -71,7 +77,7 @@ export function setupHud(){
         ${action('reset',RotateCcw,'Reset at nearest stop (R)','Reset position')}
         ${action('fullscreen',Maximize,'Toggle full screen','Full screen')}
         ${action('browse',MapIcon,'Map and destinations','Campus map')}
-        ${action('showRoom',Footprints,'Tour the hostel room','Hostel room')}
+        ${action('showRoom',Footprints,'Explore interiors','Walk inside')}
       </div>
       <h2>${icon(CircleHelp)} Controls</h2>
       <div class="bindings">
@@ -88,13 +94,19 @@ export function setupHud(){
       <header><h1>${icon(MapIcon)} Campus map</h1>${action('closemap',X,'Close map')}</header>
       <div class="mapbody"><div class="mapleft">
         <canvas id="large" aria-label="Select a destination on the campus map"></canvas>
-        <div class="mapextras">${action('hostel',Footprints,'Walk through the sample hostel interior','Hostel room')}${action('gallery',Rotate3D,'View campus photos','360° photos')}</div>
+        <div class="mapextras">${action('hostel',Footprints,'Explore interiors','Walk inside')}${action('gallery',Rotate3D,'View campus photos','360° photos')}</div>
       </div>
       <section class="places"><h2>${icon(LocateFixed)} Travel to</h2>
         <div id="stops">${destinations.map((p,i)=>`<div><button data-go="${i}">${p.name}</button><button data-scene="${i}" aria-label="${p.name} panorama" title="${p.name} panorama">360°</button></div>`).join('')}</div>
       </section></div>
     </dialog>
-    <a id="attribution" target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>`
+    <dialog id="interiors">
+      <header><h1>${icon(Footprints)} Walk inside</h1>${action('closeRooms',X,'Close interiors')}</header>
+      <div id="roomOptions">${interiors.map(([name,detail],i)=>`<button data-room="${i}"><strong>${name}</strong><span>${detail}</span></button>`).join('')}</div>
+      <p class="notes">Explore four furnished 3D interiors. The photos show the university’s original tour. The modeled rooms use estimated layouts, including an illustrative twin bedroom.</p>
+      ${action('goMap',MapIcon,'Return to the map','Campus map')}
+    </dialog>
+    <a id="attribution"  target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>`
   byId('enter').hidden=true
   const gear=byId('gear')
   let last=-1,lastCar=false

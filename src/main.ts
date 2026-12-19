@@ -5,7 +5,7 @@ import { createTour } from './tour.ts'
 import { canDrive, clamp, integrate, start, travel, type Mode } from './motion.ts'
 import { closestPlace, destinations, type Place } from './data.ts'
 import { plotMap, hitTest } from './navigation.ts'
-import { setupHud, byId } from './hud.ts'
+import { setupHud, byId, interiors } from './hud.ts'
 import { makeSound } from './sound.ts'
 
 const canvas=byId<HTMLCanvasElement>('road')
@@ -23,9 +23,10 @@ async function run(){
   const driver=start(),world=await createWorld(renderer,driver,software),hud=setupHud(),audio=makeSound()
   const mini=byId<HTMLCanvasElement>('mini'),large=byId<HTMLCanvasElement>('large')
   const atlas=byId<HTMLDialogElement>('atlas'),settings=byId<HTMLDialogElement>('settings')
+  const rooms=byId<HTMLDialogElement>('interiors')
   const tour=createTour(byId('tour'),renderer,leavePhotos)
   const names=['Low','Medium','High','Ultra']
-  let mode:'ride'|'hostel'|'tour'='ride'
+  let mode:'ride'|'walk'|'tour'='ride',nearRoom=-1
   let lastStop=destinations[0],drag:number|null=null,lastX=0,lastY=0
   let quality=-1,adaptive=software?0:matchMedia('(pointer: coarse)').matches?1:2
   let elapsed=0,frames=0,fps=0,ignore=5,dirty=true
@@ -73,12 +74,16 @@ async function run(){
     audio.update(false,0,true);dirty=true
   }
   function closeMenus(){
-    settings.close();atlas.close();clear();ignore=4
+    settings.close();atlas.close();rooms.close();clear();ignore=4
   }
   function openMenu(menu:HTMLDialogElement){
     closeMenus();menu.showModal()
     if(menu===atlas)plotMap(large,driver,false)
-    else showQuality()
+    else if(menu===rooms){
+      for(const b of document.querySelectorAll<HTMLElement>('[data-room]')){
+        b.style.backgroundImage='linear-gradient(transparent 3%,#09121e50 40%,#09121ef7 95%),url("./tour/cubes/'+interiors[Number(b.dataset.room)][2]+'.jpg")'
+      }
+    }else showQuality()
   }
   function jump(place:Place){
     closeMenus();travel(driver,place);world.reset()
@@ -93,11 +98,16 @@ async function run(){
     tour.close();byId('tour').hidden=true;byId('hud').hidden=false
     mode='ride';clear();resize()
   }
-  function room(on:boolean){
-    closeMenus();mode=on?'hostel':'ride'
+  function room(index:number){
+    const on=index>=0
+    closeMenus();mode=on?'walk':'ride'
+    if(on){
+      byId('roomName').textContent=interiors[index][0]
+      byId('roomType').textContent=index?'Modeled interior':'Illustrative interior'
+    }
     byId('hud').classList.toggle('inside',on)
     byId('walk').hidden=!on;byId('outdoor').hidden=on;byId('toast').hidden=true
-    world.setRoom(on);resize()
+    world.setRoom(index);resize()
   }
   function choose(vehicle:Mode){
     if(!canDrive(driver.x,driver.z,driver.yaw,vehicle)){
@@ -113,17 +123,20 @@ async function run(){
   click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})
   click('reset',()=>jump(lastStop))
   click('pause',()=>openMenu(settings))
-  for(const name of ['map','location','browse'])click(name,()=>openMenu(atlas))
-  for(const name of ['dismiss','resume','closemap'])click(name,closeMenus)
+  for(const name of ['map','location','browse','goMap'])click(name,()=>openMenu(atlas))
+  for(const name of ['dismiss','resume','closemap','closeRooms'])click(name,closeMenus)
   for(const name of ['photos','gallery'])click(name,()=>photo())
-  for(const name of ['hostel','showRoom','enter'])click(name,()=>room(true))
-  click('leave',()=>room(false))
+  for(const name of ['hostel','showRoom'])click(name,()=>openMenu(rooms))
+  for(const b of document.querySelectorAll<HTMLElement>('[data-room]'))b.onclick=()=>room(Number(b.dataset.room))
+  function enter(){if(nearRoom===2)openMenu(rooms);else if(nearRoom!==-1)room(nearRoom)}
+  click('enter',enter)
+  click('leave',()=>room(-1))
   click('fullscreen',()=>{
     const req=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
     void req.catch(()=>{byId('fullscreen').textContent='Unavailable'})
   })
   if(!document.fullscreenEnabled)byId('fullscreen').hidden=true
-  for(const menu of [settings,atlas]){
+  for(const menu of [settings,atlas,rooms]){
     menu.oncancel=e=>{e.preventDefault();closeMenus()}
     menu.onclick=e=>{
       const box=menu.getBoundingClientRect()
@@ -149,19 +162,19 @@ async function run(){
   const hotkeys:Record<string,()=>void>={
     KeyV:()=>choose(driver.mode==='bike'?'car':'bike'),KeyM:()=>openMenu(atlas),KeyP:()=>photo(),
     KeyC:()=>byId('camera').click(),KeyR:()=>jump(lastStop),KeyF:()=>byId('sound').click(),
-    KeyE:()=>{if(!byId('enter').hidden)room(true)},
+    KeyE:()=>{if(!byId('enter').hidden)enter()},
     KeyH:()=>{audio.signal(driver.mode==='car');hud.mute(!audio.enabled());dirty=true}
   }
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return
-    if(settings.open||atlas.open){
+    if(settings.open||atlas.open||rooms.open){
       if(atlas.open&&e.code==='KeyM'){e.preventDefault();closeMenus()}
       return
     }
     if(e.code==='Escape'&&!e.repeat){
       e.preventDefault()
       if(mode==='tour')leavePhotos()
-      else if(mode==='hostel')room(false)
+      else if(mode==='walk')room(-1)
       else openMenu(settings)
       return
     }
@@ -207,13 +220,16 @@ async function run(){
     const dt=clamp(raw,0,.115)
     if(document.hidden)return
     if(mode==='tour'){tour.frame(dt);return}
-    if(settings.open||atlas.open)return
+    if(settings.open||atlas.open||rooms.open)return
     const pedal=pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown')
     const turn=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),brake=active('Space')
     const moving=!!(pedal||turn||brake||driver.speed||Math.abs(driver.steer)>.005||drag!==null)
     if(moving)settle=now+670
-    if(!dirty&&!moving&&now>settle&&mode==='ride'&&
-      (software||Math.abs(driver.x+290)>90||now-previousRender<80))return
+    if(!dirty&&!moving&&now>settle){
+      if(software)return
+      if(mode==='ride'&&(Math.abs(driver.x+290)>90||now-previousRender<80))return
+      if(mode==='walk'&&now-previousRender<32)return
+    }
     if(moving&&raw>0)meter(raw)
     previousRender=now;dirty=false
     if(mode==='ride'){
@@ -223,7 +239,12 @@ async function run(){
       if(lastStop!==best){
         lastStop=best;byId('place').textContent=best.name
       }
-      byId('enter').hidden=!(dist<37&&/Hostel/.test(best.name)&&Math.abs(driver.speed)<1)
+      const available=dist<37&&Math.abs(driver.speed)<1
+      const index=!available?-1:/Hostel/.test(best.name)?0:best.name==='Central Library'?1:best.name==='Tech Park'?2:-1
+      if(nearRoom!==index){
+        nearRoom=index;byId('enter').hidden=index<0
+        if(index>=0)byId('enter').lastChild!.textContent=['Enter hostel','Enter library','Walk inside'][index]
+      }
       hud.speed(driver.speed,driver.trip,driver.mode==='car')
       plotMap(mini,driver,true)
     }

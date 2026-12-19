@@ -9,6 +9,9 @@ import { plantCampus } from './planting.ts'
 import { createVegetation } from './vegetation.ts'
 import { createVehicle } from './vehicles.ts'
 import { createHostel } from './hostel.ts'
+import { createComputing } from './computing.ts'
+import { createLibrary } from './library.ts'
+import { createTheatre } from './theatre.ts'
 import { campus } from './data.ts'
 import { blocked, clamp, damp, type Driver } from './motion.ts'
 import skyUrl from './art/sky.jpg'
@@ -27,7 +30,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.enabled=true
   renderer.shadowMap.autoUpdate=false
-  let shadowX=Infinity,shadowZ=Infinity
+  let shadowX=Infinity,shadowZ=Infinity,shadowRide=d.mode
   const sc=sun.shadow.camera
   sc.left=-37;sc.right=37;sc.top=37;sc.bottom=-37;sc.near=2;sc.far=180;sc.updateProjectionMatrix()
   sun.shadow.bias=-.00019;sun.shadow.normalBias=.034;sun.shadow.radius=1.35
@@ -37,7 +40,10 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   const flora=createVegetation(plantCampus())
   const vehicles={bike:createVehicle('bike'),car:createVehicle('car')}
   scene.add(flora.root,vehicles.bike.root,vehicles.car.root)
-  let room:ReturnType<typeof createHostel>|undefined
+  type Interior=ReturnType<typeof createHostel>&{eyeHeight?:(x:number,z:number)=>number}
+  const buildRoom:(()=>Interior)[]=[createHostel,createLibrary,createComputing,createTheatre]
+  const rooms:Interior[]=[]
+  let room:Interior|undefined
   let rx=0,rz=0,indoor=false,lookX=0,lookY=0,follow=d.yaw,cam=0,detail=-1
   const tiles:{mesh:T.Mesh,box:T.Box3,range:number}[]=[]
   function indexTiles(group:T.Group,range:number){
@@ -76,10 +82,16 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
   function reset(){
     lookX=0;lookY=0;follow=d.yaw
   }
-  function setRoom(open:boolean){
-    indoor=open;reset()
-    if(open){
-      room??=createHostel()
+  function setRoom(index:number){
+    indoor=index>=0;reset()
+    if(indoor){
+      if(!rooms[index]){
+        rooms[index]=buildRoom[index]()
+        if(software)rooms[index].scene.traverse(obj=>{
+          if(obj instanceof T.Mesh&&obj.material.map)obj.material.map.anisotropy=1
+        })
+      }
+      room=rooms[index]
       ;[rx,rz]=room.spawn
       lookX=room.yaw;lookY=-.1
     }
@@ -115,7 +127,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       if(room.canMove(x,rz))rx=x
       if(room.canMove(rx,z))rz=z
       room.update(dt,rx,rz)
-      aim(rx,1.625,rz,lookX,lookY,73+narrow*21)
+      aim(rx,room.eyeHeight?.(rx,rz)??1.625,rz,lookX,lookY,73+narrow*21)
       renderer.render(room.scene,camera);return
     }
     const v=vehicles[d.mode],car=d.mode==='car'
@@ -147,9 +159,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
       aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.144:.128),overhead?57:(car?65:66)+Math.abs(d.speed)*.37+narrow*27)
     }
     const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4
-    if(Math.abs(d.x-shadowX)+Math.abs(d.z-shadowZ)>.012||x!==sun.target.position.x||z!==sun.target.position.z){
+    if(shadowRide!==d.mode||Math.abs(d.x-shadowX)+Math.abs(d.z-shadowZ)>.012||x!==sun.target.position.x||z!==sun.target.position.z){
       renderer.shadowMap.needsUpdate=true
-      shadowX=d.x;shadowZ=d.z
+      shadowX=d.x;shadowZ=d.z;shadowRide=d.mode
     }
     sun.position.set(x-56,84,z-37)
     sun.target.position.set(x,0,z)
