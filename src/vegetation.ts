@@ -33,8 +33,34 @@ function leafMaterial() {
   // The leaf cards represent volumes. Keep their smooth normals on both
   // sides, so the backs of the cards don't jump into shadow as you pass.
   mat.onBeforeCompile = program => {
-    program.fragmentShader = program.fragmentShader.replace(
-      '#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
+    program.vertexShader = `attribute float leafExposure;
+      varying float vExposure;
+    ` + program.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vExposure = leafExposure;
+    `)
+    // Direct sunlight passing through a thin leaf is concentrated in the
+    // direction of the observer looking into the sun. Use the same shadow
+    // sample as Lambert lighting, retaining some scattered light in the
+    // outer canopy. The campus has one directional light, always evaluated last.
+    program.fragmentShader = 'varying float vExposure;\n' + program.fragmentShader
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
+      .replace('#include <lights_fragment_end>', `
+        #include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS == 1
+          vec3 sun = directionalLights[0].color;
+          vec3 towardsSun = directionalLights[0].direction;
+          float forward = saturate(-dot(geometryViewDir, towardsSun));
+          float forward2 = forward * forward;
+          float forward4 = forward2 * forward2;
+          float wrap = saturate(0.46 - 0.54 * dot(geometryNormal, towardsSun));
+          float edge = vExposure * (0.21 + 0.79 * vExposure);
+          vec3 irradianceThroughLeaf = mix(directLight.color, sun, edge * 0.40);
+          float transmission = edge * (0.12 + 1.17 * forward4 + 0.89 * forward4 * forward4) * (0.47 + wrap);
+          reflectedLight.directDiffuse += RECIPROCAL_PI * irradianceThroughLeaf * transmission
+            * diffuseColor.rgb * vec3(1.61, 1.05, .55);
+        #endif
+      `)
   }
   return mat
 }

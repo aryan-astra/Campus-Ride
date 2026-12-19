@@ -14,6 +14,7 @@ class Model {
   colors: number[] = []
   uv: number[] = []
   normals: number[] = []
+  transmission: number[] = []
   indices: number[] = []
 
   point(p: THREE.Vector3, n: THREE.Vector3, tile: Tile, s: number, t: number, shade = 1, tint = white) {
@@ -22,6 +23,20 @@ class Model {
     const u = tile[0] + 11 + s * (tile[2] - 22)
     const v = tile[1] + 8 + t * (tile[3] - 16)
     this.uv.push(u / 2048, v / 1024)
+    // The centre of a crown receives less sky light than its perimeter.
+    // Bake into every LOD so the silhouette also has depth beyond shadow range.
+    const canopy = tile === tiles.canopy[0] || tile === tiles.canopy[1] || tile === tiles.canopy[2]
+    const woody = tile === tiles.bark || tile === tiles.palmBark || tile === tiles.white
+    let exposure = 1
+    if (canopy) {
+      const edge = Math.hypot(p.x, p.z)
+      exposure = THREE.MathUtils.smoothstep(edge + .79 * (p.y - .55), .28, .68)
+      shade *= .41 + .72 * exposure
+    } else if (woody) {
+      const ground = THREE.MathUtils.smoothstep(p.y, -.014, .085)
+      shade *= .39 + .61 * ground
+    }
+    this.transmission.push(woody ? 0 : (canopy ? .27 + .73 * exposure : 1))
     this.colors.push(tint.r * shade, tint.g * shade, tint.b * shade)
     return this.positions.length / 3 - 1
   }
@@ -62,7 +77,7 @@ class Model {
     const g = new THREE.BufferGeometry()
     for (const [key, array, stride] of [
       ['position', this.positions, 3], ['normal', this.normals, 3],
-      ['color', this.colors, 3], ['uv', this.uv, 2],
+      ['color', this.colors, 3], ['uv', this.uv, 2], ['leafExposure', this.transmission, 1],
     ] as const) {
       g.setAttribute(key, new THREE.Float32BufferAttribute(array, stride))
     }
@@ -170,7 +185,7 @@ export function tree(detail: number, seed: number) {
   for (let i = 0; i < 7; i++) {
     const a = i * 2.4 + rand() * 0.4
     const central = i === 6
-    const r = central ? 0.048 : 0.245 + rand() * 0.07
+    const r = central ? 0.061 : 0.222 + rand() * 0.12
     const y = central ? 0.642 : 0.41 + rand() * 0.193
     const p = radial(a, 0.007, 0.259 + rand() * 0.065).add(v(0.012, 0, 0.021))
     const q = radial(a + rand() * 0.6 - 0.3, r * 0.43, (p.y + y) * 0.5 + rand() * 0.08 - 0.02)
@@ -181,7 +196,7 @@ export function tree(detail: number, seed: number) {
     } else m.tube([p, end], [0.024, 0.0095], 3, tiles.bark, 0.59)
     for (let j = -1; j <= 1; j++) {
       const t = a + j * 0.58 + rand() * 0.28 - 0.14
-      const extent = central ? 0.09 : j === 0 ? 0.46 : 0.23 + rand() * 0.14
+      const extent = central ? 0.09 : j === 0 ? 0.51 : 0.215 + rand() * 0.22
       const h = central ? 0.831 : y + 0.10 + rand() * 0.125
       const tip = radial(t, extent, h)
       const mid = end.clone().lerp(tip, 0.59).add(radial(t + PI / 2, rand() * 0.08 - 0.04))
@@ -192,18 +207,23 @@ export function tree(detail: number, seed: number) {
       } else if (detail === 1) m.tube([end, tip], [0.011, 0.002], 3, tiles.bark, 0.67)
 
       const leafRand = randomSource(seed + (i * 3 + j + 2) * 289)
+      // Small hue changes between shoots survive the lower resolution
+      // atlas mipmaps and break up the uniform green across a crown.
+      const warmth = .5 + .5 * Math.cos(t * 7 + i)
+      const leafTint = new THREE.Color().setRGB(.84 + warmth * .37, .99, 1.14 - warmth * .35)
       const sprays = [2, 5, 9][detail]
       for (let k = 0; k < sprays; k++) {
         const dir = t + k * 2.4 + leafRand() * 0.37
         const outer = k > 2
-        const radius = outer ? 0.111 : 0.034
+        const radius = outer ? 0.139 : 0.043
         const pos = tip.clone().add(radial(dir, radius, (leafRand() - 0.5) * radius))
-        const size = (outer ? 0.264 : 0.424) * (0.88 + leafRand() * 0.32) * (detail === 0 ? 1.21 : 1)
+        const size = (outer ? 0.24 : 0.405) * (0.88 + leafRand() * 0.32) * (detail === 0 ? 1.21 : 1)
         const width = radial(dir + PI / 2, size, size * (leafRand() - 0.5) * 0.53)
-        const rise = radial(dir, size * (outer ? 0.51 : 0.25), size * (0.57 + leafRand() * 0.35))
+        const reach = outer ? .43 + .12 * Math.sin(dir * 3) : .26
+        const rise = radial(dir, size * reach, size * (.48 + leafRand() * .35))
         const norm = radial(dir, 0.54, 0.39 + 0.43 * leafRand())
-        const light = (0.86 + leafRand() * 0.58) * (h + 0.37) * (outer ? 1.13 : 0.86)
-        m.spray(pos, width, rise, norm, tiles.canopy[(i + k) % 3], light, white, 0.32)
+        const light = (0.75 + leafRand() * 0.81) * (h + 0.37) * (outer ? 1.13 : 0.86)
+        m.spray(pos, width, rise, norm, tiles.canopy[(i + k) % 3], light, leafTint, 0.25)
       }
     }
   }
