@@ -293,3 +293,5 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
   #enter{top:calc(var(--pad) + 56px)}
   #hud.foot #enter{top:var(--pad)}
 }
+
+#hud:not(.inside) #indoorSound{display:none}

@@ -82,6 +82,7 @@ export function setupHud(){
       <div class="options">
         ${action('reset',RotateCcw,'Recenter camera (R)','Recenter camera')}
         ${action('fullscreen',Maximize,'Toggle full screen','Full screen')}
+        ${action('indoorSound',VolumeX,'Sound (F)','Sound off')}
         ${action('browse',MapIcon,'Map and destinations','Campus map')}
         ${action('showRoom',DoorOpen,'Get directions to an entrance','Find entrances')}
       </div>
@@ -137,6 +138,8 @@ export function setupHud(){
     clearTimeout(timer);timer=window.setTimeout(()=>el.hidden=true,1750)
   }
   function mute(muted:boolean){
+    byId('indoorSound').innerHTML=icon(muted?VolumeX:Volume2)+(muted?'Sound off':'Sound on')
+    byId('indoorSound').setAttribute('aria-pressed',String(!muted))
     byId('sound').innerHTML=icon(muted?VolumeX:Volume2)
     byId('sound').setAttribute('aria-pressed',String(!muted))
   }

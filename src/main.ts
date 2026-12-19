@@ -2,7 +2,7 @@ import './game.css'
 import * as T from 'three'
 import { createWorld } from './world.ts'
 import { createTour } from './tour.ts'
-import { canDrive, clamp, integrate, start, type Mode } from './motion.ts'
+import { canDrive, clamp, integrate, start, surfaceAt, type Mode } from './motion.ts'
 import { closestPlace, destinations, type Place } from './data.ts'
 import { doors, entrances, java, entranceTarget, walkThrough, near, advance, nearbyDoor, dismount, onFoot, doorFor, type Pose } from './foot.ts'
 import { entranceMarkers } from './markers.ts'
@@ -89,7 +89,7 @@ async function run(){
   function clear(){
     keys.clear();touch.clear();drag=null
     for(const b of document.querySelectorAll('#pedals .down'))b.classList.remove('down')
-    audio.update(false,0,true);dirty=true
+    audio.quiet();dirty=true
   }
   function closeMenus(){
     settings.close();atlas.close();rooms.close();clear();ignore=4
@@ -216,7 +216,8 @@ async function run(){
   click('rain',()=>{rain=!rain;world.rain(rain);dirty=true;byId('rain').setAttribute('aria-pressed',String(rain))})
   click('bike',()=>choose('bike'));click('car',()=>choose('car'))
   click('camera',()=>{hud.toast(world.cycle());dirty=true})
-  click('sound',()=>{const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true})
+  function toggleSound(){const on=audio.toggle();hud.mute(!on);hud.toast(on?'Sound on':'Sound off');dirty=true}
+  click('sound',toggleSound);click('indoorSound',toggleSound)
   function recenter(){world.reset();dirty=true}
   click('reset',()=>{closeMenus();recenter()})
   click('insidePause',()=>openMenu(settings))
@@ -278,6 +279,7 @@ async function run(){
       return
     }
     if(mode==='tour'||(e.code==='Space'&&e.target instanceof HTMLButtonElement))return
+    if(mode==='inside'&&e.code==='KeyF'){e.preventDefault();if(!e.repeat)toggleSound();return}
     if(mode==='inside'&&e.code==='KeyE'){e.preventDefault();if(!e.repeat)interact();return}
     if(mode==='out'&&Object.hasOwn(hotkeys,e.code)){
       if(walker&&['KeyV','KeyH','KeyC'].includes(e.code))return
@@ -370,8 +372,11 @@ async function run(){
       hud.speed(driver.speed,driver.trip,driver.mode==='car')
       plotMap(mini,p,true,trail)
     }
-    audio.update(driver.mode==='car',driver.speed,!!walker)
     world.render(dt,now*.001,brake,drag!==null,pedal,turn,strafe,walker,step)
+    if(audio.enabled()){
+      const inside=mode==='inside',travel=inside?world.stride():walker?step:undefined
+      audio.update(driver,pedal,rain,travel,inside,!!(walker&&!inside&&surfaceAt(walker.x,walker.z)==='ground'))
+    }
     if(mode==='out')markers(position(),!!walker,entry,trail.line)
     if(mode==='inside'){
       const {distance,angle}=world.exitGuide()
