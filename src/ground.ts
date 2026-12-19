@@ -1,0 +1,127 @@
+import * as T from 'three'
+import { Parts, paint } from './geometry.ts'
+import shapes from './surfaces.json'
+import { campus, randomSequence, type Point } from './data.ts'
+import pavement from './art/asphalt_04.jpg'
+import soil from './art/rocky_terrain_02.jpg'
+import walk from './art/grass_path_2.jpg'
+
+function cobbles(){
+  const rand=randomSequence(9472)
+  return paint(1024,1024,c=>{
+    c.fillStyle='#545452';c.fillRect(0,0,1024,1024)
+    // Staggered fans, each ring made of individually cut trapezoids.
+    for(let j=-2;j<6;j++)for(let i=-1;i<4;i++){
+      const x=i*512+j%2*256,y=j*256
+      const tone=128+rand()*46
+      for(let k=10;k>0;k--){
+        const r=k*25.6,steps=Math.round(k*Math.PI),phase=rand()-.5
+        for(let l=-1;l<=steps;l++){
+          const a=(l+phase)*Math.PI/steps,b=a+Math.PI/steps
+          const v=tone+(k===10?-38:0)+rand()*31-16
+          c.beginPath()
+          c.arc(x,y,r,a,b)
+          c.arc(x,y,r-25.6,b,a,true)
+          c.closePath()
+          c.fillStyle='rgb('+v+','+(v+4)+','+(v+5)+')'
+          c.fill();c.strokeStyle='#555653';c.lineWidth=1.7;c.stroke()
+          c.beginPath();c.arc(x,y,r-1.4,a,b);c.strokeStyle='rgba(255,255,255,.2)';c.stroke()
+        }
+      }
+    }
+    const pix=c.getImageData(0,0,1024,1024)
+    for(let i=0;i<pix.data.length;i+=4){
+      const f=rand()*40-20
+      for(let j=0;j<3;j++)pix.data[i+j]+=f
+    }
+    c.putImageData(pix,0,0)
+  })
+}
+function groundMat(t:T.Texture,color=0xffffff){
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+  return new T.MeshLambertMaterial({map:t,color})
+}
+export function createGround(loader:T.TextureLoader) {
+  const root=new T.Group(), p=new Parts(145)
+  function surface(g:number[][][][],y:number,scale:number,m:T.Material){
+    const verts:number[]=[],normals:number[]=[],uv:number[]=[],index:number[]=[]
+    for(const a of g){
+      const [border,...holes]=a.map(r=>r.map(([x,z])=>new T.Vector2(x,z)))
+      const tri=T.ShapeUtils.triangulateShape(border,holes)
+      const base=verts.length/3
+      for(const [u,v,w] of tri)index.push(base+u,base+w,base+v)
+      for(const {x,y:z} of [border,...holes].flat()){
+        verts.push(x,y,z);normals.push(0,1,0);uv.push(x/scale,z/scale)
+      }
+    }
+    const geo=new T.BufferGeometry()
+    geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+    geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index)
+    const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true;root.add(mesh)
+  }
+  surface([[[[-1500,-1300],[1500,-1300],[1500,1300],[-1500,1300]]]],-.06,25,groundMat(loader.load(soil),0xe5ffe8))
+  surface(shapes.paving,0,8,groundMat(loader.load(pavement),0xceced1))
+  surface(shapes.paths,-.004,6,groundMat(loader.load(walk),0xe2dbd0))
+  surface([[[[-322,-24],[-281,-24],[-281,13.3],[-322,13.3]]]],.009,7,groundMat(cobbles()))
+  for(const a of campus.areas) {
+    const water=a.kind==='water',sport=a.kind==='pitch'||a.kind==='playground'
+    if(!water&&!sport&&a.kind!=='parking')continue
+    const color=water?0x4196a9:a.sport==='tennis'?0x548f83:a.sport==='basketball'?0x5188a3:sport?0xc28f64:0x9f9888
+    surface([[a.points,...a.holes||[]]],-.021,8,new T.MeshLambertMaterial({color}))
+    if(sport&&a.points.length>=4){
+      const pts=a.points, cx=pts.reduce((t,a)=>t+a[0],0)/pts.length,cz=pts.reduce((t,a)=>t+a[1],0)/pts.length
+      const yaw=-Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0])
+      const sin=Math.sin(yaw),cos=Math.cos(yaw)
+      function court(x:number,y:number,z:number,w:number,h:number,d:number,c='#ffffff'){
+        p.box(c,cx+x*cos+z*sin,y,cz-x*sin+z*cos,w,h,d,yaw)
+      }
+      const tennis=a.sport==='tennis',basket=a.sport==='basketball',w=tennis?11:14,l=tennis?23.78:26
+      for(const i of [-1,1]){
+        court(i*w*.5,-.01,0,.085,.01,l);court(0,-.01,i*l*.5,w,.01,.085)
+        if(tennis){
+          court(i*4.12,-.01,0,.085,.01,l);court(0,-.01,i*6.4,8.3,.01,.085)
+          court(0,-.01,i*3.2,.085,.01,6.4)
+        }
+        if(basket){
+          court(0,1.64,i*14,.18,3.33,.18,'#404748');court(0,3.52,i*13.2,1.8,1.05,.1)
+          court(0,3.3,i*13.6,.12,.1,.8);court(0,3.05,i*12.9,.5,.08,.55,'#e36b28')
+          court(0,-.012,i*10.3,4.9,.009,5.4,'#d47c42')
+        }else{
+          court(i*(w/2+.5),1.16,0,.08,2.4,.08)
+        }
+      }
+      court(0,-.01,0,w,.01,.085)
+      if(!basket){
+        const top=tennis?.94:2.3
+        court(0,top,0,w+1,.055,.055)
+        for(let i=1;i<9;i++)court(0,top-i*.094,0,w+1,.015,.015,'#41454a')
+      }
+    }
+  }
+  let n=0
+  for(const r of shapes.curb as Point[][]){
+    for(let i=1;i<r.length;i++){
+      const [x,z]=r[i-1],dx=r[i][0]-x,dz=r[i][1]-z
+      const l=Math.hypot(dx,dz),steps=Math.ceil(l/1.6),angle=-Math.atan2(dz,dx)
+      p.line('#3d3a34',r[i-1],r[i],.003,.015,.415)
+      for(let j=0;j<steps;j++){
+        const k=(j+.5)/steps,xx=x+k*dx,zz=z+k*dz
+        const main=xx<365&&xx>-299&&Math.abs(zz)<20
+        p.box(n++%2?'#303332':main?'#ffbf2f':'#edede5',xx,.092,zz,l/steps+.01,.22,.3,angle)
+      }
+    }
+  }
+  for(const r of campus.railways){
+    for(let i=1;i<r.points.length;i++){
+      const a=r.points[i-1],b=r.points[i],angle=Math.atan2(b[1]-a[1],b[0]-a[0])
+      p.line('#8d745c',a,b,.012,.05,3.25)
+      for(const d of [-.84,.84]){
+        const rail=([x,z]:Point):Point=>[x+Math.sin(angle)*d,z-Math.cos(angle)*d]
+        p.line('#474448',rail(a),rail(b),.085,.12,.11)
+      }
+    }
+  }
+  root.add(p.finish(false))
+  return root
+}

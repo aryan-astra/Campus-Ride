@@ -21,6 +21,8 @@ export const campus = raw as unknown as {
   buildings:Building[], areas:(Building & {sport?:string})[], roads:Road[], railways:Road[],
   bounds:[number,number,number,number], pois:{x:number,z:number,kind:string,name?:string}[]
 }
+// This OSM vertex is shared with the middle of the carriageway. Match the model setback.
+campus.buildings.find(b=>b.id===188582618)!.points[7]=[163.92,-166.5]
 export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574981,188574979,188574980,188574978])
 export const walkOnly = new Set(['steps','path','footway'])
 export const east = Math.PI/2
