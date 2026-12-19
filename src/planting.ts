@@ -231,7 +231,7 @@ export function plantCampus(): Plant[] {
   // between the School of Architecture and the Tech Park towers open.
   const garden = randomSequence(13331)
   for (let i = 0; i < 13; i++) {
-    const x = 149 + garden() * 2.8, z = -24 - 9.4*i
+    const x = 139.6 + garden() * 2.8, z = -24 - 9.4*i
     if (!blocked(x,z,2) && roadClearance(x,z) > 2.2) {
       plants.push({x,z,kind:i%4===0?'palm':'tree',height:9.6+garden()*2.3})
     }
@@ -261,7 +261,7 @@ export function plantCampus(): Plant[] {
     plants.push({x,z,kind:'bush',height:.77+garden()*.27})
     if (i%4===0) for(let j=0;j<3;j++)plants.push({x:x-.85,z:z+j*.43,kind:'grass',height:.41+garden()*.12})
   }
-  for (const [x,z] of [[109,-35],[112,-42],[113,-87],[114,-107],[114,-127],[137,-130],[148,-47]]) {
+  for (const [x,z] of [[109,-35],[112,-42],[113,-87],[114,-107],[114,-127],[137,-130],[140,-47]]) {
     for (let j=0;j<14;j++) plants.push({x:x+garden()*3,z:z+garden()*3,kind:'grass',height:.3+garden()*.42})
   }
 

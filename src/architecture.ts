@@ -3,7 +3,8 @@ import type {Building,Point} from './data'
 import { Photo as P, photograph } from './architecture/photographs'
 import { Batch, Face, walls } from './architecture/geometry'
 import { Finish as F, Surfaces } from './architecture/material'
-import { auditorium, hostel, medical, portico, prayerHalls, school, shrine, techPark, university, extension, vendhar, newHostel } from './architecture/landmarks'
+import { museum, vendhar } from './architecture/vendhar'
+import { auditorium, hostel, medical, portico, prayerHalls, school, shrine, techPark, university, extension, newHostel } from './architecture/landmarks'
 
 const MALLIGAI=-279, N_BLOCK=1428764543
 const UB=718914045, TP=188582618, TP2=676318049, AUDITORIUM=64399878
@@ -13,7 +14,7 @@ const ARCH=188582615, MBA=188582627, BIO=64400114, RAMAN=748948558
 const ivory=0xf3f1e8, porcelain=0xeef2f1, trim=0xd6d4cd
 const fixedFloors:Record<number,number>={
   [UB]:15,[TP]:15,[TP2]:15,[HOTEL]:5,[IHM]:5,[GENERAL]:7,[MEDICAL]:6,
-  [BEL]:6,[ARCH]:6,[MBA]:6,[BIO]:8,[RAMAN]:10,[JAVA]:1,[VENDHAR]:1,
+  [BEL]:6,[ARCH]:6,[MBA]:6,[BIO]:8,[RAMAN]:10,[JAVA]:1,[VENDHAR]:2,
   64399867:11,64399882:5,64399874:6,64400116:8,676318048:9,
   1544044762:1,1447068326:1,188582608:4,188582621:7,
   1447068325:4,1428764542:7,[N_BLOCK]:20,[MALLIGAI]:8,1428764544:9,1428764545:5,718914044:5,
@@ -128,6 +129,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return score(f)>score(best)?f:best
   })
   far.roof(b,h,hangar?0x8baec9:0xbcbab4)
+  if(b.id===-1447){museum(fs,near);return}
   if(b.id===VENDHAR){vendhar(fs,near);return}
   if(b.id===N_BLOCK){newHostel(fs,near,h);return}
   if(b.id===UB){university(fs,near,h);return}
