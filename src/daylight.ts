@@ -45,7 +45,8 @@ export function shadeGround(ground:T.Group,shade:T.Texture,detail:T.Texture){
         vec3 v=inverseTransformDirection(vViewPosition,viewMatrix);
         vec3 halfway=normalize(v+uSun);
         float incidence=clamp(1.-v.y,0.,1.);
-        float spec=pow(max(0.,halfway.y),22.)*.25+.043*incidence*incidence;
+        float spec=pow(max(0.,halfway.y),22.)*.25+.036*incidence*incidence;
+        if(vGround.y>.005)spec*=.45;
         float paving=step(-.008,vGround.y);
         float glints=(.5+granules*2.3)*(.29+1.8*lumin);
         outgoingLight=outgoingLight*surface*(1.-occlusion*.75);

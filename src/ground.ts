@@ -6,6 +6,7 @@ import pavement from './art/asphalt_04.jpg'
 import soil from './art/rocky_terrain_02.jpg'
 import walk from './art/grass_path_2.jpg'
 
+declare const __FORECOURT_PHOTOS__:string
 function cobbles(){
   const rand=randomSequence(9472)
   return paint(1024,1024,c=>{
@@ -69,7 +70,10 @@ export function createGround(loader:T.TextureLoader) {
   terrain.receiveShadow=true;root.add(terrain)
   surface(shapes.paving,0,8,groundMat(loader.load(pavement),0xceced1))
   surface(shapes.paths,-.004,6,groundMat(loader.load(walk),0xe2dbd0))
-  surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,7,groundMat(cobbles()))
+  const tile=typeof __FORECOURT_PHOTOS__==='string'&&__FORECOURT_PHOTOS__
+  const stone=tile?loader.load(tile):cobbles()
+  if(tile)stone.rotation=-Math.PI/2
+  surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,tile?2.94:7,groundMat(stone))
   for(const a of campus.areas) {
     const water=a.kind==='water',sport=a.kind==='pitch'||a.kind==='playground'
     if(!water&&!sport&&a.kind!=='parking')continue
@@ -114,7 +118,13 @@ export function createGround(loader:T.TextureLoader) {
       for(let j=0;j<steps;j++){
         const k=(j+.5)/steps,xx=x+k*dx,zz=z+k*dz
         const main=xx<365&&xx>-299&&Math.abs(zz)<20
-        p.box(n++%2?'#303332':main?'#ffbf2f':'#edede5',xx,.092,zz,l/steps+.01,.22,.3,angle)
+        const white='#edece4',black='#252728',band=main&&n%5===0
+        const color=main?(band?black:white):(n%2?black:white)
+        p.box(color,xx,.092,zz,l/steps+.01,.22,.3,angle)
+        if(band&&l/steps>.26)for(const d of [-.5,.5]){
+          p.box('#e3a82d',xx+d*dx/steps,.092,zz+d*dz/steps,.09,.225,.307,angle)
+        }
+        n++
       }
     }
   }
