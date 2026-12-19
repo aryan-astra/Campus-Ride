@@ -253,8 +253,13 @@ dialog header button{width:35px;height:35px;border-radius:50%;background:#ffffff
 }
 @media(min-width:1080px){
   #interiors{width:min(1180px,94vw)}
-  #roomOptions{grid-template-columns:repeat(5,minmax(0,1fr))}
-  #roomOptions button{min-height:clamp(132px,23vh,212px)}
+  #roomOptions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #roomOptions button{min-height:clamp(125px,21vh,195px)}
+}
+@media(min-width:1360px) and (max-height:740px){
+  #interiors{width:min(1320px,96vw)}
+  #roomOptions{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #roomOptions button{min-height:clamp(132px,27vh,193px)}
 }
 @media(max-width:674px){#roomOptions button:last-child:nth-child(odd){grid-column:span 2}}
 #stops button .admit{display:grid;place-items:center;color:var(--gold);flex:none}

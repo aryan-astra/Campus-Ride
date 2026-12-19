@@ -95,7 +95,7 @@ test('Java is a continuous walk from the road through the gate',()=>{
   assert.ok(near(p,entranceTarget(java))<.01)
   assert.equal(nearbyDoor(p),-1)
 })
-test('all ten routes lead from the gate around the parked vehicle to the entrance',()=>{
+test('all twelve routes lead from the gate around the parked vehicle to the entrance',()=>{
   for(const mode of ['bike','car'] as const){
     const driver=start()
     driver.mode=mode

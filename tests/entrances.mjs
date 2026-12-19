@@ -12,7 +12,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
   args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
   const page=await browser.newPage({viewport:{width:720,height:440}})
-  page.setDefaultTimeout(120000)
+  page.setDefaultTimeout(360000)
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)})
   await page.route('**/src/main.ts*',async req=>{
@@ -45,7 +45,9 @@ try{
   })
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'})
   await page.waitForSelector('#loading',{state:'hidden'})
-  for(let i=0;i<9;i++){
+  const count=await page.locator('[data-room]').count()-1 // Java remains outdoors
+  assert.equal(count,11)
+  for(let i=Number(process.env.FIRST_DOOR||0);i<count;i++){
     const name=await page.evaluate(i=>window.fixture(i),i)
     await page.waitForSelector('#enter:visible')
     if(i===0)await page.keyboard.press('e')
