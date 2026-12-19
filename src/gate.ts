@@ -5,6 +5,8 @@ import { solid } from './motion.ts'
 
 const ivory='#f8f0dc', rose='#efcec0', ochre='#ac7963', peach='#e4b8a5', shade='#966555', brass='#cfa040'
 const pi=Math.PI
+declare const __GATE_PHOTOS__:string
+const facade=typeof __GATE_PHOTOS__==='string'&&__GATE_PHOTOS__
 function crest(){
   return paint(512,512,c=>{
     c.translate(256,256)
@@ -148,6 +150,27 @@ export function createGate(){
   for(const [y,h,d,c] of [[11.85,.15,2.98,peach],[12.21,.15,3.08,ivory],[12.36,.13,2.99,ochre],[13.85,.1,2.79,ochre],[14.02,.206,3.19,rose],[14.185,.122,3.35,ivory]] as const)p.box(c,0,y,0,22,h,d)
   balustrade(p,0,14.24,0,22)
   const seal=crest(),text=nameplate()
+  // Both faces of the crest sit on their own proud stone discs. Isolate
+  // the emblem so the cut-out behind the statue stays an open arch.
+  const archMap=facade?new T.TextureLoader().load(facade,t=>{
+    const ctx=seal.image.getContext('2d')!
+    ctx.clearRect(0,0,512,512)
+    ctx.save()
+    ctx.beginPath();ctx.arc(256,256,255,0,Math.PI*2);ctx.clip()
+    ctx.drawImage(t.image,658,352,135,135,0,0,512,512)
+    // The real flagpole crosses the seal on the right of its axis.
+    ctx.translate(512,0);ctx.scale(-1,1)
+    ctx.drawImage(t.image,707,352,12,135,186,0,46,512)
+    ctx.restore();seal.needsUpdate=true
+  }):null
+  if(archMap){archMap.colorSpace=T.SRGBColorSpace;archMap.anisotropy=8}
+  const tamil=paint(2048,160,c=>{
+    c.textAlign='center'
+    c.font='bold 100px "Noto Sans Tamil", "Nirmala UI", sans-serif'
+    const label='எஸ்.ஆர்.எம். பல்கலைக்கழகம்'
+    c.fillStyle='#614a39';c.fillText(label,1028,117,2000)
+    c.fillStyle='#fffefa';c.fillText(label,1024,111,2000)
+  })
   const bronze=paint(384,768,c=>{
     const rand=(()=>{let i=3679;return ()=>((i=Math.imul(1103515245,i)+12345>>>0)/4294967296)})()
     const tone=c.createLinearGradient(4,0,384,700)
@@ -179,7 +202,7 @@ export function createGate(){
   })
   for(const dir of [-1,1]){
     for(let j=0;j<39;j++)p.box(rose,-10.57+j*.556,12.031,dir*1.409,.252,.266,.23)
-    for(let j=0;j<11;j++){
+    for(let j=0;j<(archMap?0:11);j++){
       const y=6.75+j*.48,w=4.58
       const dx=Math.sqrt(Math.max(0,w*w-(y-6.46)**2))
       for(const s of [-1,1]){
@@ -188,7 +211,8 @@ export function createGate(){
       }
     }
     for(const s of [-1,1])for(let j=0;j<4;j++)p.box('#c1947e',s*(6.43+1.17*j),13.1,dir*1.276,.38,.38,.142,0,pi/4)
-    p.panel(text,0,13.084,dir*1.281,17.2,1.244,dir<0?pi:0,true)
+    if(!archMap)p.panel(text,0,13.084,dir*1.281,17.2,1.244,dir<0?pi:0,true)
+    p.panel(tamil,0,15.79,dir*.31,17.24,1.23,dir<0?pi:0,true)
     p.box('#5c4036',0,3.54,dir*1.286,2.35,4.56,.088)
     p.box('#b49055',0,3.54,dir*1.337,2.14,4.36,.026)
     p.panel(bronze,0,3.54,dir*1.358,2.115,4.34,dir<0?pi:0)
@@ -200,8 +224,8 @@ export function createGate(){
       p.box(rose,dir*17.08,.783,z,.85,1.57,.85);p.box(ivory,dir*17.08,1.58,z,.94,.136,.94)
       p.ball(ivory,dir*17.08,1.877,z,.237,.282,.237)
     }
-    for(let j=0;j<16;j++){
-      const z=1.5+j*1.02,x=dir*16.07
+    for(let j=0;j<2;j++){
+      const z=1.39+j*1.04,x=dir*16.07
       p.cyl('#9c462a',x,.23,z,.161,.42,1.45);p.cyl('#cf633a',x,.445,z,.251,.077)
       p.ball('#335725',x,.73,z,.302,.406,.321)
       for(let k=0;k<6;k++)p.ball(k%2?'#588036':'#70942f',x+.204*Math.cos(k),.89,z+.197*Math.sin(k),.127,.259,.137,.62*Math.sin(k))
@@ -210,8 +234,8 @@ export function createGate(){
     solid(-290.3,-5.45+dir*14.521,1.22)
   }
   gandhi(p)
-  p.cyl('#9b9a8c',0,17.164,0,.065,6.13)
-  p.ball(brass,0,20.24,0,.092)
+  p.cyl('#b9b09d',-1.05,10.52,11.29,.066,19.88,.63,16)
+  p.ball(brass,-1.05,20.47,11.29,.098)
   const flagTex=paint(384,256,c=>{
     for(const [j,color] of ['#ff8a2c','#ffffff','#138342'].entries()){
       c.fillStyle=color;c.fillRect(0,j*85,384,86)
@@ -222,7 +246,7 @@ export function createGate(){
   const flagGeo=new T.PlaneGeometry(2.56,1.71,24,4)
   flagGeo.translate(1.28,0,0)
   const flag=new T.Mesh(flagGeo,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSide}))
-  flag.position.set(.012,19.32,0);p.root.add(flag)
+  flag.position.set(-1.05,19.5,11.29);p.root.add(flag)
   const root=p.finish()
   // Local masonry grain, splash marks and darkening under the projecting trim.
   const limestone=new T.MeshLambertMaterial()
@@ -241,6 +265,11 @@ export function createGate(){
   })
   patina.wrapS=patina.wrapT=T.RepeatWrapping
   limestone.onBeforeCompile=shader=>{
+    if(archMap){
+      shader.defines={...shader.defines,HAS_ARCH:1}
+      shader.uniforms.uGatePhoto={value:archMap}
+      shader.fragmentShader='uniform sampler2D uGatePhoto;\n'+shader.fragmentShader
+    }
     shader.uniforms.uPatina={value:patina};shader.uniforms.uDusk=sundown
     shader.vertexShader='varying vec3 vGate;\n'+shader.vertexShader.replace('#include <project_vertex>',`
       vGate=(instanceMatrix*vec4(transformed,1.)).xyz;
@@ -257,6 +286,34 @@ export function createGate(){
       float inner=1.-smoothstep(.75,1.35,abs(vGate.z));
       outgoingLight*=clamp(.13+grain*.58+wear*.39,.58,1.14);
       outgoingLight*=1.-.36*footing-.16*trim-.11*shade-.12*contact-.31*inner;
+      #ifdef HAS_ARCH
+        // Piecewise inverse projection from panorama 079, back cube face.
+        // Each tower, curved bay, pier and lintel has an independent datum.
+        float depth=abs(vGate.z), x=sign(vGate.z)*vGate.x, y=vGate.y;
+        float ax=abs(x);
+        if(depth>1.205 && depth<2.18 && ax<15.65){
+          vec2 samplePx;
+          float weight=0.;
+          if(ax>10.88 && depth>1.73 && y<15.25) {
+            samplePx=vec2((x<0.?181.:1265.)+(x-sign(x)*13.24)*43.2,789.-y*43.14);
+            weight=(y>3.65 || abs(ax-13.24)>1.1)?.91:0.;
+          }else if(ax<=10.88 && y>11.77 && y<13.91){
+            samplePx=vec2(723.+x*39.8,316.-(y-11.77)*45.6);
+            weight=y>12.36&&y<13.85?.99:.78;
+          }else if(ax<=10.88 && y>6.45 && y<=11.77){
+            float bay=sign(x)*(246.+(ax-6.28)*33.3);
+            samplePx=vec2(724.+mix(x*42.,bay,smoothstep(1.5,2.68,ax)),523.-(y-6.46)*36.);
+            weight=.95;
+          }
+          if(weight>0.){
+            // Remove a narrow strip where the foreground pole crosses the masonry.
+            if(samplePx.x>728.&&samplePx.x<741.)samplePx.x=1451.-samplePx.x;
+            vec3 albedo=texture2D(uGatePhoto,vec2(samplePx.x/1480.,1.-samplePx.y/890.)).rgb;
+            vec3 lit=vec3(.52,.49,.49)+.82*outgoingLight;
+            outgoingLight=mix(outgoingLight,albedo*lit*mix(vec3(1.),vec3(1.02,.71,.48),uDusk),weight);
+          }
+        }
+      #endif
       outgoingLight+=max(0.,grain-.81)*vec3(.27,.19,.072)*uDusk;
       #include <opaque_fragment>
     `)
