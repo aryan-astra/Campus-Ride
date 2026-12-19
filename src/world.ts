@@ -43,6 +43,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
   const skyGeometry=new T.SphereGeometry(715,48,24)
   skyGeometry.scale(-1,1,1)
   const skydome=new T.Mesh(skyGeometry,new T.MeshBasicMaterial({map:tex,fog:false}))
+  skydome.material.color.setRGB(1.08,1.38,1.82)
   skydome.rotation.y=1.55;scene.add(skydome)
   // Smaller source for filtered reflections on paint, metal, glazing and vehicles.
   const reflection=document.createElement('canvas')
@@ -114,9 +115,9 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
       v.root.getObjectByName('cockpit')!.getWorldPosition(eye)
       aim(eye.x,eye.y,eye.z,heading,lookY-.122,73+narrow*24)
     }else{
-      const overhead=cam===2,angle=overhead?.82:car?.194:.185
+      const overhead=cam===2,angle=overhead?.82:car?.161:.146
       const pitch=clamp(angle-lookY,.022,1.46)
-      let dist=(overhead?20:car?7.35:5.55)*(1+.44*narrow)
+      let dist=(overhead?20:car?7.88:6.07)*(1+.44*narrow)
       const near=car?2.51:1.47
       if(!overhead)for(let a=near;a<dist;a+=.33){
         if(blocked(d.x-tx*a,d.z-tz*a,.095)){
@@ -125,7 +126,7 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver) {
       }
       const back=dist*Math.cos(pitch)
       const y=(car?1.11:1.05)+dist*Math.sin(pitch)
-      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.149:.14),overhead?57:(car?62:63)+Math.abs(d.speed)*.37+narrow*35)
+      aim(d.x-back*tx,y,d.z-back*tz,heading,overhead?-pitch:-pitch+(car?.106:.091),overhead?57:(car?65:66)+Math.abs(d.speed)*.37+narrow*35)
     }
     const x=Math.round(d.x/4)*4,z=Math.round(d.z/4)*4
     sun.position.set(x-56,84,z-37)

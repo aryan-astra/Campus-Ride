@@ -335,7 +335,7 @@ export function createStreet():T.Group {
   place(bus,-302.5,-109,pi-.058)
   place(bus,-87.42,61,.016)
   place(bus,-71.58,219,pi+.016)
-  for(let i=0;i<3;i++) place(auto,-326.33-.117*i,-14.1+2.43*i,-pi/2+.041)
+  for(let i=0;i<3;i++) place(auto,-326.33-.117*i,-26.35+2.43*i,-pi/2+.041)
   place(rack,-87.09,85,pi/2+.016)
   place(rack,-86.1,148,pi/2+.016)
   place(rack,-10.44,124,pi/2-.043)

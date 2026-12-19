@@ -11,8 +11,8 @@ function cobbles(){
   return paint(1024,1024,c=>{
     c.fillStyle='#545452';c.fillRect(0,0,1024,1024)
     // Staggered fans, each ring made of individually cut trapezoids.
-    for(let j=-2;j<6;j++)for(let i=-1;i<4;i++){
-      const x=i*512+j%2*256,y=j*256
+    for(let j=-2;j<8;j++)for(let i=-1;i<4;i++){
+      const x=i*512+j%2*256,y=j*170.666667
       const tone=128+rand()*46
       for(let k=10;k>0;k--){
         const r=k*25.6,steps=Math.round(k*Math.PI),phase=rand()-.5

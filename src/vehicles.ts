@@ -945,8 +945,14 @@ function createCar() {
   panel((u,v)=>screen(1,2*u-1,.91+.09*v),satin,lining,16,2,true)
   panel((u,v)=>screen(1,2*u-1,.11*v),satin,black,16,2,true)
   box(V(0,.886,1.463),1.545,.288,.71,satin,black)
-  box(V(0,.748,.855),1.644,.188,.51,satin,0x262f39)
+  box(V(0,.716,.864),1.588,.168,.506,satin,0x202936)
+  box(V(0,.914,1.047),1.432,.292,.117,satin,0x212935,.17)
+  box(V(-.365,.681,-.016),.495,.122,.417,satin,0x1d2734)
   for(const s of [-1,1]) {
+    box(V(s*.391,.927,.994),.498,.301,.11,satin,0x313d4c,.17)
+    for(let i=-2;i<=2;i++) box(V(s*.391+i*.068,.93,.939),.004,.271,.011,satin,0x19232d,.17)
+    box(V(s*.201,.825,.871),.062,.067,.047,satin,black)
+    box(V(s*.201,.861,.871),.051,.014,.032,satin,0xb52b20)
     for(const z of [.25,1.16]) {
       parent=s>0 && z===.25 ? occupant : shell
       oval(V(.365*s,.816,z),.264,.331,.096,satin,0x202835)
