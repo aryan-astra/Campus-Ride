@@ -1,6 +1,6 @@
 # Malligai F · first-year boys’ hostel
 
-The model in [firstyear.ts](../src/firstyear.ts) uses the supplied **1st Year Boys Hostel SRM University – Room, Washroom, Hostel – SRM KTR – Detailed Full Hostel Tour** (8 min 11 s). These observations come from frames sampled across the recording and selected passages of narration. All geometry, textures and signs are drawn in code.
+The model in [firstyear.ts](../src/firstyear.ts) uses the supplied **1st Year Boys Hostel SRM University – Room, Washroom, Hostel – SRM KTR – Detailed Full Hostel Tour** (8 min 11 s). These observations come from frames sampled across the recording and selected passages of narration. The interior geometry, textures and signs are drawn in code. The outside uses geometry, procedural materials and photographic details from the official tour.
 
 Enter through the wooden doors and follow the centre of the reception hall. The open blue door on the left leads to the twin room. The common washroom is straight ahead at the end of the gallery. Return to the wooden doors to leave.
 
@@ -21,6 +21,12 @@ Enter through the wooden doors and follow the centre of the reception hall. The 
 | 6:51–7:20 | Through the blue door, parallel beds flank a central aisle. Brown diamond-pattern curtains surround a barred window. Two narrow desks stand beneath it between tall cream cupboards. The left bed has dark floral bedding and an ochre printed pillow. The right bed has lavender bedding with a patterned border and folded covers near the head. |
 | 7:20–7:52 | The presenter describes two beds, study tables, chairs and cupboards, with a possible third bed. He opens a built-in cupboard. The camera shows the latch, lower shelves and hanging rail. |
 | 7:52–8:11 | The closing remarks and outro add no further measured floor-plan information. |
+
+## Along the lane
+
+Follow the linked tour stops 268, 283, 271, 270, 273 and 279. The named entrances of Manoranjitham, Mullai, Thamarai and Malligai line the same side of the paved avenue. In 270, a kiosk with a blue corrugated roof sits between the white wings. Its shutters, counter, packet strips, fascia and menus are separate surfaces. Only the signs and product boards use the photo. The person in the doorway is excluded.
+
+Scene 279 shows the curved roof of the gym across from Malligai, with steps, glazed doors and paired cameras. It also shows the tree planters, striped paving, bins and palms. The route toward Tech Park agrees with the upper-level window view about six minutes into the hostel video. The model infers the spacing, identifies the dining block across from the hostel lane with the mapped footprint, and places its D Mess and Avvaiyar entrances along the south side. These are exterior models. Malligai F has a walkable interior.
 
 ## Reconstruction limits
 
