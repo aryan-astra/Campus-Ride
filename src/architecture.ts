@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import type {Building,Point} from './data'
+import { Photo as P, photograph } from './architecture/photographs'
 import { Batch, Face, walls } from './architecture/geometry'
 import { Finish as F, Surfaces } from './architecture/material'
-import { auditorium, hostel, medical, portico, prayerHalls, school, shops, shrine, techPark, university, extension, vendhar, newHostel } from './architecture/landmarks'
+import { auditorium, hostel, medical, portico, prayerHalls, school, shrine, techPark, university, extension, vendhar, newHostel } from './architecture/landmarks'
 
 const MALLIGAI=-279, N_BLOCK=1428764543
 const UB=718914045, TP=188582618, TP2=676318049, AUDITORIUM=64399878
@@ -11,11 +12,11 @@ const BEL=616844036, JAVA=188582617, VENDHAR=1447067897
 const ARCH=188582615, MBA=188582627, BIO=64400114, RAMAN=748948558
 const ivory=0xf3f1e8, porcelain=0xeef2f1, trim=0xd6d4cd
 const fixedFloors:Record<number,number>={
-  [UB]:15,[TP]:15,[TP2]:15,[HOTEL]:6,[IHM]:5,[GENERAL]:7,[MEDICAL]:6,
+  [UB]:15,[TP]:15,[TP2]:15,[HOTEL]:5,[IHM]:5,[GENERAL]:7,[MEDICAL]:6,
   [BEL]:6,[ARCH]:6,[MBA]:6,[BIO]:8,[RAMAN]:10,[JAVA]:1,[VENDHAR]:1,
   64399867:11,64399882:5,64399874:6,64400116:8,676318048:9,
   1544044762:1,1447068326:1,188582608:4,188582621:7,
-  1428764542:7,[N_BLOCK]:20,[MALLIGAI]:8,1428764544:9,1428764545:5,718914044:5,
+  1447068325:4,1428764542:7,[N_BLOCK]:20,[MALLIGAI]:8,1428764544:9,1428764545:5,718914044:5,
 }
 const whiteStone=[0xf5eee0,0xf4f1e6,0xf8f7ed,0xe6e8e5,0xece2d2,0xeee7d8]
 const pinkStone=[0xf4dbcf,0xf1d4c5,0xe8ccc0]
@@ -48,7 +49,7 @@ function details(f:Face,b:Building,h:number,floors:number,near:Batch) {
   const old=b.id===IHM||b.id===HOTEL||b.id===BEL
   const ribs=old||b.kind==='hostel'||b.id===GENERAL
   if(ribs){
-    const count=Math.max(1,Math.round(w/(old?6.2:12)))
+    const count=Math.max(1,Math.round(w/(b.id===HOTEL?3.23:old?6.2:12)))
     for(let j=0;j<=count;j++){
       const x=.16+(w-.32)*j/count
       f.box(x,h/2,.13,old?.56:.48,h,.42,old?0xf1d1ba:ivory)
@@ -92,9 +93,24 @@ function wallStyle(f:Face,b:Building,h:number,floors:number,color:number,inner:b
   const w=f.width,m=w/2
   const blank=w<3||b.kind==='place_of_worship'||b.id===AUDITORIUM||b.kind==='food_court'
   const finish=blank?F.stucco:b.kind==='hostel'?F.balcony:(b.id===GENERAL||b.id===MEDICAL||b.id===TP||b.id===TP2||b.id===IHM)?F.window:F.office
-  const spacing=b.id===IHM?6.2:4.22
+  const spacing=b.id===IHM?6.2:b.id===HOTEL?3.23:4.22
   const count=Math.max(1,Math.round(w/spacing))
   f.panel(m,-.04,0,w,h+.04,color,finish,count,blank?1:floors)
+  if(!blank&&w>3.5){
+    const offset=.042
+    if(b.id===HOTEL)photograph(f,P.hotel,m,0,offset,w,h,Math.max(1,count*.25),floors*.5)
+    else if(b.id===BEL)photograph(f,P.lab,m,0,offset,w,h,Math.max(1,Math.round(w/21)),floors*.5)
+    else if(b.id===IHM)photograph(f,P.institute,m,0,offset,w,h,Math.max(1,count*.5),floors*.5)
+    else if(b.id===TP||b.id===TP2){
+      photograph(f,P.offices,m,0,offset,w,h,Math.max(1,Math.round(w/20)),floors/8)
+    }else if(b.kind==='hostel'){
+      const long=w>39&&w<50&&b.points[0][0]<0&&b.id!==64399874
+      if(long)photograph(f,P.vents,m,0,offset,w,h,2,floors/8)
+      else photograph(f,P.residence,m,0,offset,w,h,Math.max(1,w/14.5),floors/4)
+    }else if(b.kind==='university'||b.id===GENERAL||b.id===MEDICAL){
+      photograph(f,P.offices,m,0,offset,w,h,Math.max(1,w/19),floors/8)
+    }
+  }
   if(!inner&&w>2)f.panel(m,0,.048,w,.43,0x9d988f,F.stone,count,1)
 }
 
@@ -126,6 +142,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     if(b.id===AUDITORIUM||temple||b.kind==='food_court')continue
     parapet(f,h,near)
     if([ARCH,MBA,BIO].includes(b.id))continue
+    if(b.id===IHM&&i===0)continue
     if(guest&&((b.id===1447068325&&i===0)||(b.id===1443234347&&i>6)))continue
     details(f,b,h,floors,near)
   }
@@ -138,11 +155,6 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
   if(b.id===ARCH||b.id===MBA||b.id===BIO){
     const bio=b.id===BIO
     school(bio?toward(0,1):toward(1,0),h,bio?'School of Bioengineering':b.id===MBA?'School of Management':'School of Architecture',bio)
-    return
-  }
-  if(b.id===JAVA){
-    shops(toward(0,1),near,true)
-    shops(toward(1,0),near,false)
     return
   }
   if(temple){
@@ -172,9 +184,26 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
     return
   }
   if(b.id===IHM){
-    // Pink street wing opposite the ceremonial gateway.
-    const side=fs[0]
-    side.sign('SRM UNIVERSITY',side.width*.5,h-1.93,.53,12.77,1.08,'#e3c0aa','#704335')
+    // Official IHM view 234. Two classroom bays and one deeply recessed
+    // corridor face the gate, with tall plaster pilasters between them.
+    const side=fs[0],w=side.width
+    const north=w*.735
+    side.box(north+(w-north)*.5,h*.5,.17,w-north,h,.48,0xccafa1)
+    side.panel(north*.5,0,.12,north,h,0xffd6c9,F.window,2,5)
+    photograph(side,P.institute,north*.5,0,.16,north,h,1,2.5)
+    photograph(side,P.passage,north+(w-north)*.5,0,.43,w-north,h,1,2.5)
+    for(const x of [.15,north*.5,north,w-.14]){
+      side.box(x,h*.5,.43,.33,h,.63,0xe9cbbd)
+      side.box(x,h*.5,.75,.19,h,.024,0xffe8dd)
+      for(let i=1;i<=5;i++)side.box(x,h*i/5,.45,.46,.18,.73,0xe7cebf)
+    }
+    for(let i=1;i<=5;i++){
+      side.box(w*.5,i*h/5,.28,w,.28,.83,0xe3bda8)
+      side.box(w*.5,i*h/5+.16,.36,w,.082,.89,0xffe7d9)
+    }
+    side.box(w*.5,h+.71,.18,w+.49,1.47,.66,0xe5beb0)
+    side.box(w*.5,h+1.39,.27,w+.81,.35,.98,0xeacfc1)
+    for(let i=0;i<24;i++)side.gable(.31+i*(w-.62)/23,h+.39,.54,.48,.27,0xbc9789)
     const d=f.in(near)
     for(let j=0;j<6;j++){
       const x=9+j*20.8
@@ -183,7 +212,7 @@ function buildBuilding(b:Building,far:Batch,near:Batch){
       for(const s of [-1,1]) d.box(x+s*5.34,1.47,3.32,.095,3.12,.095,0x70817d)
     }
   }
-  const name=b.id===BEL?'Basic Engineering Lab':b.id===RAMAN?'SIR C. V. RAMAN RESEARCH PARK':b.name
+  const name=b.id===BEL?'Basic Engineering Lab':b.id===RAMAN?'SIR C. V. RAMAN RESEARCH PARK':b.id===IHM?'SRM INSTITUTE OF HOTEL MANAGEMENT':b.name
   const width=Math.min(f.width*.82,Math.max(8.2,name.length*.44+2.4))
   if(f.width>9)portico(f,m,width,b.id===RAMAN?1.18:2.85,name,3.77,ivory,b.id===RAMAN?'#372f29':undefined)
 }
@@ -197,7 +226,7 @@ export function createArchitecture(buildings: Building[]) {
   const tiles=new Map<string,{far:Batch,near:Batch}>()
   const visible:{mesh:THREE.Mesh,box:THREE.Box3,near:boolean}[]=[]
   for(const b of buildings){
-    if(b.points.length<3)continue
+    if(b.points.length<3||b.id===JAVA)continue
     const [x,z]=b.points.reduce<Point>((p,q)=>[p[0]+q[0]/b.points.length,p[1]+q[1]/b.points.length],[0,0])
     const tile=[UB,TP,GENERAL,MEDICAL].includes(b.id)?String(b.id):Math.floor(x/127)+'/'+Math.floor(z/127)
     if(!tiles.has(tile))tiles.set(tile,{far:new Batch(surfaces),near:new Batch(surfaces)})

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { hasFacades, loadFacades } from './photographs'
 
 // Shared across the exterior tiles. 0 is midday and 1 is the warm evening preset.
 export const architectureDusk = {value:0}
@@ -375,6 +376,7 @@ function weatherMap(){
 }
 
 export class Surfaces {
+  readonly photos=hasFacades
   readonly material: THREE.MeshLambertMaterial
   private signs=surface(2048,2048)
   private labels=new Map<string,number>()
@@ -389,16 +391,19 @@ export class Surfaces {
     addGrain(atlas)
     interiors(this.signs)
     const map=texture(atlas), names=this.signTexture, horizon=reflection(), weather=weatherMap()
+    const {sheet,ready}=loadFacades()
     this.material=new THREE.MeshLambertMaterial({vertexColors:true})
     this.material.onBeforeCompile=shader=>{
       shader.uniforms.uAtlas={value:map}
+      shader.uniforms.uPhotos={value:sheet}
+      shader.uniforms.uPhotosReady=ready
       shader.uniforms.uWeather={value:weather}
       shader.uniforms.uDusk=architectureDusk
       shader.uniforms.uHorizon={value:horizon}
       shader.uniforms.uSigns={value:names}
       shader.vertexShader = 'attribute vec3 finishUV; varying vec3 vFinish; varying vec3 vWall;\n'+shader.vertexShader
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFinish = finishUV; vWall = vec3(abs(normal.x)>abs(normal.z)?position.z:position.x,position.y,position.z); if(abs(normal.y)>.55)vWall.x=position.x;')
-      shader.fragmentShader='uniform sampler2D uWeather; uniform float uDusk; uniform sampler2D uAtlas; uniform sampler2D uHorizon; uniform sampler2D uSigns; varying vec3 vFinish; varying vec3 vWall;\n'+shader.fragmentShader
+      shader.fragmentShader='uniform sampler2D uPhotos; uniform float uPhotosReady; uniform sampler2D uWeather; uniform float uDusk; uniform sampler2D uAtlas; uniform sampler2D uHorizon; uniform sampler2D uSigns; varying vec3 vFinish; varying vec3 vWall;\n'+shader.fragmentShader
         .replace('#include <color_fragment>',`
           #include <color_fragment>
           float style = floor(vFinish.z+0.5);
@@ -410,7 +415,38 @@ export class Surfaces {
           float paneTransmittance=0.;
           float falloff=1.;
           vec2 local=fract(vec2(vFinish.x,-vFinish.y));
-          if(style > 0.5) {
+          bool photo=style>=32.;
+          bool mirrorPane=false;
+          if(photo){
+            if(uPhotosReady<.5)discard;
+            float index=style-32.;
+            float scale=index<6.?2.:1.;
+            vec2 tile=vec2(mod(index,6.),floor(index/6.));
+            vec2 uv=vec2(vFinish.x,-vFinish.y);
+            vec2 sx=dFdx(uv),sy=dFdy(uv);
+            vec2 edge=clamp(.88*(abs(sx)+abs(sy)),vec2(.003),vec2(.082));
+            vec2 st=clamp(fract(uv),edge,1.-edge);
+            texel=textureGrad(uPhotos,(tile+st*scale)/6.,clamp(sx,-.083,.083)*scale/6.,
+                              clamp(sy,-.083,.083)*scale/6.).rgb;
+            // Preserve the photograph's penumbra, patina and reveal edges.
+            // Only blue-tinted glazing receives the additional reflection.
+            mirrorPane=texel.b>texel.r*1.64 && texel.b>.064 && texel.r<.25 &&
+              (index==0. || index==2. || index==12. || index==13. ||
+               index==26. || index==28. || index>=33.);
+            bool room=(index==15. || index==17. || index==18. || index==19. ||
+                       index==21. || index==25.);
+            smallWindow=room && max(texel.r,max(texel.g,texel.b))<.176 && texel.b>texel.r*.92;
+            if(smallWindow){
+              baySeed=fract(dot(floor(uv),vec2(.317,.673))+.46*step(.5,st.x));
+              paneTransmittance=smoothstep(.012,.103,texel.g);
+            }
+            // White balance the overcast aerial views for scene lighting.
+            vec3 balance=index==0.?vec3(1.13,1.18,1.03):
+                         index==12.?vec3(.91,.97,1.07):
+                         index==13.||index==14.?vec3(1.32,1.14,1.02):
+                         index==23.?vec3(2.5,2.1,1.85):vec3(1.07,1.05,1.);
+            diffuseColor.rgb=texel*balance;
+          }else if(style > 0.5) {
             vec2 offset = vec2(mod(style-1.,4.),floor((style-1.)/4.));
             vec2 pixel = vec2(vFinish.x,-vFinish.y);
             vec2 dx=dFdx(pixel)*.25, dy=dFdy(pixel)*.25;
@@ -451,7 +487,7 @@ export class Surfaces {
             texel=texture2D(uSigns,(offset + vec2(vFinish.x,1.-vFinish.y))/vec2(4.,32.)).rgb;
             diffuseColor.rgb *= texel;
           }
-          bool glassPane=style==4. || (style==5. && texel.b>texel.r*1.6) || smallWindow;
+          bool glassPane=mirrorPane || style==4. || (style==5. && texel.b>texel.r*1.6) || smallWindow;
           vec3 worldN = inverseTransformDirection(vNormal,viewMatrix);
           if(!glassPane && style>=0.) {
             // Wall coordinates stay in metres across the merged buildings.
@@ -527,14 +563,14 @@ export class Surfaces {
               outgoingLight+=vec3(.44,.22,.073)*lit*uDusk*falloff*(.53+.52*local.y)
                 *(.15+.85*paneTransmittance)*(1.-fresnel);
             }else{
-              outgoingLight*=.82;
-              outgoingLight+=landscape*tint*(.27+texel.g+.47*fresnel)*(.93+.15*glint);
+              outgoingLight*=photo?.87:.82;
+              outgoingLight+=landscape*tint*(photo?.53:1.)*(.27+texel.g+.47*fresnel)*(.93+.15*glint);
             }
           }
           #include <opaque_fragment>
         `)
     }
-    this.material.addEventListener('dispose',()=>{map.dispose();names.dispose();horizon.dispose();weather.dispose()})
+    this.material.addEventListener('dispose',()=>{map.dispose();names.dispose();horizon.dispose();weather.dispose();sheet.dispose()})
   }
 
   label(name:string,bg:string,fg:string,aspect:number) {

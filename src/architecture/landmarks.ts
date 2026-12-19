@@ -1,3 +1,5 @@
+import { Photo as P, photograph } from './photographs'
+import { entryCourt, libraryTerrace, bankGallery } from './approaches'
 import { Batch, Face } from './geometry'
 import { Finish as F } from './material'
 
@@ -54,7 +56,7 @@ export function university(fs:Face[],near:Batch,h:number) {
   fs.forEach((f,i)=>{
     const w=f.width,m=w*.5
     const d=f.in(near)
-    const bays=i===0?5:i===1?10:i===2?9:5
+    const bays=i===0?5:i===1||i===2?9:5
     const pitch=(w-5)/(bays+(bays>=9?1.59:.44))
     f.panel(m,-.08,0,w,h+.08,shell,F.stone,w/10,h/8)
     for(let tier=0;tier<4;tier++){
@@ -68,6 +70,7 @@ export function university(fs:Face[],near:Batch,h:number) {
         if(i===2&&tier===0&&Math.abs(x-m)<8)continue
         const bay=tier===0&&i===1?(w-6)/count:pitch
         f.panel(x,level+.52,.09,bay*.83,height-1.06,0xfff2e1,F.arch)
+        if(!tier)photograph(f,i===2?P.lobbyGlass:P.arch,x,level+.52,.112,bay*.83,height-1.06)
         for(const s of [-1,1])d.box(x+s*bay*.305,level+height*.465,.12,.14,height*.84,.2,cream)
         d.box(x,level+.48,.19,bay*.78,.16,.42,cream)
         d.box(x,level+height-.62,.17,.31,.38,.31,cream)
@@ -80,6 +83,19 @@ export function university(fs:Face[],near:Batch,h:number) {
         f.panel(mid,level+height*.5-4,.145,8,8,0xffe1cf,tier===2?F.crest:F.rosette)
       }
     }
+    const broad=i===1||i===2
+    photograph(f,broad?P.university:P.west,m,base,.26,w,h-base-.24)
+    // Deep returns on the arched side jambs interrupt the flat relief.
+    const centers=broad?[.122,.196,.270,.345,.419,.646,.743,.838,.927]:[.229,.366,.5,.633,.77]
+    const radius=broad?.022:.029
+    for(let j=0;j<3;j++)for(const center of centers){
+      const y=base+upper*j
+      for(const s of [-1,1])
+        d.box(w*(center+s*radius),y+upper*.487,.29,.13,upper*.755,.15,0xe9e0d9)
+      d.box(w*center,y+upper*.071,.31,w*radius*2.37,.24,.31,0xf4ebe0)
+    }
+    if(i===1)bankGallery(f,near)
+    if(i===0||i===3||i===4)photograph(f,P.oculus,m,h-1.8,.32,w,1.48,Math.round(w/3.39))
     for(const side of [-1,1]){
       const x=m+side*(m-1.4)
       f.box(x,h*.5,.06,1.65,h,.19,0xf5dbcc)
@@ -125,7 +141,9 @@ export function university(fs:Face[],near:Batch,h:number) {
   for(let j=-2;j<=2;j++){
     d.box(m+j*6.74,3.91,.46,5.8,4.63,.29,gold)
     d.panel(m+j*6.74,1.6,.64,5.45,4.42,white,F.door)
+    if(j===0)photograph(front,P.ceremonial,m,1.6,.67,6.53,4.85)
   }
+  entryCourt(front,near)
   d.box(m,-.013,16.86,27.11,.144,11.7,0xc48b6a)
   for(let i=-5;i<=5;i++){
     d.box(m+i*2.42,.063,16.86,.08,.012,11.65,0xdcb58f)
@@ -140,6 +158,9 @@ export function university(fs:Face[],near:Batch,h:number) {
   lib.sign('SRM Central Library',x,4.46,2.28,13.55,1.24,'#b9cdd2','#0b3152')
   lib.stairs(x,2.06,15.22,.4,.94,0xbb8c78,3,0xe2cab5)
   lib.box(x,.055,5.85,26.8,.11,7.5,0xae7059)
+  photograph(lib,P.libraryDoors,x,.403,2.243,12.15,3.41)
+  photograph(lib,P.library,x,3.82,2.32,13.68,1.39)
+  libraryTerrace(lib,near)
   const ld=lib.in(near)
   for(const s of [-1,1]){
     ld.box(x+s*10.49,.21,3.55,4.25,.54,1.32,0x9b7c61)
@@ -179,6 +200,18 @@ export function techPark(fs:Face[],near:Batch,h:number) {
   c.sign('Lecture Hall',m+2.73,7.37,2.65,4.65,.65)
   c.sign('S R M',m,20.59,2.51,4.88,1.49,'#124f74')
   c.sign('Tech Park',m,19.29,2.52,7.78,1.34,'#124f74')
+  photograph(c,P.tech,m,14.55,2.74,25.73,h-14.55)
+  photograph(c,P.foyer,m,3.55,2.43,15.61,10.08)
+  photograph(c,P.blue,m,9.34,2.46,15.61,4.29)
+  for(const side of [-1,1]){
+    const u=m+side*14.91
+    photograph(c,P.stairs,u,3.47,.17,4.15,h-3.47,side===1?-1:1)
+    for(let i=0;i<3;i++){
+      c.box(m+side*(12.89+i*.093),h*.5,2.49,.067,h,.54,yellow)
+    }
+    d.box(m+side*4.08,35.68,2.79,.19,39.31,.18,yellow)
+  }
+  for(const u of [-8.08,8.08])d.box(m+u,35.16,2.84,.089,39.62,.14,0xe7aa18)
   for(const off of [-7.75,-2.58,2.58,7.75]){
     const left=d.pt(m+off-.043,0,2.38),right=d.pt(m+off+.043,0,2.38)
     const anchor=new Face(near,[left[0],left[2]],[right[0],right[2]])
@@ -209,6 +242,7 @@ export function techPark(fs:Face[],near:Batch,h:number) {
     f.box(mid+dir*w*.392,h/2,.16,w*.146,h,.44,red)
     f.panel(mid+dir*w*.392,0,.42,w*.148,h,red,F.window,1,15)
     f.panel(u,h-8.12,.12,width,7.9,white,F.window,i===2?3:2,2)
+    photograph(f,i===2?P.wingLeft:P.wingRight,mid,0,.45,w,h-.08)
     for(let j=-2;j<=2;j++)s.box(u+j*width*.176,h*.19,.34,.24,h*.38,.46,white)
     for(const a of [-1,1]) f.box(u+a*width*.5,h/2,.22,.4,h,.48,blueWhite)
     f.box(mid,h+.04,0,w+.51,.19,1.21,0x98a4af)
@@ -370,10 +404,10 @@ export function medical(fs:Face[],near:Batch,h:number,clinic:boolean) {
   }
 }
 
-function shelter(f:Face,near:Batch,w:number,c:number){
+function shelter(f:Face,near:Batch,w:number,c:number,depth=3.97){
   // The metal roof bends down at the road. Three strips form its profile.
   const m=f.width/2,d=f.in(near)
-  const profile=[[0,3.48],[2.4,3.48],[3.46,3.27],[3.97,2.94]]
+  const profile=[[0,3.48],[depth*.6045,3.48],[depth*.8715,3.27],[depth,2.94]]
   const a=m-w*.5, b=m+w*.5
   for(let j=1;j<profile.length;j++){
     const [z,y]=profile[j-1],[Z,Y]=profile[j]
@@ -384,15 +418,15 @@ function shelter(f:Face,near:Batch,w:number,c:number){
     f.geo.quad(s,r,q,p,[nx,(Z-z)/l,nz],c,F.awning,w/2.78)
     f.geo.quad(p,q,r,s,[-nx,-(Z-z)/l,-nz],0xa19784,F.awning,w/2.78)
   }
-  f.box(m,2.92,3.98,w,.095,.095,0x576c62)
+  f.box(m,2.92,depth,w,.095,.095,0x576c62)
   const n=Math.max(1,Math.round(w/3.84))|1
   for(let i=0;i<=n;i++) {
     const x=a+.27+(w-.54)*i/n
-    d.box(x,1.47,3.89,.069,3.05,.069,0x808687)
-    d.box(x,2.88,1.95,.057,.09,3.94,0x545c63)
-    d.box(x,3.15,2.34,.062,.54,.063,0x545c63)
+    d.box(x,1.47,depth-.08,.069,3.05,.069,0x808687)
+    d.box(x,2.88,depth*.49,.057,.09,depth-.03,0x545c63)
+    d.box(x,3.15,depth*.59,.062,.54,.063,0x545c63)
     d.box(x,3.12,.19,.12,.65,.12,0x545c63)
-    d.box(x,.15,3.89,.13,.37,.13,0x5d5f62)
+    d.box(x,.15,depth-.08,.13,.37,.13,0x5d5f62)
   }
 }
 
@@ -402,6 +436,7 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
   if(mural){
     const x=mural.width*.5
     mural.panel(x,.14,.19,mural.width,h-.14,0xeef2f1,F.mural)
+    photograph(mural,P.mural,x,.14,.24,mural.width,h-.14)
     for(let j=0;j<6;j++){
       const u=3.83+j*(w-7.66)/5
       f.box(u,h*.5,.88,3.72,h,1.94,0x9aa7a6)
@@ -417,17 +452,22 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
     for(const p of [x-t*.5,x+t*.5]){
       f.box(p,h*.5,.47,1.41,h,1.07,0xd5bc93)
       d.panel(p,0,1.024,1.4,h,0xd5bc93,F.stone,1,levels)
+      photograph(f,P.ochre,p,0,1.05,1.4,h,1,levels)
     }
     f.box(x,h-.23,.48,t+1.3,.88,1.1,0xd6b78f)
     for(let j=1;j<levels;j++) d.box(x,h*j/levels,.54,t,.19,1.1,chalk)
     f.box(m+s*w*.127,h*.5,.4,w*.08,h,.96,0xd8dedc)
     d.panel(m+s*w*.127,.32,.89,w*.08,h-.32,0xf2f6f5,F.stone,1,levels)
+    photograph(f,P.siding,m+s*w*.127,.32,.91,w*.08,h-.32,1,levels)
+    photograph(f,P.room,x,0,.46,t-1.42,h,2,levels)
   }
   // Stone threshold, sheltered timber-framed doors and enamel nameboards.
-  if(name!=='Malligai')shelter(f,near,w,0x7aa47c)
+  const depth=name==='Paari'?3.21:name==='Kaari'?2.17:3.97
+  if(name!=='Malligai')shelter(f,near,w,0x7aa47c,depth)
   const door=Math.min(w*.161,6.14)
   f.box(m,1.72,.59,door+.38,3.38,1.28,0xa47846)
   f.panel(m,.31,1.24,door,2.72,0xfffac7,F.door)
+  photograph(f,P.timber,m,.32,1.267,door*.6,2.74)
   d.stairs(m,1.21,door+.58,.32,.84,0x736868,2,0xa98a6c)
   for(const a of [-1,1]){
     d.box(m+a*(door*.5+.23),1.52,.72,.23,3.16,1.48,0xb2986d)
@@ -444,9 +484,9 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
     d.sign('F BLOCK',m+4.4,2.24,.59,1.54,.4)
     return
   }
-  d.box(m+door*.38,2.58,3.53,1.91,.35,.089,0x473927)
-  d.sign(title,m+door*.38,2.58,3.59,1.89,.33,'#493b30')
-  for(const s of [-1,1])d.box(m+door*.38+s*.85,2.84,3.53,.04,.21,.04,silver)
+  d.box(m+door*.38,2.58,depth-.44,1.91,.35,.089,0x473927)
+  d.sign(title,m+door*.38,2.58,depth-.38,1.89,.33,'#493b30')
+  for(const s of [-1,1])d.box(m+door*.38+s*.85,2.84,depth-.44,.04,.21,.04,silver)
 }
 
 export function prayerHalls(f:Face,near:Batch,h:number){
@@ -525,6 +565,7 @@ export function newHostel(fs:Face[],near:Batch,h:number){
   for(const f of fs){
     const d=f.in(near),m=f.width*.5,n=Math.round(f.width/4.03),step=f.width/n
     f.panel(m,-.05,0,f.width,h+.05,0xffdfcf,F.window,n,20)
+    photograph(f,P.room,m,0,.075,f.width,h,n,20)
     f.box(m,h,.07,f.width+.68,.96,.72,chalk)
     f.box(m,.31,.08,f.width+.22,.62,.42,shadow)
     for(let i=0;i<=n;i++){
