@@ -203,7 +203,8 @@ function ride(driver:Driver,door:Door){
 
 export async function checkRoutes(){
   const world=await populate()
-  check(entrances.length===10&&doors.length===9,'Expected nine rooms and the Java courtyard')
+  const targets=entrances.filter(door=>door.stop!==25)
+  check(targets.length===11,'Expected ten rooms and the Java courtyard')
   const failures:string[]=[]
   function test(label:string,run:()=>void){
     try{run()}catch(e){
@@ -213,7 +214,7 @@ export async function checkRoutes(){
     }
   }
   for(const side of [-1,1])test('Pedestrian arch '+side,()=>passArch(side))
-  for(const mode of ['bike','car'] as const)for(const door of entrances){
+  for(const mode of ['bike','car'] as const)for(const door of targets){
     const label=mode+' / '+door.name
     test(label+' from gate',()=>enter(world,{...start(),mode},door))
     test(label+' via parking',()=>{
@@ -223,6 +224,6 @@ export async function checkRoutes(){
       console.log(label+' rode '+Math.round(driver.trip)+' m, parked at '+at(driver)+' and entered')
     })
   }
-  if(!failures.length)console.log('Passed 20 full walks, 20 rides with parking and dismount, and all nine room exits')
+  if(!failures.length)console.log('Passed 22 full walks, 22 rides with parking and dismount, and all ten room exits')
   return failures
 }

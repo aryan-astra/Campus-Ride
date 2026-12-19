@@ -17,12 +17,15 @@ export const entrances:Door[]=[
   java,
   {name:'University Building',description:'West lobby and canteen',stop:1,x:-212.597,z:-44.953,yaw:1.724876},
   // Third door to the right of the globe on the 11-bay south facade.
-  {name:'T. P. Ganesan Auditorium',description:'Right of the globe · main hall',stop:10,x:314.324,z:-177.455,yaw:-.000948}
+  {name:'T. P. Ganesan Auditorium',description:'Right of the globe · main hall',stop:10,x:314.324,z:-177.455,yaw:-.000948},
+  // Fifth shop bay from the north end of the restaurant wing, facing the plaza.
+  {name:'Vendhar Square',description:'Food gallery and upstairs dining',stop:24,x:171.510,z:-127.606,yaw:1.57943},
+  {name:'Nalan Block',description:'Hostel dining hall',stop:25,x:80,z:175,yaw:-1.557}
 ]
 // Only enclosed destinations have room slots in the world.
 export const doors=entrances.filter(d=>d!==java)
 // Academic buildings use their full stair and terrace profiles in motion.ts.
-const hostelDoors=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8&&d.stop!==10)
+const lowSteps=doors.filter(d=>d.stop!==1&&d.stop!==3&&d.stop!==8&&d.stop!==10)
 export const near=(a:Pick<Pose,'x'|'z'>,b:Pick<Pose,'x'|'z'>)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function approach(p:Pose,back=1.15,side=0){
   return {x:p.x-back*Math.sin(p.yaw)+side*Math.cos(p.yaw),z:p.z+back*Math.cos(p.yaw)+side*Math.sin(p.yaw),yaw:p.yaw}
@@ -53,7 +56,7 @@ export function walkThrough(p:Pose,forward:number){
 export function elevation(p:Pose){
   const y=terraceHeight(p.x,p.z)
   if(y>0)return y
-  for(const d of hostelDoors){
+  for(const d of lowSteps){
     const {front,side}=doorway(p,d)
     if(front>=-.6&&front<.84&&Math.abs(side)<3)return .32*clamp((.84-front)/.84,0,1)
   }
@@ -69,7 +72,7 @@ export function onFoot(x:number,z:number,d?:Driver,radius=.24){
   if(blocked(x,z,radius)||terraceBarrier(x,z,radius)||(d&&!clearOfVehicle(x,z,d)))return false
   // Façade geometry projects in front of the simplified map footprint.
   // Hold the walker at the threshold until they use the door.
-  for(const d of hostelDoors){
+  for(const d of lowSteps){
     const a=x-d.x,b=z-d.z
     if(Math.abs(a)>16||Math.abs(b)>16)continue
     const out=b*Math.cos(d.yaw)-a*Math.sin(d.yaw)
