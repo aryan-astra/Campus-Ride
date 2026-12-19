@@ -17,6 +17,23 @@ const shot=async name=>{
   await page.screenshot({path:folder+'/'+name+'.jpg',quality:94})
   console.log(new Date().toISOString(),name)
 }
+// Watch the paving at the narrowest landscape size. A clipping error
+// exposed the underlying green field without throwing any WebGL errors.
+async function checkPaving(){
+  const tile=await page.screenshot({clip:{x:125,y:196,width:94,height:46}})
+  const green=await page.evaluate(async src=>{
+    const image=new Image()
+    image.src='data:image/png;base64,'+src
+    await image.decode()
+    const c=document.createElement('canvas').getContext('2d')
+    c.drawImage(image,0,0)
+    const {data}=c.getImageData(0,0,image.width,image.height)
+    let count=0
+    for(let i=0;i<data.length;i+=4)if(data[i+1]>data[i+2]*1.6+8)count++
+    return count/(image.width*image.height)
+  },tile.toString('base64'))
+  assert.ok(green<.25,'Arch Gate soil visible through the paving at '+Math.round(green*100)+'%')
+}
 const click=selector=>page.locator(selector).click()
 const show=selector=>page.locator(selector).waitFor({state:'visible'})
 const tap=key=>page.keyboard.press(key)
@@ -94,10 +111,10 @@ try{
   await resize(560,340)
   await click('#pause');await click('#daylight');await click('#rain')
   await click('#resume')
-  await shot('dry')
+  await shot('dry');await checkPaving()
   await click('#pause');await click('#golden');await click('#rain');await click('[data-level="2"]')
   await click('#resume')
-  await shot('reflections')
+  await shot('reflections');await checkPaving()
   await click('#pause');await click('[data-level="-1"]');await click('#resume')
   assert.deepEqual(failures,[])
   console.log('Smoke test passed')

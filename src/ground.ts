@@ -60,7 +60,13 @@ export function createGround(loader:T.TextureLoader) {
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index)
     const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true;root.add(mesh)
   }
-  surface([[[[-1500,-1300],[1500,-1300],[1500,1300],[-1500,1300]]]],-.06,25,groundMat(loader.load(soil),0xe5ffe8))
+  // Large near-clipped triangles can lose depth precision and cover the
+  // road on some GPUs. Keep the soil in 25 m cells, still in one draw.
+  const base=new T.PlaneGeometry(3000,2600,120,104).rotateX(-Math.PI/2).translate(0,-.06,0)
+  const {uv,position}=base.attributes
+  for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)/25,position.getZ(i)/25)
+  const terrain=new T.Mesh(base,groundMat(loader.load(soil),0xe5ffe8))
+  terrain.receiveShadow=true;root.add(terrain)
   surface(shapes.paving,0,8,groundMat(loader.load(pavement),0xceced1))
   surface(shapes.paths,-.004,6,groundMat(loader.load(walk),0xe2dbd0))
   surface([[[[-322.5,-24],[-281,-24],[-281,13.3],[-322.5,13.3]]]],.009,7,groundMat(cobbles()))
