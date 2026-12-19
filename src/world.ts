@@ -235,6 +235,6 @@ export async function createWorld(renderer:T.WebGLRenderer, d:Driver, software=f
     mirror(renderer,scene,camera,ground,skydome,t,detail)
     renderer.render(scene,camera)
   }
-  return {rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
+  return {camera,rain:(on:boolean)=>{wet.value=Number(on)},light,resize,rotate,exitGuide,render,reset,setRoom,setQuality,
     cycle:()=>{reset();cam=(cam+1)%3;return ['Chase camera','First person','Aerial camera'][cam]}}
 }
