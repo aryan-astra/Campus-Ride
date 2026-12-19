@@ -5,7 +5,9 @@ from shapely import LineString, box, union_all, get_parts
 
 data = json.loads(Path('src/map.json').read_text())
 roads, paths = [], []
-for r in data['roads']:
+# Keep the model's parking access aligned with src/data.ts.
+access = dict(id=-67, kind='service', width=7.2, points=[[-67,-161],[-67,-139]])
+for r in [*data['roads'],access]:
     walk = r['kind'] in ('path', 'steps', 'footway')
     trail = LineString(r['points']).buffer(r['width'] / 2, quad_segs=6)
     (paths if walk else roads).append(trail)

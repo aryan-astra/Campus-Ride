@@ -25,13 +25,15 @@ export const campus = raw as unknown as {
 campus.buildings.find(b=>b.id===188582618)!.points[7]=[163.92,-166.5]
 // Estimated local footprint from the Malligai walkthrough and panoramic reference 279.
 campus.buildings.push({id:-279,name:'Malligai Hostel',kind:'hostel',levels:8,points:[[104,268],[104,332],[137,332],[137,268]]})
+// Short estimated link from the road to the otherwise isolated parking polygon.
+campus.roads.push({id:-67,kind:'service',width:7.2,points:[[-67,-161],[-67,-139]]})
 export const mainRoads = new Set([188574985,188574997,188574989,188574994,188574981,188574979,188574980,188574978])
 export const walkOnly = new Set(['steps','path','footway'])
 export const east = Math.PI/2
 export const destinations = [
   ['Arch Gate', -317.3,-11.6,east+.032,79],
   ['University Building',-221,-8.6,east+.05,217],
-  ['Chola Statue',-169,-5.9,east+.05,251],
+  ['Chola Statue',-151.7,-5.11,east+.05,251],
   ['Central Library', -125,-57,0.06,175],
   ['Sports Arena',-182,-154,-east,230],
   ['Ganesh Temple',-113,-2,east,183],
