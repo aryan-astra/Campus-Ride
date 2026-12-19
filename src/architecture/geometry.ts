@@ -25,12 +25,12 @@ export class Batch {
     this.uv.push(u,v,finish)
   }
 
-  quad(a:Vec,b:Vec,c:Vec,d:Vec,n:Vec,color:number,finish=0,u=1,v=1) {
+  quad(a:Vec,b:Vec,c:Vec,d:Vec,n:Vec,color:number,finish=0,u=1,v=1,u0=0,v0=0) {
     const i=this.pos.length/3
-    this.vertex(a,n,color,0,0,finish)
-    this.vertex(b,n,color,u,0,finish)
+    this.vertex(a,n,color,u0,v0,finish)
+    this.vertex(b,n,color,u,v0,finish)
     this.vertex(c,n,color,u,v,finish)
-    this.vertex(d,n,color,0,v,finish)
+    this.vertex(d,n,color,u0,v,finish)
     this.idx.push(i,i+1,i+2,i,i+2,i+3)
   }
 

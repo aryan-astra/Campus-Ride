@@ -16,7 +16,7 @@ TOUR = run_path(str(ROOT / 'tools' / 'cache-tour.py'))
 
 # The public player's VR2 faces are 2048 px. Only use higher resolution
 # aerial tiles where the original VR2 frame is too small to resolve the masonry.
-FACES = ['079r', '199b', '218b', '218u', '220b', '220r', '278r', '269r', '006b']
+FACES = ['079r', '199b', '218b', '218u', '220b', '220r', '278r', '266r', '279l', '006b']
 AERIAL = {
     '224f': (0, 2, 3, 5), '289f': (2, 2, 4, 4), '234r': (1, 0, 4, 3),
     '232f': (3, 2, 5, 3), '232l': (0, 2, 4, 4), '287r': (3, 0, 4, 4),
@@ -82,7 +82,12 @@ CROPS = [
     (20,'078side',680, (177,153, 439,93, 438,589, 177,529)),
     (21,'278r',2048, (1350,89, 1620,104, 1619,478, 1348,467)),
     (22,'278r',2048, (1629,15, 1790,25, 1790,591, 1627,589)),
-    (23,'269r',2048, (1555,888, 1717,886, 1713,1118, 1556,1120)),
+    # Slot 23 is split into four quarter cells. The upper row contains the
+    # timber leaves only (exclude the occupied opening), then two window bays.
+    (23,'279l',2048, (366,906, 493,906, 493,1122, 366,1122)),
+    (23,'266r',2048, (1061,867, 1177,867, 1177,1119, 1061,1117)),
+    (23,'279l',2048, (236,174, 702,171, 703,417, 236,417)),
+    (23,'266r',2048, (1069,456, 1306,453, 1306,617, 1069,618)),
     (24,'278r',2048, (469,8, 1290,32, 1288,650, 473,631)),
     (25,'287r',420, (40,238, 164,78, 164,777, 40,785)),
     (26,'006b',2048, (791,44, 1221,57, 1221,214, 790,204)),
@@ -100,19 +105,32 @@ CROPS = [
 
 def build():
     layers = []
+    quarter = 0
     for slot, source, width, corners in CROPS:
         aerial = source in AERIAL
         scale = (512*(AERIAL[source][2]-AERIAL[source][0]+1) if aerial else 2048)/width
         original = WORK / (source+('.png' if aerial else '.jpg'))
         n = 1024 if slot < 6 else 512
+        x, y = slot%6*512, slot//6*512
+        balance = []
+        suffix = ''
+        if slot == 23:
+            n = 256
+            x += n * (quarter % 2)
+            y += n * (quarter // 2)
+            # Lift the two shaded entrance leaves. The window bays use the
+            # same brighter in-game exposure as the other campus elevations.
+            balance = ['-gamma', ('1.05', '1.42', '.70', '.8')[quarter]]
+            suffix = f'-{quarter}'
+            quarter += 1
         quad = ' '.join(f'{x*scale},{y*scale} {u},{v}' for x,y,u,v in zip(
             corners[::2], corners[1::2], (0,n,n,0), (0,0,n,n)))
-        tile = WORK / f'panel-{slot}.png'
+        tile = WORK / f'panel-{slot}{suffix}.png'
         convert(original, '+repage', '-virtual-pixel', 'edge',
                 '-define', f'distort:viewport={n}x{n}+0+0',
                 '-distort', 'Perspective', quad, '+repage',
-                '-unsharp', '0x1.65+0.54+0.014', '-strip', tile)
-        layers.extend(['(', tile, '-repage', f'+{slot%6*512}+{slot//6*512}', ')'])
+                *balance, '-unsharp', '0x1.65+0.54+0.014', '-strip', tile)
+        layers.extend(['(', tile, '-repage', f'+{x}+{y}', ')'])
     target = WORK / 'architecture.webp'
     convert(*layers, '-background', 'white', '-layers', 'mosaic', '+repage',
             '-strip', '-quality', '93', '-define', 'webp:method=5', target)

@@ -18,7 +18,7 @@ Each entry in `CROPS` specifies a sheet slot, scene and cube face, reference wid
 | 224f, 232f | Arches, oculus detailing and long University Building elevation |
 | 232l, 232r | Residence and laboratory wall bays |
 | 234r | Institute of Hotel Management classroom bays and passage |
-| 269r, 278r | Hostel doors, window, plaster and cladding samples |
+| 266r, 278r, 279l | Adhiyaman and Malligai entrance leaves, window bays, Paari plaster and cladding |
 
 The samples cover architecture. They exclude pedestrians. The player sees the rectified images on modeled surfaces with separate geometry for ledges, columns, steps, railings and doors. Some window modules repeat on comparable unsampled walls. The height and spacing of the bank counters, their position beside the University Building, and the ceremonial court and library terrace dimensions are estimates from the tour and walkthrough. Exact positions may differ from a survey.
 

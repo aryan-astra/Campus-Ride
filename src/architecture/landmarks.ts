@@ -1,4 +1,5 @@
 import { Photo as P, photograph } from './photographs'
+import { hostelDoors, residenceElevation } from './hostelFronts'
 import { entryCourt, libraryTerrace, bankGallery } from './approaches'
 import { Batch, Face } from './geometry'
 import { Finish as F } from './material'
@@ -446,47 +447,48 @@ export function hostel(f:Face,near:Batch,h:number,levels:number,name:string,mura
     portico(f,m,8.7,2.34,'SANNASI C BLOCK',3.37,cream)
     return
   }
-  for(const s of [-1,1]){
-    const x=m+s*w*.29
-    const t=w*.205
-    for(const p of [x-t*.5,x+t*.5]){
-      f.box(p,h*.5,.47,1.41,h,1.07,0xd5bc93)
-      d.panel(p,0,1.024,1.4,h,0xd5bc93,F.stone,1,levels)
-      photograph(f,P.ochre,p,0,1.05,1.4,h,1,levels)
+  const firstYear=name==='Malligai'
+  if(firstYear||name==='Adhiyaman'){
+    residenceElevation(f,near,h,levels,firstYear)
+    if(firstYear)return
+  }else{
+    for(const s of [-1,1]){
+      const x=m+s*w*.29
+      const t=w*.205
+      for(const p of [x-t*.5,x+t*.5]){
+        f.box(p,h*.5,.47,1.41,h,1.07,0xd5bc93)
+        d.panel(p,0,1.024,1.4,h,0xd5bc93,F.stone,1,levels)
+        photograph(f,P.ochre,p,0,1.05,1.4,h,1,levels)
+      }
+      f.box(x,h-.23,.48,t+1.3,.88,1.1,0xd6b78f)
+      for(let j=1;j<levels;j++) d.box(x,h*j/levels,.54,t,.19,1.1,chalk)
+      f.box(m+s*w*.127,h*.5,.4,w*.08,h,.96,0xd8dedc)
+      d.panel(m+s*w*.127,.32,.89,w*.08,h-.32,0xf2f6f5,F.stone,1,levels)
+      photograph(f,P.siding,m+s*w*.127,.32,.91,w*.08,h-.32,1,levels)
+      photograph(f,P.room,x,0,.46,t-1.42,h,2,levels)
     }
-    f.box(x,h-.23,.48,t+1.3,.88,1.1,0xd6b78f)
-    for(let j=1;j<levels;j++) d.box(x,h*j/levels,.54,t,.19,1.1,chalk)
-    f.box(m+s*w*.127,h*.5,.4,w*.08,h,.96,0xd8dedc)
-    d.panel(m+s*w*.127,.32,.89,w*.08,h-.32,0xf2f6f5,F.stone,1,levels)
-    photograph(f,P.siding,m+s*w*.127,.32,.91,w*.08,h-.32,1,levels)
-    photograph(f,P.room,x,0,.46,t-1.42,h,2,levels)
   }
-  // Stone threshold, sheltered timber-framed doors and enamel nameboards.
   const depth=name==='Paari'?3.21:name==='Kaari'?2.17:3.97
-  if(name!=='Malligai')shelter(f,near,w,0x7aa47c,depth)
+  shelter(f,near,w,0x7aa47c,depth)
   const door=Math.min(w*.161,6.14)
-  f.box(m,1.72,.59,door+.38,3.38,1.28,0xa47846)
-  f.panel(m,.31,1.24,door,2.72,0xfffac7,F.door)
-  photograph(f,P.timber,m,.32,1.267,door*.6,2.74)
-  d.stairs(m,1.21,door+.58,.32,.84,0x736868,2,0xa98a6c)
-  for(const a of [-1,1]){
-    d.box(m+a*(door*.5+.23),1.52,.72,.23,3.16,1.48,0xb2986d)
-    d.box(m+a*(door*.5+.35),1.47,.78,.14,.18,.07,0xdfb955)
-    d.box(m+a*(door*.5+.74),2.4,.61,.47,.24,.39,0xfff1c3)
-  }
   const title=name.toUpperCase()
-  const nameWidth=Math.max(4.2,title.length*.44+.81)
-  f.box(m,4.3,1.17,nameWidth+.14,1.07,.19,white)
-  f.sign(title,m,4.3,1.29,nameWidth,.97,'#115b70')
-  if(name==='Malligai'){
-    d.box(m,.045,4.71,6.56,.09,5.56,0xaf6243)
-    for(const s of [-1,1])planter(d,m+s*4.43,0,2.9,1.38)
-    d.sign('F BLOCK',m+4.4,2.24,.59,1.54,.4)
-    return
+  if(name!=='Adhiyaman'){
+    hostelDoors(f,near,door)
+    d.stairs(m,1.21,door+.58,.32,.84,0x736868,2,0xa98a6c)
+    for(const a of [-1,1]){
+      d.box(m+a*(door*.5+.23),1.52,.72,.23,3.16,1.48,0xb2986d)
+      d.box(m+a*(door*.5+.35),1.47,.78,.14,.18,.07,0xdfb955)
+      d.box(m+a*(door*.5+.74),2.4,.61,.47,.24,.39,0xfff1c3)
+    }
+    const nameWidth=Math.max(4.2,title.length*.44+.81)
+    f.box(m,4.3,1.17,nameWidth+.14,1.07,.19,white)
+    f.sign(title,m,4.3,1.29,nameWidth,.97,'#115b70')
   }
-  d.box(m+door*.38,2.58,depth-.44,1.91,.35,.089,0x473927)
-  d.sign(title,m+door*.38,2.58,depth-.38,1.89,.33,'#493b30')
-  for(const s of [-1,1])d.box(m+door*.38+s*.85,2.84,depth-.44,.04,.21,.04,silver)
+  // Centre the hanging sign between the two posts so the lettering is clear.
+  const board=m+(name==='Adhiyaman'?0:door*.38)
+  d.box(board,2.58,depth-.44,1.91,.35,.089,0x473927)
+  d.sign(title,board,2.58,depth-.38,1.89,.33,'#493b30')
+  for(const s of [-1,1])d.box(board+s*.85,2.84,depth-.44,.04,.21,.04,silver)
 }
 
 export function prayerHalls(f:Face,near:Batch,h:number){
