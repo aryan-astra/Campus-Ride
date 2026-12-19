@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {advance,approach,dismount,doors,near,nearbyDoor,onFoot,elevation,walkThrough,entranceTarget,java,entrances,doorFor} from '../src/foot.ts'
-import {start} from '../src/motion.ts'
+import {canDrive,start} from '../src/motion.ts'
 import {destinations} from '../src/data.ts'
 import {route,guidance} from '../src/route.ts'
 
@@ -94,4 +94,15 @@ test('all nine routes lead from the gate around the parked vehicle to the entran
       assert.ok(drive.roadEnd<=drive.metres)
     }
   }
+})
+
+test('both Arch Gate side passages are clear on foot, bounded by stone and closed to vehicles',()=>{
+  for(const s of [-1,1]){
+    const z=-5.45+s*13.24
+    for(let i=0;i<=80;i++)assert.ok(onFoot(-294+i*.1,z),`blocked at ${-294+i*.1}, ${z}`)
+    for(const dz of [-1.22,1.22])assert.equal(onFoot(-290.3,z+dz),false)
+    for(const mode of ['car','bike'] as const)assert.equal(canDrive(-290.3,z,Math.PI/2,mode),false)
+  }
+  assert.equal(onFoot(-289.4,-3.1),false)
+  for(const z of [-11.73,.83]) assert.equal(canDrive(-290.3,z,Math.PI/2,'car'),true)
 })

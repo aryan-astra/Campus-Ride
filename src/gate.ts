@@ -273,7 +273,7 @@ export function createGate(){
     }
     guardian(p,dir*17.08,13.57,dir)
     for(let i=0;i<14;i++)solid(-290.3-i*1.52,-5.45+dir*17.08,.61)
-    solid(-290.3,-5.45+dir*14.521,1.22)
+    for(const z of [1.39,2.43])solid(-290.3-z,-5.45+dir*16.07,.25)
   }
   gandhi(p)
   p.cyl('#b9b09d',-.97,10.52,10.93,.056,19.88,.69,16)

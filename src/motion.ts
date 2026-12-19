@@ -61,7 +61,8 @@ for(const f of [...campus.buildings,...campus.areas.filter(a=>a.kind==='water')]
   }})
 }
 // The Java building outline encloses an open courtyard with individual stalls.
-for (const [x,z,w,d] of javaSolids) {
+for (const [x,z,w,d] of javaSolids) solidBox(x,z,w,d)
+function solidBox(x:number,z:number,w:number,d:number){
   const a=w/2,b=d/2
   register(x-a-4,z-b-4,x+a+4,z+b+4,{test:(px,pz,r)=>{
     const dx=Math.abs(px-x)-a,dz=Math.abs(pz-z)-b
@@ -81,8 +82,19 @@ export function blocked(x:number,z:number,r:number) {
 }
 solid(-133.4,3.54,9.55)
 solid(89.3,6.36,8.9)
-solid(-301.8,-6.1,1.25)
-for(const z of [-5.45,-17.15,6.25])solid(-290.3,z,z===-5.45?1.36:2.55)
+// Match the plinth, column bases and 1.86 m wide pedestrian arches in createGate.
+// The gate's local +x runs south, and local +z runs west.
+const gateX=-290.3,gateZ=-5.45
+solid(gateX-11.5,gateZ-.24,1.52)
+solidBox(gateX,gateZ,2.95,3.69)
+for(const side of [-1,1]){
+  const towerZ=gateZ+side*13.24
+  for(const sign of [-1,1]){
+    solidBox(gateX,towerZ+sign*1.655,3.53,1.45)
+    solidBox(gateX,towerZ+sign*1.762,4.23,1.15)
+    for(const base of [2.01,10.55])solidBox(gateX+sign*1.18,gateZ+side*base,1,1)
+  }
+}
 
 // Match the local coordinates of Face.stairs in architecture/landmarks.
 // u is distance along the facade from its centre and d projects outwards.
@@ -252,6 +264,7 @@ export function surfaceAt(x:number,z:number):Surface {
 }
 
 function vehicleObstacle(x:number,z:number,r:number){
+  if(Math.abs(x-gateX)<1.77+r&&Math.abs(z-gateZ)>10.86-r&&Math.abs(z-gateZ)<15.62+r)return true
   if(blockedForPlanting(x,z,r))return true
   // The Tech Park flight and sign project past the mapped building footprint.
   if(x>126&&x<162&&z< -161&&z> -176){
